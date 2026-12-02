@@ -974,3 +974,60 @@ ni Playwright esta vez.
       en esta rama, no en producción — el login desde el celular no
       funcionará contra `finanzas-maestras.vercel.app` hasta que se
       mergeen y desplieguen.
+
+## Fase 28: Pagar un préstamo del todo borraba su propio historial
+
+> El usuario reportó: "necesito historial de deudas... falta un pago que sí
+> hice". El historial de pagos (Fase 26, GAS-08) sí existía — el bug estaba
+> en que desaparecía exactamente cuando más importaba.
+
+- [x] 28.1 **Causa raíz encontrada y verificada en código, no adivinada.**
+      `payLoan` (`app/actions/debts.ts`) borraba el préstamo entero
+      (`tx.loan.delete`) en cuanto `currentBalance` llegaba a $0 — en la
+      MISMA transacción donde recién se había creado el gasto del pago
+      final. Los gastos de pago (`isDebtSettlement:true, loanId`) sí
+      sobreviven esa transacción (no hay relación `@relation`/FK real entre
+      `Expense.loanId` y `Loan` en el schema, así que no hay cascada), pero
+      `getLoanPayments` empieza con
+      `prisma.loan.findUnique({where:{id:loanId}})` y **tira
+      "Préstamo no encontrado" si el préstamo ya no existe** — y la tarjeta
+      del préstamo, de donde sale el botón "Historial", tampoco se vuelve a
+      mostrar porque ya no está en la lista. Resultado: pagar un préstamo
+      del todo hacía inaccesible para siempre su historial completo,
+      incluido ese mismo pago final — exactamente lo que el usuario notó.
+      Mismo patrón, ya documentado como limitación conocida en GAS-09 (Fase
+      26.4): "si el préstamo ya no existe... se rechaza en vez de
+      adivinar" al intentar deshacer el pago que lo liquidó.
+- [x] 28.2 **Fix de raíz: marcar pagado, nunca borrar.** Nuevo campo
+      `Loan.paidOffAt` (migración `20261202000000_add_loan_paid_off_at`,
+      probada de verdad contra Postgres local, no solo `prisma validate`).
+      `payLoan` ahora hace `tx.loan.update({data:{paidOffAt: new Date()}})`
+      en vez de `tx.loan.delete()` al llegar a $0. `deleteLoanPayment`
+      (deshacer un pago) limpia `paidOffAt` si el pago deshecho era el que
+      había liquidado el préstamo — de paso resuelve la limitación conocida
+      de GAS-09: deshacer el pago final ya no se rechaza, reabre el
+      préstamo con su saldo correcto.
+      `DebtsTab.tsx` separa `loans` en `prestamosActivos` (sin `paidOffAt`,
+      los que ya veía "Mis Préstamos", y los únicos que cuentan para
+      `calcularDeudaTotal`/`calcularFechaDeLibertad`) y `prestamosPagados`
+      (nueva sección "Préstamos pagados": nombre, fecha de pago con
+      `formatEnTimezonaDeNegocio` —GAS-07—, botón "Historial" que abre el
+      mismo `DebtHistoryModal` de siempre, y "Eliminar" para quien de verdad
+      quiera borrarlo de la lista).
+      → Verificado contra la base real de Postgres local con un script
+      temporal (no committeado) que ejercita `createLoan`/`payLoan`/
+      `getLoanPayments`/`deleteLoanPayment` reales (mockeando solo
+      `requireAuth`/`revalidatePath`, que exigen un request de Next.js):
+      pagar un préstamo de $100 en dos cuotas (60 + 40) deja el préstamo
+      vivo con `paidOffAt` seteado y las DOS cuotas visibles en
+      `getLoanPayments` (antes: `null` y error), y deshacer la cuota de 40
+      devuelve el saldo a $40 y limpia `paidOffAt`.
+      → `tsc`, `lint`, `jest` (206/206) y `prisma validate` limpios.
+      → **No tocado a propósito:** `deleteCreditCard` tiene el mismo patrón
+      de "el historial se vuelve inaccesible si el registro padre no
+      existe", pero ahí es una acción explícita del usuario (cerrar una
+      tarjeta), no algo automático y silencioso como el auto-delete de
+      préstamos — no es el bug reportado, y tratarlo igual sería asumir que
+      también se quiere conservar el historial de una tarjeta cerrada a
+      propósito. Queda como pregunta abierta si el usuario también lo
+      quiere así.

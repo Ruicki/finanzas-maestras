@@ -195,9 +195,14 @@ export async function payLoan(loanId: number, amount: number, sourceAccountId?: 
             }
         });
 
-        // 5. AUTO-DELETE: Si el saldo llega a 0 (o menos), eliminar el préstamo
+        // 5. Si el saldo llega a 0 (o menos), marcarlo pagado — NUNCA borrarlo.
+        // Antes se eliminaba el préstamo entero, lo que hacía su historial de
+        // pagos inaccesible para siempre (getLoanPayments exige que el préstamo
+        // exista) justo en el momento en que más importa: cuando se terminó de
+        // pagar. Ahora se conserva marcado, y la pestaña de Deudas lo muestra
+        // en una sección aparte de "pagados" en vez de en la lista activa.
         if (Number(updatedLoan.currentBalance) <= 0.01) {
-            await tx.loan.delete({ where: { id: loanId } });
+            await tx.loan.update({ where: { id: loanId }, data: { paidOffAt: new Date() } });
         }
     });
 
@@ -328,13 +333,15 @@ export async function getLoanPayments(loanId: number): Promise<PagoDePrestamo[]>
 
 /**
  * Deshace un pago de préstamo ya registrado: devuelve el monto al saldo del
- * préstamo, devuelve el dinero a la cuenta de origen (si lo hubo) y borra el
- * gasto. Para cuando el usuario se equivocó de monto o de préstamo — antes no
- * había ninguna forma de corregir esto desde la app.
+ * préstamo (y lo reabre si ya estaba marcado pagado), devuelve el dinero a la
+ * cuenta de origen (si lo hubo) y borra el gasto. Para cuando el usuario se
+ * equivocó de monto o de préstamo — antes no había ninguna forma de corregir
+ * esto desde la app.
  *
- * Si el préstamo ya no existe (payLoan lo borra solo al llegar el saldo a
- * $0), no se puede reconstruir su historial de cuotas de forma confiable:
- * se rechaza en vez de adivinar.
+ * El único caso en que el préstamo puede no existir ya es un dato de antes de
+ * este cambio (payLoan solía BORRAR el préstamo al llegar a $0, no solo
+ * marcarlo pagado) — para esos pagos huérfanos no hay saldo al que devolver
+ * el dinero, así que se rechaza en vez de adivinar.
  */
 export async function deleteLoanPayment(expenseId: number): Promise<void> {
     const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
@@ -346,7 +353,7 @@ export async function deleteLoanPayment(expenseId: number): Promise<void> {
 
     const loan = await prisma.loan.findUnique({ where: { id: expense.loanId } });
     if (!loan) {
-        throw new Error('No se puede deshacer: este préstamo ya no existe (se marcó como pagado por completo y se eliminó). Si fue un error, creá el préstamo de nuevo con el saldo correcto.');
+        throw new Error('No se puede deshacer: este préstamo ya no existe. Si fue un error, creá el préstamo de nuevo con el saldo correcto.');
     }
 
     const amount = toNum(expense.amount);
@@ -354,7 +361,12 @@ export async function deleteLoanPayment(expenseId: number): Promise<void> {
     await prisma.$transaction(async (tx) => {
         const updatedLoan = await tx.loan.update({
             where: { id: loan.id },
-            data: { currentBalance: { increment: amount } },
+            data: {
+                currentBalance: { increment: amount },
+                // Si este pago era el que lo había dejado en $0, deshacerlo lo
+                // vuelve a dejar con saldo pendiente: ya no está "pagado".
+                paidOffAt: loan.paidOffAt ? null : undefined,
+            },
         });
 
         if (expense.accountId) {

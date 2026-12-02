@@ -7,7 +7,8 @@ type CreditCard = ProfileWithData['creditCards'][number];
 type Loan = ProfileWithData['loans'][number];
 type Account = ProfileWithData['accounts'][number];
 import { CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
-import { Building } from 'lucide-react';
+import { Building, CheckCircle2, Trash2 } from 'lucide-react';
+import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import EmptyState from '@/components/shared/EmptyState';
 import { toast } from 'sonner';
 import { createLoan, deleteLoan, payLoan, updateLoan, getLoanPayments, deleteLoanPayment, CreateLoanInput, PagoDePrestamo } from '@/app/actions/debts';
@@ -164,10 +165,15 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
 
     // --- CÁLCULOS GLOBALES ---
-    // Las cuentas viven en lib/debts.ts, con pruebas: de aquí sale la fecha que
-    // la app le enseña a alguien como el día que sale de deudas.
-    const { total: totalDebt } = calcularDeudaTotal(loans, creditCards);
-    const freedomDate = calcularFechaDeLibertad(loans, creditCards);
+    // Un préstamo pagado (paidOffAt) ya no se borra — se conserva para que su
+    // historial siga siendo accesible — así que hay que separarlo del resto
+    // para no contarlo como deuda activa ni mostrarlo junto a lo que sí falta
+    // pagar. Las cuentas viven en lib/debts.ts, con pruebas: de aquí sale la
+    // fecha que la app le enseña a alguien como el día que sale de deudas.
+    const prestamosActivos = loans.filter(l => !l.paidOffAt);
+    const prestamosPagados = loans.filter(l => l.paidOffAt);
+    const { total: totalDebt } = calcularDeudaTotal(prestamosActivos, creditCards);
+    const freedomDate = calcularFechaDeLibertad(prestamosActivos, creditCards);
 
     // --- MANEJADORES: CREAR / EDITAR ---
     async function handleSave() {
@@ -387,14 +393,14 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             />
 
             {/* --- SECCIÓN ULTIMATE LOANS --- */}
-            {loans.length > 0 && (
+            {prestamosActivos.length > 0 && (
                 <div className="space-y-6">
                     <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
                         <Building className="text-indigo-500 lucide-animated" /> Mis Préstamos
                     </h3>
 
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                        {loans.map(loan => {
+                        {prestamosActivos.map(loan => {
                             const isBank = esPrestamoBancario(loan);
                             if (isBank) {
                                 return (
@@ -421,6 +427,48 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                                 );
                             }
                         })}
+                    </div>
+                </div>
+            )}
+
+            {/* --- PRÉSTAMOS PAGADOS --- */}
+            {/* Antes, pagar un préstamo del todo lo borraba y con él su historial
+                de pagos, sin forma de volver a verlo. Ahora se conserva marcado
+                (paidOffAt) y aparece aquí, separado de la deuda activa. */}
+            {prestamosPagados.length > 0 && (
+                <div className="space-y-3">
+                    <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-500 flex items-center gap-2">
+                        <CheckCircle2 size={16} className="text-emerald-500" /> Préstamos pagados
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {prestamosPagados.map(loan => (
+                            <div
+                                key={loan.id}
+                                className="flex items-center justify-between rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 px-4 py-3"
+                            >
+                                <div>
+                                    <p className="font-medium text-zinc-700 dark:text-zinc-300">{loan.name}</p>
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-500">
+                                        Pagado el {formatEnTimezonaDeNegocio(loan.paidOffAt, { day: 'numeric', month: 'long', year: 'numeric' })}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-3 shrink-0">
+                                    <button
+                                        onClick={() => openLoanHistory(loan)}
+                                        className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                                    >
+                                        Historial
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(loan.id, 'LOAN')}
+                                        aria-label={`Eliminar ${loan.name} de la lista de préstamos pagados`}
+                                        className="text-zinc-400 hover:text-red-500 transition-colors"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}

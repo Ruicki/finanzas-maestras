@@ -236,6 +236,7 @@ model Loan {
   paymentDay     Int?
   isAutomatic    Boolean  @default(false)
   lastInterestAppliedAt DateTime?
+  paidOffAt      DateTime?
   profileId      Int
   createdAt      DateTime @default(now())
   startDate      DateTime @default(now())
