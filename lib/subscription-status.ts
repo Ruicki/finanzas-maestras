@@ -7,7 +7,7 @@
  * Suscripciones sin graceDays (ej. Netflix, debito directo) se comportan como
  * antes: pendiente hasta el dia de cobro, vencido inmediatamente despues.
  */
-import { clampDayToMonth } from './dates';
+import { clampDayToMonth, businessToday } from './dates';
 
 export type SubscriptionStatus = 'PAID' | 'PENDING' | 'OVERDUE';
 
@@ -20,7 +20,7 @@ function atMidnight(date: Date): Date {
  * (o es hoy), recortando al ultimo dia del mes si dueDay no existe en el mes
  * (ej. 31 en febrero -> 28/29).
  */
-export function getMostRecentDueDate(dueDay: number, today: Date = new Date()): Date {
+export function getMostRecentDueDate(dueDay: number, today: Date = businessToday()): Date {
     const effectiveDayThisMonth = clampDayToMonth(dueDay, today.getFullYear(), today.getMonth());
 
     if (today.getDate() >= effectiveDayThisMonth) {
@@ -36,7 +36,11 @@ export function getSubscriptionStatus(
     dueDay: number,
     graceDays: number | null | undefined,
     lastPaidAt: Date | string | null | undefined,
-    today: Date = new Date(),
+    // "Hoy" en la timezone de negocio (Panamá), nunca en la del dispositivo
+    // que mira la pantalla — mismo criterio que GAS-07 (Fase 26): cerca de
+    // la medianoche, un `new Date()` sin timezone puede marcar Pagado/
+    // Pendiente/Vencido un día antes o después de lo real.
+    today: Date = businessToday(),
 ): SubscriptionStatus {
     const lastDue = getMostRecentDueDate(dueDay, today);
 

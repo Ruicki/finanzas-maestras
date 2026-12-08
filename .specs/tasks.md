@@ -1031,3 +1031,82 @@ ni Playwright esta vez.
       también se quiere conservar el historial de una tarjeta cerrada a
       propósito. Queda como pregunta abierta si el usuario también lo
       quiere así.
+
+## Fase 29: Auditoría de Suscripciones y cobro automático
+
+> El usuario pidió revisar cómo funciona Suscripciones y los cobros
+> automáticos, sin apuntar a un síntoma concreto. Auditoría de
+> `app/actions/budget/expenses.ts` (createExpense, processRecurringExpenses,
+> markSubscriptionPaid/Unpaid), `lib/subscription-status.ts`, `lib/budgets.ts`
+> y la UI (`SubscriptionsPanel.tsx`, `SubscriptionCalendar.tsx`).
+
+- [x] 29.1 **Encontrado y corregido: el estado Pagado/Pendiente/Vencido se
+      calculaba con el reloj del dispositivo, no con la timezone de
+      negocio.** `getSubscriptionStatus`/`getMostRecentDueDate`
+      (`lib/subscription-status.ts`) y `montoPendienteEsteMes`
+      (`lib/budgets.ts`) usaban `today: Date = new Date()` como default —
+      evaluado en el navegador de quien mira la pantalla, no en Panamá.
+      `SubscriptionCalendar.tsx` tenía el mismo problema para marcar "hoy"
+      en el calendario (`new Date().getDate()`). Esto NO afecta el cobro
+      real (`processRecurringExpenses`, en el servidor, ya usaba
+      `businessToday()` correctamente) — es puramente el estado que se
+      muestra en pantalla —, pero cerca de la medianoche alguien mirando
+      desde otra timezone podía ver "Pendiente"/"Vencido" un día antes o
+      después de lo real. Mismo criterio que GAS-07 (Fase 26): se
+      reemplazaron los tres defaults por `businessToday()`.
+      → Nuevos tests en `__tests__/subscription-status.test.ts` que fijan
+      el reloj del sistema a una hora en que Panamá y UTC caen en días
+      distintos (`jest.useFakeTimers`) y comprueban que el resultado sigue
+      el día de Panamá — sin esto, un test con `today` explícito no
+      detecta una regresión en el *default*.
+      → `tsc`, `lint`, `jest` (208/208) limpios.
+- [ ] 29.2 **Encontrado, NO corregido — pendiente de decisión del usuario:
+      el cron y "Marcar pagado" pueden cobrar la misma suscripción dos
+      veces si coinciden el mismo día.** `processRecurringExpenses` (cron
+      diario) y `markSubscriptionPaid` (botón manual) comparten la misma
+      guardia — `isPaidThisCycle(lastPaidAt, today)` — pero los dos la
+      LEEN antes de que cualquiera de los dos la ESCRIBA (`lastPaidAt` se
+      actualiza al final de cada transacción, no al principio). Si ambos
+      caminos se ejecutan el mismo día de cobro sin que uno termine antes
+      de que el otro empiece (ej. alguien hace clic en "Marcar pagado"
+      justo cuando corre el cron, o el cron se dispara dos veces por un
+      reintento de la plataforma), los dos pueden pasar la guardia y
+      descontar la cuenta/tarjeta dos veces. Es un riesgo real pero de baja
+      probabilidad (requiere coincidencia casi exacta en el tiempo, no solo
+      en el día) — no confirmado en producción, a diferencia del incidente
+      de la Fase 25 (que fue por nombres duplicados, ya corregido). El
+      arreglo correcto es el mismo patrón atómico que ya usa
+      `confirmExpense` (`updateMany` con condición, que solo uno de dos
+      llamados concurrentes puede ganar) aplicado a `lastPaidAt` ANTES de
+      mover dinero, no después.
+- [ ] 29.3 **Encontrado, NO corregido — pendiente de decisión del usuario:
+      si el cron no corre exactamente el día de cobro, ese ciclo se salta
+      para siempre, sin aviso.** `processRecurringExpenses` solo cobra
+      cuando `effectiveDueDay === currentDay` exacto — no hay ninguna
+      lógica de "recuperar" un día de cobro que pasó sin que el cron
+      corriera (caída de Vercel, error de deploy, el cron pausado, etc.).
+      Si eso pasa, la suscripción se queda honestamente en "Pendiente" en
+      la pantalla (no miente diciendo "Pagado"), pero el cobro automático
+      real nunca ocurre ese ciclo y nada le avisa al usuario que el cron
+      falló — se entera solo si nota que el dinero real (en el banco) no
+      salió pero la app seguía mostrando "Pendiente". No hay evidencia de
+      que esto haya pasado ya (los logs de runtime de Vercel en este plan
+      no retienen más de 1 hora, así que no se pudo confirmar ni descartar
+      con logs reales) — es un hueco de diseño encontrado por lectura de
+      código, no un incidente confirmado.
+      → Posible arreglo: que el cron también cobre cualquier suscripción
+      `autoCharge:true` cuyo `effectiveDueDay` ya pasó este mes y sigue sin
+      `lastPaidAt` de este ciclo (catch-up), en vez de exigir el día exacto.
+      Requiere decidir primero si ese es el comportamiento que el usuario
+      quiere (cobrar tarde automáticamente) o si prefiere que, al perderse
+      el día exacto, quede pendiente de pago manual — son dos decisiones de
+      producto distintas, no solo una corrección de bug.
+- [ ] 29.4 **Nota, no es un bug:** la coincidencia por `name + amount +
+      día` que usan `processRecurringExpenses` (chequeo de "ya procesado
+      hoy") y `markSubscriptionUnpaid` (identificar qué gasto revertir) ya
+      estaba documentada como limitación conocida en el propio código
+      (Fase 25/17) — dos suscripciones con nombre y monto idénticos
+      cobradas el mismo día podrían confundirse entre sí. Sigue sin una
+      solución de raíz (necesitaría una relación directa gasto↔plantilla en
+      el esquema, como `loanId` en Deudas) — se deja registrado aquí para
+      que quede junto al resto de la auditoría, no porque haya cambiado.

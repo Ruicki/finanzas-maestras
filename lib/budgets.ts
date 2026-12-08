@@ -8,6 +8,7 @@
  */
 
 import { getSubscriptionStatus } from './subscription-status';
+import { businessToday } from './dates';
 
 export interface PresupuestoDelMes {
     year: number;
@@ -154,7 +155,11 @@ export function montoPendienteEsteMes(
         graceDays?: number | null;
         lastPaidAt?: Date | string | null;
     }[],
-    today: Date = new Date(),
+    // "Hoy" en la timezone de negocio (Panamá), no en la del dispositivo que
+    // mira la pantalla — si no, cerca de la medianoche alguien viendo el
+    // panel desde otra timezone puede ver un gasto como pendiente o pagado
+    // un día antes/después de lo real (mismo criterio que GAS-07).
+    today: Date = businessToday(),
 ): number {
     return suscripciones
         .filter(s => getSubscriptionStatus(s.dueDate || 1, s.graceDays, s.lastPaidAt, today) !== 'PAID')

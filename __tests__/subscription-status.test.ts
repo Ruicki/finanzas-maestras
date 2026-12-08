@@ -1,5 +1,33 @@
 import { getMostRecentDueDate, getSubscriptionStatus } from '../lib/subscription-status';
 
+describe('getMostRecentDueDate y getSubscriptionStatus sin "today" explícito', () => {
+    // El reloj del sistema (de la máquina/sandbox que corre el test, UTC
+    // aquí) dice que ya es 15 de marzo. En Panamá (UTC-5) todavía son las
+    // 9pm del 14 — un día distinto. El default debe usar el día de Panamá
+    // (14, "aún no llegó al 15"), nunca el del reloj del sistema — mismo
+    // criterio que GAS-07 (Fase 26): quien mire la pantalla desde otra
+    // timezone no debe ver un estado de pago distinto al real.
+    beforeAll(() => {
+        jest.useFakeTimers().setSystemTime(new Date('2026-03-15T02:00:00Z'));
+    });
+    afterAll(() => {
+        jest.useRealTimers();
+    });
+
+    it('getMostRecentDueDate usa el día de Panamá, no el del reloj del sistema', () => {
+        // Cobra el 15: en Panamá todavía es 14, así que el cobro de marzo
+        // AÚN NO LLEGÓ — el más reciente sigue siendo el de febrero.
+        expect(getMostRecentDueDate(15)).toEqual(new Date(2026, 1, 15));
+    });
+
+    it('getSubscriptionStatus usa el día de Panamá, no el del reloj del sistema', () => {
+        // Sin pago registrado, cobro el 15 sin gracia: si se usara el 15 de
+        // marzo del reloj UTC daría PENDING (justo el día de cobro); con el
+        // 14 de Panamá, el cobro de febrero ya venció.
+        expect(getSubscriptionStatus(15, null, null)).toBe('OVERDUE');
+    });
+});
+
 describe('getMostRecentDueDate', () => {
     it('returns this month\'s due date when today is on or after it', () => {
         const today = new Date(2026, 1, 25); // 25 feb 2026

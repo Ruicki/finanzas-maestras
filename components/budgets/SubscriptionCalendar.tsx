@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
+import { businessToday } from '@/lib/dates';
 
 interface Subscription {
     name: string;
@@ -22,7 +23,10 @@ const RECURRENCE_LABELS: Record<string, string> = {
 export default function SubscriptionCalendar({ subscriptions }: SubscriptionCalendarProps) {
     if (subscriptions.length === 0) return null;
 
-    const today = new Date().getDate();
+    // Timezone de negocio (Panamá), no la del dispositivo — mismo criterio
+    // que GAS-07 (Fase 26): sin esto, cerca de la medianoche el calendario
+    // puede marcar "hoy" en el día equivocado según dónde se mire.
+    const today = businessToday().getDate();
 
     // Group by day (each subscription individually)
     const subsByDay: Record<number, Subscription[]> = {};
