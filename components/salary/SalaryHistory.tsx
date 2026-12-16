@@ -1,5 +1,6 @@
 'use client';
 
+import { etiquetaFrecuencia } from '@/lib/frecuencia';
 import { deleteSalaryById } from "@/app/actions/salary";
 import { deleteIncome } from "@/app/actions/budget";
 import { useRouter } from "next/navigation";
@@ -106,7 +107,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                             <span>{formatEnTimezonaDeNegocio(isSalary ? (item.paymentDate || item.createdAt) : (item.date || item.createdAt), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                                             <span className="hidden md:inline">•</span>
                                             <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-lg text-xs whitespace-nowrap">
-                                                {isSalary ? (item.company || 'Personal') : (item.frequency || 'Pago Único')}
+                                                {isSalary ? (item.company || 'Personal') : etiquetaFrecuencia(item.frequency)}
                                             </span>
                                         </div>
                                     </div>
