@@ -159,21 +159,28 @@ export async function updateProfile(profileId: number, formData: FormData) {
 
         const data: { name?: string; email?: string; password?: string } = {};
         if (name) data.name = name;
-        if (email) {
+
+        // Cambiar la contraseña **o el correo** (que es con lo que se entra)
+        // exige confirmar la contraseña actual. Sin esto, cualquiera con la
+        // sesión abierta (p. ej. un dispositivo compartido) podía cambiar el
+        // correo y dejar al dueño sin poder entrar; antes solo se pedía para
+        // la contraseña.
+        const actual = email || password
+            ? await prisma.profile.findUnique({ where: { id: profileId } })
+            : null;
+        if ((email || password) && !actual) return { error: 'Perfil no encontrado' };
+        const cambiaCorreo = Boolean(email) && email !== actual?.email;
+        if ((cambiaCorreo || password) && actual?.password) {
+            const isValid = currentPassword && await bcrypt.compare(currentPassword, actual.password);
+            if (!isValid) return { error: 'La contraseña actual no es correcta' };
+        }
+
+        if (cambiaCorreo) {
             // Verificar unicidad si el correo cambia
             if (await correoEnUso(email, profileId)) return { error: 'Este correo ya está en uso' };
             data.email = email;
         }
         if (password) {
-            // Cambiar la contraseña exige confirmar la actual — sin esto, cualquiera
-            // con la sesión abierta (ej. un dispositivo compartido) podría tomar la
-            // cuenta con solo abrir Ajustes.
-            const profile = await prisma.profile.findUnique({ where: { id: profileId } });
-            if (!profile) return { error: 'Perfil no encontrado' };
-            if (profile.password) {
-                const isValid = currentPassword && await bcrypt.compare(currentPassword, profile.password);
-                if (!isValid) return { error: 'La contraseña actual no es correcta' };
-            }
             data.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
         }
 
