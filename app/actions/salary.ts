@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from "@/lib/prisma";
+import { isrDelPeriodo } from "@/lib/isr";
 import { reportError } from '@/lib/logger';
 import { revalidatePath } from "next/cache";
 import { SalaryRepository } from "@/lib/repositories/salary.repository";
@@ -107,7 +108,9 @@ export async function createSalary(data: ProcessSalaryRequest) {
                 : grossAfterAbsence;
 
             const isr = calculateISR(monthlyGross);
-            finalIncomeTax = isr.monthlyISR;
+            // isr.monthlyISR es la retención de un mes; en quincenal cada pago
+            // retiene la mitad (antes retenía el mes entero cada quincena).
+            finalIncomeTax = isrDelPeriodo(isr.monthlyISR, data.frequency);
             annualISRBase = Math.max(0, isr.annualIncome - ISR_EXEMPTION);
             annualISRTax = isr.annualTax;
 
@@ -294,7 +297,9 @@ export async function updateSalary(id: number, data: ProcessSalaryRequest) {
                 : grossAfterAbsence;
 
             const isr = calculateISR(monthlyGross);
-            finalIncomeTax = isr.monthlyISR;
+            // isr.monthlyISR es la retención de un mes; en quincenal cada pago
+            // retiene la mitad (antes retenía el mes entero cada quincena).
+            finalIncomeTax = isrDelPeriodo(isr.monthlyISR, data.frequency);
 
             const selectedMonth = parseInt(data.paymentDate.split('-')[1]);
             const selectedDay = parseInt(data.paymentDate.split('-')[2]);
