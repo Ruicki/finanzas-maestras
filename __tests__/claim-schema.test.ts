@@ -1,4 +1,4 @@
-import { authSchema, claimSchema, validate } from '@/lib/validators/schemas';
+import { authSchema, claimSchema, quickExpenseSchema, validate } from '@/lib/validators/schemas';
 
 describe('claimSchema (canjear código de acceso)', () => {
     it('acepta un correo válido y una contraseña que cumple la política', () => {
@@ -36,5 +36,22 @@ describe('topes de authSchema', () => {
         const r = validate(authSchema.shape.name, 'x'.repeat(101));
         expect(r.success).toBe(false);
         if (!r.success) expect(r.error).toBe('El nombre admite como máximo 100 caracteres');
+    });
+});
+
+describe('mensajes de zod en español', () => {
+    it('un monto enviado como texto a la API móvil da un mensaje en español', () => {
+        const r = validate(quickExpenseSchema, { amount: 'cien' });
+        expect(r.success).toBe(false);
+        if (!r.success) {
+            expect(r.error).not.toMatch(/expected|received|Invalid/);
+            expect(r.error).toMatch(/número/);
+        }
+    });
+
+    it('un monto por encima del tope de la base', () => {
+        const r = validate(quickExpenseSchema, { amount: 500_000_000 });
+        expect(r.success).toBe(false);
+        if (!r.success) expect(r.error).toContain('demasiado alto');
     });
 });

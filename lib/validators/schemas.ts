@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import { MONTO_MAXIMO } from '@/lib/montos';
+
+// Mensajes por defecto de zod en español. Sin esto, un error sin texto propio
+// (p. ej. un monto enviado como texto a la API móvil) llegaba al usuario como
+// "Invalid input: expected number, received string".
+z.config(z.locales.es());
 
 export const accountSchema = z.object({
     name: z.string().min(1, 'Nombre requerido').max(100),
@@ -108,14 +114,14 @@ export const loginSchema = z.object({
 // ─── API móvil (widget de alta rápida) ─────────────────────────────────────
 
 export const quickExpenseSchema = z.object({
-    amount: z.number().positive('Monto debe ser positivo').max(999999999),
+    amount: z.number().positive('Monto debe ser positivo').max(MONTO_MAXIMO, 'El monto es demasiado alto (máximo $99,999,999.99)'),
     name: z.string().trim().min(1).max(200).optional(),
     accountId: z.number().int().positive().optional(),
     categoryId: z.number().int().positive().optional(),
 });
 
 export const quickIncomeSchema = z.object({
-    amount: z.number().positive('Monto debe ser positivo').max(999999999),
+    amount: z.number().positive('Monto debe ser positivo').max(MONTO_MAXIMO, 'El monto es demasiado alto (máximo $99,999,999.99)'),
     name: z.string().trim().min(1).max(200).optional(),
     accountId: z.number().int().positive().optional(),
 });
