@@ -294,7 +294,13 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                         {Number(profile.id) !== currentIdNum && (
                                             <button
                                                 onClick={async () => {
-                                                    const res = await generateAccessCode(profile.id);
+                                                    let res: Awaited<ReturnType<typeof generateAccessCode>>;
+                                                    try {
+                                                        res = await generateAccessCode(profile.id);
+                                                    } catch {
+                                                        toast.error('No se pudo generar el código. Revisa tu conexión e inténtalo de nuevo.');
+                                                        return;
+                                                    }
                                                     if ('code' in res && res.code) {
                                                         const vence = res.expiresAt
                                                             ? formatEnTimezonaDeNegocio(res.expiresAt, {

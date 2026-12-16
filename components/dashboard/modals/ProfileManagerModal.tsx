@@ -27,13 +27,18 @@ export default function ProfileManagerModal({ isOpen, onClose, currentUser }: Pr
             onImpersonate={async (profile) => {
                 if (confirm(`¿Iniciar sesión como ${profile.name}?`)) {
                     // Import dynamically to avoid cycle if necessary
-                    const { startImpersonation } = await import('@/app/actions/auth');
-                    const res = await startImpersonation(profile.id);
-                    if (res?.error) {
-                        toast.error(res.error);
-                    } else {
-                        toast.success(`Cambiando a perfil de ${profile.name}...`);
-                        window.location.reload();
+                    // try/catch: un fallo de red dejaba el botón sin ninguna señal.
+                    try {
+                        const { startImpersonation } = await import('@/app/actions/auth');
+                        const res = await startImpersonation(profile.id);
+                        if (res?.error) {
+                            toast.error(res.error);
+                        } else {
+                            toast.success(`Cambiando a perfil de ${profile.name}...`);
+                            window.location.reload();
+                        }
+                    } catch {
+                        toast.error('No se pudo cambiar de perfil. Revisa tu conexión e inténtalo de nuevo.');
                     }
                 }
             }}
