@@ -6,7 +6,7 @@ import { Goal } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
-import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { errorDeFechaDeMovimiento, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { decrementAccountBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
@@ -39,6 +39,11 @@ function serializeGoal<T extends Goal>(goal: T) {
     };
 }
 
+function validarFechaLimite(deadline: Date | string | null | undefined) {
+    const error = errorDeFechaDeMovimiento(deadline);
+    if (error) throw new ErrorDeUsuario(error.replace('La fecha', 'La fecha límite'));
+}
+
 function validarMontosDeMeta(data: Partial<CreateGoalInput>) {
     if (data.targetAmount !== undefined) assertMontoPositivo(data.targetAmount, 'El objetivo de la meta debe ser mayor a cero');
     // currentAmount crea la cuenta de ahorro con ese saldo: negativo dejaría
@@ -52,6 +57,7 @@ export async function createGoal(data: CreateGoalInput) {
     assertLargoMaximo(data.notes, 'Las notas', LARGO.notas);
     await requireOwnership(data.profileId);
     validarMontosDeMeta(data);
+    validarFechaLimite(data.deadline);
     const initialAmount = data.currentAmount ?? 0;
 
     if (data.sourceAccountId && data.destinationAccountId && data.sourceAccountId === data.destinationAccountId) {
@@ -121,6 +127,7 @@ export async function updateGoal(id: number, data: Partial<CreateGoalInput>) {
     if (!existing) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(existing.profileId);
     validarMontosDeMeta(data);
+    validarFechaLimite(data.deadline);
 
     const newSourceId = data.sourceAccountId !== undefined ? data.sourceAccountId : existing.sourceAccountId;
     const newDestId = data.destinationAccountId !== undefined ? data.destinationAccountId : existing.destinationAccountId;

@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { toNum, toNumOrNull } from './budget/serializers';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementLoanBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
-import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { businessToday, businessMonthKey, errorDeFechaDeMovimiento, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { interesMensualDelPrestamo } from '@/lib/debts';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
@@ -48,6 +48,8 @@ export async function createLoan(data: CreateLoanInput) {
     assertLargoMaximo(data.lender, 'El prestamista', LARGO.nombre);
     await requireOwnership(data.profileId);
     validarMontosDePrestamo({ ...data, interestRate: data.interestRate || 0, monthlyPayment: data.monthlyPayment || 0 });
+    const errorDeFecha = errorDeFechaDeMovimiento(data.startDate);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha.replace('La fecha', 'La fecha de inicio'));
     const loan = await prisma.loan.create({
         data: {
             name: data.name,
