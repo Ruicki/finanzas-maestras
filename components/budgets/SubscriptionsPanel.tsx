@@ -5,7 +5,7 @@ import SubscriptionCalendar from '@/components/budgets/SubscriptionCalendar';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { deleteExpense, markSubscriptionPaid, markSubscriptionUnpaid } from '@/app/actions/budget';
-import { getSubscriptionStatus } from '@/lib/subscription-status';
+import { getSubscriptionStatus, hasFailedCharge } from '@/lib/subscription-status';
 import { costeAnualDeSuscripciones, montoPendienteEsteMes } from '@/lib/budgets';
 import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -20,7 +20,7 @@ const RECURRENCE_LABELS: Record<string, string> = {
 };
 
 function pagadaEsteMes(exp: Expense): boolean {
-    return getSubscriptionStatus(exp.dueDate || 1, exp.graceDays, exp.lastPaidAt) === 'PAID';
+    return getSubscriptionStatus(exp) === 'PAID';
 }
 
 interface SubscriptionsPanelProps {
@@ -135,7 +135,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                         </div>
                                         <div className="flex flex-col items-end gap-1">
                                             {(() => {
-                                                const status = getSubscriptionStatus(exp.dueDate || 1, exp.graceDays, exp.lastPaidAt);
+                                                const status = getSubscriptionStatus(exp);
                                                 // Solo dos estados visibles: Pagado o Pendiente. OVERDUE sigue
                                                 // existiendo en getSubscriptionStatus (lo sigue usando
                                                 // montoPendienteEsteMes para sumar lo que falta por cobrar),
@@ -164,6 +164,11 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                             )}
                                         </div>
                                     </div>
+                                    {hasFailedCharge(exp) && (
+                                        <p role="alert" className="mt-2 text-[10px] font-bold text-red-500">
+                                            No se pudo cobrar. Revisa la cuenta: se reintenta cada día.
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* Action Buttons */}

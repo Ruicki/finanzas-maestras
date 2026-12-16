@@ -153,10 +153,13 @@ export function montoPendienteEsteMes(
         dueDate?: number | null;
         graceDays?: number | null;
         lastPaidAt?: Date | string | null;
+        lastPaidCycle?: Date | string | null;
+        recurrenceType?: string | null;
+        createdAt?: Date | string | null;
     }[],
     today: Date = new Date(),
 ): number {
     return suscripciones
-        .filter(s => getSubscriptionStatus(s.dueDate || 1, s.graceDays, s.lastPaidAt, today) !== 'PAID')
+        .filter(s => getSubscriptionStatus(s, today) !== 'PAID')
         .reduce((suma, s) => suma + Number(s.amount), 0);
 }

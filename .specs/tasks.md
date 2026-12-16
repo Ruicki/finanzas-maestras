@@ -804,3 +804,9 @@ cancelar) ni explica aún por qué una suscripción aparecía "Pagado" sin un
 gasto real en el historial — esa investigación sigue abierta, probablemente
 ligada a `lastPaidAt` quedado de antes de la Fase 19 (cuando "Marcar
 pagado" todavía era cosmético).
+
+## Fase 26: Suscripciones por ciclo de cobro
+- [x] 26.1 El estado "Pagado" se decide por ciclo cubierto (`lastPaidCycle`), no por el mes del pago.
+- [x] 26.2 Respeta la frecuencia (trimestral, semestral, anual) y permite pagar hasta 10 días antes.
+- [x] 26.3 Un cobro automático fallido (`failedCycle`) se reintenta a diario y se muestra en la tarjeta.
+- [ ] 26.4 Verificar en una base real y aplicar la migración al publicar.

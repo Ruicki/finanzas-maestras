@@ -107,6 +107,10 @@ model Expense {
   accountId       Int?
   createdAt       DateTime  @default(now())
   lastPaidAt      DateTime?
+  /// Fecha de cobro que cubre el ultimo pago (ver lib/subscription-status.ts).
+  lastPaidCycle   DateTime?
+  /// Fecha de cobro cuyo cargo automatico fallo y se esta reintentando.
+  failedCycle     DateTime?
   isProjected     Boolean   @default(false)
   confirmedAt     DateTime?
   account         Account?  @relation(fields: [accountId], references: [id])

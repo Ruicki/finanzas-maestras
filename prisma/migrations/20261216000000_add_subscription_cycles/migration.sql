@@ -1,0 +1,2 @@
+ALTER TABLE "Expense" ADD COLUMN "lastPaidCycle" TIMESTAMP(3),
+ADD COLUMN "failedCycle" TIMESTAMP(3);
