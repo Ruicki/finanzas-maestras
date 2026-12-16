@@ -1,4 +1,5 @@
 import winston from 'winston';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 const { combine, timestamp, printf, colorize, errors, json } = winston.format;
 
@@ -62,6 +63,13 @@ export interface ContextoError {
  * romper el flujo de la funcion.
  */
 export function reportError(error: unknown, contexto: ContextoError): unknown {
+    // Un aviso para el usuario ("Saldo insuficiente…") no es un fallo del
+    // sistema: va como `warn` y sin pila, para que buscar `level: error` en los
+    // registros siga dando solo lo que de verdad hay que arreglar.
+    if (error instanceof ErrorDeUsuario) {
+        logger.warn(error.message, { ...contexto, aviso: true });
+        return error;
+    }
     const esError = error instanceof Error;
     logger.error(esError ? error.message : String(error), {
         ...contexto,
