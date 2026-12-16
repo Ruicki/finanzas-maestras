@@ -14,7 +14,6 @@ import { contrasenaValida } from '@/lib/contrasena';
 import { normalizarCorreo } from '@/lib/email';
 import { buscarPerfilPorCorreo, correoEnUso } from '@/lib/perfil-por-correo';
 import { validate, authSchema, claimSchema } from '@/lib/validators/schemas';
-import { z } from 'zod';
 
 const SESSION_COOKIE = 'auth_session';
 const IMPERSONATE_COOKIE = 'impersonate_id';
@@ -306,7 +305,8 @@ export async function claimProfile(formData: FormData) {
 }
 
 export async function resetPassword(profileId: number, newPassword: string) {
-    const pwdValidation = validate(z.object({ password: z.string().min(8).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/) }), { password: newPassword });
+    // La misma política (y los mismos mensajes, en español) que el registro.
+    const pwdValidation = validate(authSchema.shape.password, newPassword);
     if (!pwdValidation.success) return { error: pwdValidation.error };
 
     try {
