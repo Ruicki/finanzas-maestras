@@ -145,7 +145,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     <div className="space-y-4">
                         {/* Bank select */}
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Banco emisor</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Banco emisor</label>
                             <select aria-label="Banco emisor"
                                 value={bank}
                                 onChange={(e) => handleBankChange(e.target.value)}
@@ -160,7 +160,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
 
                         {/* Name */}
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Nombre (opcional)</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Nombre (opcional)</label>
                             <input aria-label="Nombre (opcional)"
                                 type="text"
                                 value={name} maxLength={100}
@@ -168,7 +168,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                                 placeholder={bank ? BANK_PRESETS[bank]?.label : 'Mi Tarjeta'}
                                 className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 font-bold text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-500 placeholder:text-zinc-400"
                             />
-                            <p className="text-xs text-zinc-500 mt-1">Si lo dejas vacío, usaremos el nombre del banco</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">Si lo dejas vacío, usaremos el nombre del banco</p>
                         </div>
                     </div>
             </ModalShell>
@@ -209,7 +209,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                 <div className="space-y-5">
                     {/* Montos */}
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Límite de crédito</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Límite de crédito</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                             <SmartMoneyInput aria-label="Límite de crédito"
@@ -222,7 +222,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Saldo actual (deuda anterior)</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Saldo actual (deuda anterior)</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                             <SmartMoneyInput aria-label="Saldo actual (deuda anterior)"
@@ -232,11 +232,11 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                                 className="w-full pl-8 pr-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl font-bold text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-500"
                             />
                         </div>
-                        <p className="text-xs text-zinc-500 mt-1">Lo que debes actualmente en esta tarjeta</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">Lo que debes actualmente en esta tarjeta</p>
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Tasa de interés mensual</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Tasa de interés mensual</label>
                         <div className="relative">
                             <input aria-label="Tasa de interés mensual"
                                 type="number"
@@ -248,11 +248,11 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             />
                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">%</span>
                         </div>
-                        <p className="text-xs text-zinc-500 mt-1">En tu estado de cuenta: &quot;Tasa de interés nominal mensual&quot;</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">En tu estado de cuenta: &quot;Tasa de interés nominal mensual&quot;</p>
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Tasa desgravamen mensual</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Tasa desgravamen mensual</label>
                         <div className="relative">
                             <input aria-label="Tasa desgravamen mensual"
                                 type="number"
@@ -264,11 +264,11 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             />
                             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">%</span>
                         </div>
-                        <p className="text-xs text-zinc-500 mt-1">Seguro de desgravamen (0.2% - 0.33%)</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">Seguro de desgravamen (0.2% - 0.33%)</p>
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Cargo por mora</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Cargo por mora</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                             <SmartMoneyInput aria-label="Cargo por mora"
@@ -278,13 +278,13 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                                 className="w-full pl-8 pr-4 py-3 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl font-bold text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-500"
                             />
                         </div>
-                        <p className="text-xs text-zinc-500 mt-1">Lo que cobra el banco si el pago llega tarde</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">Lo que cobra el banco si el pago llega tarde</p>
                     </div>
 
                     {/* Fechas */}
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Día de corte</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Día de corte</label>
                             <input aria-label="Día de corte"
                                 type="number"
                                 value={cutoffDay}
@@ -296,7 +296,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             />
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Día límite de pago</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Día límite de pago</label>
                             <input aria-label="Día límite de pago"
                                 type="number"
                                 value={paymentDay}
@@ -311,7 +311,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
 
                     {/* Membresía */}
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 block">¿Cobra membresía anual?</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-3 block">¿Cobra membresía anual?</label>
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setHasAnnualFee(false)}
@@ -339,7 +339,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     {hasAnnualFee && (
                         <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Monto anual</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Monto anual</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                                     <SmartMoneyInput aria-label="Monto anual"
@@ -351,7 +351,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Mes de cobro</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Mes de cobro</label>
                                 <input aria-label="Mes de cobro"
                                     type="number"
                                     value={annualFeeMonth}

@@ -69,7 +69,7 @@ export default function SystemPage() {
                             <FileJson size={24} />
                         </div>
                         <h3 className="text-xl font-bold text-white mb-2">Backup Completo (JSON)</h3>
-                        <p className="text-zinc-500 text-sm mb-8 leading-relaxed">
+                        <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-8 leading-relaxed">
                             Genera un archivo JSON (sin encriptar) con toda la información de usuarios, transacciones, deudas y configuraciones. Contiene datos sensibles — guárdalo en un lugar seguro. No incluye contraseñas ni códigos de acceso.
                         </p>
                     </div>
@@ -103,7 +103,7 @@ export default function SystemPage() {
                             {maintenance ? <Lock size={24} /> : <ShieldAlert size={24} />}
                         </div>
                         <h3 className="text-xl font-bold text-white mb-2">Modo Mantenimiento</h3>
-                        <p className="text-zinc-500 text-sm mb-8 leading-relaxed">
+                        <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-8 leading-relaxed">
                             <span className="text-amber-400 font-bold">Aún no bloquea el acceso real.</span> Por ahora solo registra el cambio de estado en el log de auditoría — falta implementar la verificación en el resto de la app para que otros usuarios queden realmente bloqueados.
                         </p>
                     </div>

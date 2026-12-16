@@ -130,7 +130,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                     ) : (
                         <div className="space-y-6 animate-in slide-in-from-right-10 duration-300">
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Nombre de la cuenta</label>
+                                <label className="text-sm font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Nombre de la cuenta</label>
                                 <input aria-label="Nombre de la cuenta"
                                     type="text"
                                     value={name} maxLength={100}
@@ -145,7 +145,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
 
                             {type === 'WALLET' && (
                                 <div className="space-y-2">
-                                    <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Activo / Símbolo</label>
+                                    <label className="text-sm font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Activo / Símbolo</label>
                                     <input aria-label="Activo / Símbolo"
                                         type="text"
                                         value={symbol} maxLength={10}
@@ -162,7 +162,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                             {/* PURPOSE SELECTOR - Only for BANK type */}
                             {type === 'BANK' && (
                                 <div className="space-y-2">
-                                    <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Propósito de la cuenta</label>
+                                    <label className="text-sm font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Propósito de la cuenta</label>
                                     <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
                                         <button
                                             onClick={() => setPurpose('SPENDING')}
@@ -183,7 +183,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                 </div>
                             )}
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Saldo Inicial</label>
+                                <label className="text-sm font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Saldo Inicial</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                                     <SmartMoneyInput aria-label="Saldo inicial"
@@ -230,7 +230,7 @@ function OptionCard({ icon, title, description, onClick }: { icon: React.ReactNo
                 {icon}
             </div>
             <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-1">{title}</h3>
-            <p className="text-sm text-zinc-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">{description}</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">{description}</p>
         </button>
     );
 }

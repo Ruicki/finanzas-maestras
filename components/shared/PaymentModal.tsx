@@ -115,7 +115,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                                     : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300'
                             }`}
                         >
-                            <p className="text-[10px] font-bold text-zinc-500 uppercase">Mínimo</p>
+                            <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Mínimo</p>
                             <p className="text-sm font-black text-zinc-900 dark:text-white mt-0.5">{formatMoney(minPayment)}</p>
                         </button>
                         <button
@@ -137,7 +137,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                                     : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300'
                             }`}
                         >
-                            <p className="text-[10px] font-bold text-zinc-500 uppercase">Otro</p>
+                            <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Otro</p>
                             {paymentType === 'CUSTOM' ? (
                                 <div className="mt-1 relative">
                                     <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xs">$</span>
@@ -157,7 +157,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
 
                     {/* Account selector */}
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5 block">Cuenta de origen</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5 block">Cuenta de origen</label>
                         <select aria-label="Cuenta de origen"
                             value={selectedAccountId ?? ''}
                             onChange={(e) => setSelectedAccountId(Number(e.target.value) || null)}

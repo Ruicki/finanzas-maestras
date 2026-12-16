@@ -313,7 +313,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
+                                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Descripción</label>
                                     <input aria-label="Descripción"
                                         type="text"
                                         value={description} maxLength={200}
@@ -324,7 +324,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Fecha</label>
+                                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Fecha</label>
                                     <input aria-label="Fecha"
                                         type="date"
                                         value={date}
@@ -336,7 +336,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Destino</label>
+                                    <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Destino</label>
                                     <div className="relative">
                                         <select aria-label="Destino"
                                             value={selectedAccountId || ''}
@@ -362,7 +362,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
                             {/* SELECTOR DE ICONOS */}
                             <div className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-3xl p-4">
-                                <label className="block text-xs font-bold text-zinc-500 uppercase mb-3 pl-1">Icono del Ingreso</label>
+                                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-3 pl-1">Icono del Ingreso</label>
                                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
                                     {AVAILABLE_ICONS.map(icon => (
                                         <button

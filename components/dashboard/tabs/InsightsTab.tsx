@@ -280,7 +280,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                             </div>
                             Gastos Más Altos del Mes
                         </h3>
-                        <p className="text-zinc-500 text-sm mt-1 ml-1">Tus movimientos individuales más grandes, uno por uno.</p>
+                        <p className="text-zinc-600 dark:text-zinc-300 text-sm mt-1 ml-1">Tus movimientos individuales más grandes, uno por uno.</p>
                     </div>
 
                     <div className="divide-y divide-zinc-100 dark:divide-zinc-800/50">
@@ -328,7 +328,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                         <TrendingUpIcon size={18} className="text-indigo-500" />
                         Tendencia de 6 Meses
                     </h3>
-                    <p className="text-zinc-500 text-sm mb-6">Gasto real total, mes a mes.</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-6">Gasto real total, mes a mes.</p>
 
                     <div className="h-48">
                         <ResponsiveContainer width="100%" height="100%">

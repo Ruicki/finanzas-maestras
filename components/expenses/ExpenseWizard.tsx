@@ -260,7 +260,7 @@ export default function ExpenseWizard({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-4">
                     <div className="relative">
-                        <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
+                        <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Descripción</label>
                         <input aria-label="Descripción"
                             type="text"
                             value={name} maxLength={200}
@@ -290,7 +290,7 @@ export default function ExpenseWizard({
                 <div className="space-y-4">
                     {/* Selector de Método de Pago */}
                     <div>
-                        <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Método de Pago</label>
+                        <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Método de Pago</label>
                         <div className="flex bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl">
                             <button
                                 onClick={() => setPaymentMethod('CASH')}
@@ -313,7 +313,7 @@ export default function ExpenseWizard({
                     <div>
                         {paymentMethod === 'CASH' ? (
                             <div className="animate-in fade-in slide-in-from-right-4">
-                                <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Cuenta de Origen</label>
+                                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Cuenta de Origen</label>
                                 <select aria-label="Cuenta de Origen"
                                     value={accountId}
                                     onChange={e => setAccountId(e.target.value)}
@@ -327,7 +327,7 @@ export default function ExpenseWizard({
                             </div>
                         ) : (
                             <div className="animate-in fade-in slide-in-from-right-4">
-                                <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Tarjeta de Crédito</label>
+                                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Tarjeta de Crédito</label>
                                 <select aria-label="Tarjeta de Crédito"
                                     value={cardId}
                                     onChange={e => setCardId(e.target.value)}
@@ -347,7 +347,7 @@ export default function ExpenseWizard({
             {/* Fecha y Recurrencia - Sección destacada */}
             <div className="bg-zinc-50 dark:bg-zinc-900 rounded-3xl p-5 border border-zinc-100 dark:border-zinc-800 space-y-4">
                 <div>
-                    <label className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase mb-3 pl-1">
+                    <label className="flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-3 pl-1">
                         <CalendarIcon className="w-4 h-4" />
                         Fecha del Gasto
                     </label>
@@ -439,7 +439,7 @@ export default function ExpenseWizard({
                         </div>
 
                         <div className="mt-4">
-                            <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">
+                            <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2">
                                 Días de gracia (opcional)
                             </label>
                             <input aria-label="Días de gracia (opcional)"

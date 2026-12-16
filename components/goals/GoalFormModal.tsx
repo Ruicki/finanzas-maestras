@@ -61,7 +61,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
         >
                 <div className="space-y-5">
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-2 block">Categoría</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2 mb-2 block">Categoría</label>
                         <div className="grid grid-cols-4 gap-2">
                             {GOAL_CATEGORIES.map(cat => {
                                 const Icon = cat.icon;
@@ -77,18 +77,18 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Nombre</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2">Nombre</label>
                             <input aria-label="Nombre" value={form.name} maxLength={100} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 focus:bg-white dark:focus:bg-zinc-950 rounded-2xl px-5 py-3 font-bold text-lg outline-none transition-all mt-1" placeholder="Ej: Auto Nuevo" />
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Monto Objetivo</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2">Monto Objetivo</label>
                             <SmartMoneyInput aria-label="Monto objetivo" value={form.targetAmount} onMoneyChange={(val) => setForm({ ...form, targetAmount: val })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 focus:bg-white dark:focus:bg-zinc-950 rounded-2xl px-5 py-3 font-bold text-lg outline-none transition-all mt-1" placeholder="0.00" />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-1 block">Prioridad</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2 mb-1 block">Prioridad</label>
                             <div className="flex gap-2">
                                 {['HIGH', 'MEDIUM', 'LOW'].map(p => (
                                     <button key={p} onClick={() => setForm({ ...form, priority: p })} className={`flex-1 py-2 rounded-xl text-xs font-black transition-all border-2 ${form.priority === p ? (p === 'HIGH' ? 'bg-red-500 border-red-500 text-white' : p === 'MEDIUM' ? 'bg-yellow-500 border-yellow-500 text-white' : 'bg-blue-500 border-blue-500 text-white') : 'bg-transparent border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>
@@ -98,7 +98,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                             </div>
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-1 block">Tipo</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2 mb-1 block">Tipo</label>
                             <div className="grid grid-cols-2 gap-2">
                                 <button onClick={() => setForm({ ...form, type: 'VARIABLE' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'VARIABLE' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>🐖 Flexible</button>
                                 <button onClick={() => setForm({ ...form, type: 'FIXED' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'FIXED' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>📅 Fijo</button>
@@ -107,7 +107,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Notas</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2">Notas</label>
                         <textarea aria-label="Notas" value={form.notes} maxLength={500} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 rounded-2xl px-5 py-3 font-bold text-sm outline-none transition-all mt-1 resize-none" rows={2} placeholder="¿Para qué es esta meta?" />
                     </div>
 
@@ -130,7 +130,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                             <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Ahorro Automático</p>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-xs font-bold text-zinc-500 ml-2">Frecuencia</label>
+                                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 ml-2">Frecuencia</label>
                                     <select aria-label="Frecuencia" value={form.frequency} onChange={e => setForm({ ...form, frequency: e.target.value })} className="w-full mt-1 bg-surface dark:bg-zinc-900 border-none rounded-xl p-2 font-bold text-sm">
                                         <option value="WEEKLY">Semanal</option>
                                         <option value="BIWEEKLY">Quincenal</option>
@@ -138,19 +138,19 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="text-xs font-bold text-zinc-500 ml-2">Cuota ($)</label>
+                                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 ml-2">Cuota ($)</label>
                                     <SmartMoneyInput aria-label="Cuota" selectOnFocus={false} value={form.contributionAmount} onMoneyChange={(val) => setForm({ ...form, contributionAmount: val })} className="w-full mt-1 bg-surface dark:bg-zinc-900 border-none rounded-xl p-2 font-bold text-sm" placeholder="100" />
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 ml-2">Cuenta Origen</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 ml-2">Cuenta Origen</label>
                                 <select aria-label="Cuenta Origen" value={form.sourceAccountId} onChange={e => setForm({ ...form, sourceAccountId: e.target.value })} className="w-full mt-1 bg-surface dark:bg-zinc-900 border-none rounded-xl p-2 font-bold text-sm">
                                     <option value="">Seleccionar...</option>
                                     {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance})</option>)}
                                 </select>
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 ml-2">Cuenta Ahorro Destino</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 ml-2">Cuenta Ahorro Destino</label>
                                 <select aria-label="Cuenta Ahorro Destino" value={form.destinationAccountId} onChange={e => setForm({ ...form, destinationAccountId: e.target.value })} className="w-full mt-1 bg-surface dark:bg-zinc-900 border-none rounded-xl p-2 font-bold text-sm">
                                     <option value="">Crear cuenta de ahorro automáticamente</option>
                                     {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance})</option>)}
@@ -166,7 +166,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                     )}
 
                     <div>
-                        <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Fecha Límite</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2">Fecha Límite</label>
                         <input aria-label="Fecha Límite" type="date" value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent rounded-2xl px-5 py-3 font-bold text-lg mt-1" />
                     </div>
                 </div>

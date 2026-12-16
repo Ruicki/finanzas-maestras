@@ -226,7 +226,7 @@ export default function DebtWizard({
                             </div>
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                 <SmartMoneyInput aria-label="Deuda anterior (opcional)"
@@ -258,7 +258,7 @@ export default function DebtWizard({
                         {/* Common Fields */}
                         <div className="space-y-4">
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">
                                     {modoPrestamo === 'BANK' ? "Institución Financiera" : "Nombre del Prestamista"}
                                 </label>
                                 <input
@@ -272,7 +272,7 @@ export default function DebtWizard({
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                     <SmartMoneyInput aria-label="Monto total de la deuda"
@@ -293,7 +293,7 @@ export default function DebtWizard({
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <div className="flex items-center justify-between ml-1 mb-1">
-                                            <label className="text-xs font-bold text-zinc-500 uppercase">Tasa</label>
+                                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tasa</label>
                                             <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
                                                 <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
                                                 <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
@@ -313,7 +313,7 @@ export default function DebtWizard({
                                         )}
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo</label>
+                                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo</label>
                                         <div className="relative">
                                             <input aria-label="Plazo"
                                                 type="number"
@@ -328,7 +328,7 @@ export default function DebtWizard({
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
+                                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
                                     <div className="relative">
                                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                         <SmartMoneyInput aria-label="Cuota mensual"
@@ -365,7 +365,7 @@ export default function DebtWizard({
                                     <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-1">
                                         <div>
                                             <div className="flex items-center justify-between ml-1 mb-1">
-                                                <label className="text-xs font-bold text-zinc-500 uppercase">Tasa Aprox.</label>
+                                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tasa Aprox.</label>
                                                 <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
                                                     <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
                                                     <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
@@ -385,7 +385,7 @@ export default function DebtWizard({
                                             )}
                                         </div>
                                         <div>
-                                            <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo Estimado</label>
+                                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo Estimado</label>
                                             <div className="relative">
                                                 <input aria-label="Plazo Estimado"
                                                     type="number"

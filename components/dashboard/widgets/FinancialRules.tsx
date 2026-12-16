@@ -432,7 +432,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                             {dtiRatio.toFixed(0)}%
                         </div>
                         <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 uppercase tracking-widest mb-2">de tu ingreso va a deudas</p>
-                        <p className="text-xs text-zinc-500 mb-1">{formatMoney(debtsPayment)}/mes en pagos</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mb-1">{formatMoney(debtsPayment)}/mes en pagos</p>
                         <p className="text-[10px] text-zinc-600 dark:text-zinc-300 mb-3 max-w-[200px]">Pagos mínimos de tarjetas + cuotas de préstamos ÷ ingreso del mes</p>
 
                         <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${dtiStatus === 'healthy' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : dtiStatus === 'warning' ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'}`}>

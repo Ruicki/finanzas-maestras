@@ -348,7 +348,7 @@ export default function AccountHistoryModal({
 
                             {/* Nombre */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                     Nombre de la cuenta
                                 </label>
                                 <input aria-label="Nombre de la cuenta"
@@ -368,7 +368,7 @@ export default function AccountHistoryModal({
 
                             {/* Saldo — editable para todas las cuentas */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                     Saldo actual
                                 </label>
                                 <div className="relative">

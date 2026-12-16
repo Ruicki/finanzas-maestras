@@ -57,7 +57,7 @@ export default async function AdminLayout({
                         <ArrowLeft size={18} /> Volver a mis finanzas
                     </Link>
                     <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800">
-                        <p className="text-xs font-bold text-zinc-500 uppercase mb-1">Sesión de administrador</p>
+                        <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-1">Sesión de administrador</p>
                         <p className="text-sm font-bold text-white truncate">{profile.name}</p>
                     </div>
                 </div>

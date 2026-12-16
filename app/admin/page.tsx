@@ -51,10 +51,10 @@ export default async function AdminDashboard() {
             {/* Placeholder for future widgets */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
                 <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 min-h-[300px] flex items-center justify-center border-dashed">
-                    <p className="text-zinc-500 font-bold">Gráfico de actividad (próximamente)</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 font-bold">Gráfico de actividad (próximamente)</p>
                 </div>
                 <div className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 min-h-[300px] flex items-center justify-center border-dashed">
-                    <p className="text-zinc-500 font-bold">Distribución de usuarios (próximamente)</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 font-bold">Distribución de usuarios (próximamente)</p>
                 </div>
             </div>
         </div>

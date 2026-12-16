@@ -125,7 +125,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 Panel de Administración
                             </h3>
                             <div className="flex items-center gap-2 mt-1 ml-1">
-                                <p className="text-zinc-500 text-sm">Gestiona usuarios y accesos</p>
+                                <p className="text-zinc-600 dark:text-zinc-300 text-sm">Gestiona usuarios y accesos</p>
                                 <button
                                     onClick={fetchProfiles}
                                     disabled={loading}
@@ -183,7 +183,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                     <div className="bg-zinc-50 dark:bg-zinc-950 p-6 rounded-3xl border border-zinc-100 dark:border-zinc-800">
                         <div className="flex flex-col md:flex-row gap-4 items-end">
                             <div className="w-full">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block ml-1">Crear Perfil sin Correo (Ghost)</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block ml-1">Crear Perfil sin Correo (Ghost)</label>
                                 <input aria-label="Nombre del nuevo perfil"
                                     placeholder="Nombre del nuevo perfil (ej. Socio, Hijo)"
                                     className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
@@ -247,7 +247,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-sm text-zinc-500 font-medium mt-1">
+                                            <p className="text-sm text-zinc-600 dark:text-zinc-300 font-medium mt-1">
                                                 {profile.email || <span className="text-amber-700 dark:text-amber-400 italic flex items-center gap-1"><TriangleAlertIcon size={12} /> Sin correo vinculado</span>}
                                             </p>
                                         </div>
@@ -414,7 +414,7 @@ function StatCard({ icon, label, value, bg }: { icon: React.ReactNode, label: st
             <div className="bg-white dark:bg-zinc-800 p-2 rounded-full shadow-sm mb-1">
                 {icon}
             </div>
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{label}</p>
+            <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{label}</p>
             <p className="text-lg font-black text-zinc-900 dark:text-white">{value}</p>
         </div>
     );

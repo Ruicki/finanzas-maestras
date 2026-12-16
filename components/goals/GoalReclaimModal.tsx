@@ -37,13 +37,13 @@ export default function GoalReclaimModal({ meta, cuentas, cuentaId, onCuentaId, 
                     <div className="p-4 bg-yellow-100 dark:bg-yellow-900/30 text-amber-700 dark:text-amber-400 rounded-full motion-safe:animate-bounce"><PiggyBankIcon size={48} /></div>
                 </div>
                 <h3 id="romper-alcancia-titulo" className="text-2xl font-black text-zinc-900 dark:text-white mb-2">¡Romper alcancía!</h3>
-                <p className="text-zinc-500 mb-6 font-medium">Eliminar meta <strong>{meta.name}</strong> con fondos acumulados.</p>
+                <p className="text-zinc-600 dark:text-zinc-300 mb-6 font-medium">Eliminar meta <strong>{meta.name}</strong> con fondos acumulados.</p>
                 <div className="bg-zinc-50 dark:bg-zinc-900/50 p-6 rounded-3xl mb-6">
                     <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2">Monto a Recuperar</p>
                     <p className="text-4xl font-black text-emerald-700 dark:text-emerald-400">{formatMoney(meta.currentAmount)}</p>
                 </div>
                 <div className="mb-8 text-left">
-                    <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-2 block">¿A dónde?</label>
+                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-2 mb-2 block">¿A dónde?</label>
                     <select aria-label="Cuenta de destino" value={cuentaId} onChange={e => onCuentaId(e.target.value)} className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-bold">
                         <option value="">Cuenta...</option>
                         {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})</option>)}

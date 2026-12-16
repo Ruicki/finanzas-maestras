@@ -108,7 +108,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
             <div className="flex flex-col md:flex-row justify-between items-end gap-4 mb-2">
                 <div>
                     <h3 className="text-xl md:text-2xl font-bold text-zinc-800 dark:text-zinc-100 mb-1">Tus Tarjetas</h3>
-                    <p className="text-zinc-500 text-sm">Gestiona tus límites y fechas de corte.</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Gestiona tus límites y fechas de corte.</p>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -170,7 +170,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                     <div className="col-span-1 md:col-span-2 text-center py-20 text-zinc-600 bg-zinc-100 dark:bg-zinc-900/20 rounded-4xl border border-dashed border-zinc-200 dark:border-zinc-800">
                         <p className="text-4xl mb-4">💳</p>
                         <p className="text-xl font-bold text-zinc-900 dark:text-white">Sin tarjetas registradas</p>
-                        <p className="text-sm mt-2 text-zinc-500">Agrega tus tarjetas para visualizar deudas y fechas de corte.</p>
+                        <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-300">Agrega tus tarjetas para visualizar deudas y fechas de corte.</p>
                         <button
                             onClick={() => setShowWizard(true)}
                             className="mt-6 px-6 py-3 bg-indigo-600 dark:bg-white text-white dark:text-zinc-900 rounded-xl font-bold hover:scale-105 transition-transform"

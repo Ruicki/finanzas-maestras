@@ -53,7 +53,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
 
                 <form action={handleSubmit} className="p-6 space-y-5">
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                             <UserIcon size={14} /> Nombre
                         </label>
                         <input aria-label="Nombre"
@@ -65,7 +65,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                             <MailIcon size={14} /> Correo Electrónico
                         </label>
                         <input aria-label="Correo Electrónico"
