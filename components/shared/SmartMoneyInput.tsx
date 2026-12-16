@@ -9,6 +9,21 @@ interface SmartMoneyInputProps extends React.InputHTMLAttributes<HTMLInputElemen
 }
 
 /**
+ * En un input "de cajero" el cursor tiene que estar siempre al final: el
+ * cálculo toma todos los dígitos en orden, así que un dígito insertado en
+ * medio cambia el monto entero. Antes, si el campo ya tenía el foco (los
+ * asistentes lo enfocan solos) y el usuario tocaba en medio de "0.00", al
+ * teclear 1-2-3 quedaba $100.23 en vez de $1.23.
+ *
+ * Solo se corrige un cursor suelto (sin selección): una selección es a
+ * propósito (seleccionar todo para reemplazar) y se respeta.
+ */
+export function debeIrAlFinal(inicio: number | null, fin: number | null, largo: number): boolean {
+    if (inicio === null || fin === null) return false;
+    return inicio === fin && fin !== largo;
+}
+
+/**
  * Input de dinero con formato de derecha a izquierda (RTL decimal).
  * Al escribir "123" muestra "$1.23", al escribir "1234" muestra "$12.34".
  * Siempre mantiene 2 decimales.
@@ -45,6 +60,13 @@ export const SmartMoneyInput = ({ onMoneyChange, value, className, selectOnFocus
         inputRef.current?.select();
     }, [selectOnFocus]);
 
+    const handleSelect = useCallback((e: React.SyntheticEvent<HTMLInputElement>) => {
+        const el = e.currentTarget;
+        if (debeIrAlFinal(el.selectionStart, el.selectionEnd, el.value.length)) {
+            el.setSelectionRange(el.value.length, el.value.length);
+        }
+    }, []);
+
     return (
         <input
             {...props}
@@ -55,6 +77,7 @@ export const SmartMoneyInput = ({ onMoneyChange, value, className, selectOnFocus
             value={displayValue}
             onChange={handleChange}
             onFocus={handleFocus}
+            onSelect={handleSelect}
             className={className}
         />
     );
