@@ -238,8 +238,8 @@ export default function DebtWizard({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="number" aria-label="Día de corte" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
-                            <input type="number" aria-label="Día de pago" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
+                            <input type="number" aria-label="Día de corte" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold" />
+                            <input type="number" aria-label="Día de pago" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold" />
                         </div>
                         <div className="relative">
                             <input
@@ -247,7 +247,7 @@ export default function DebtWizard({
                                 aria-label="Tasa de interés" placeholder="Tasa Interés"
                                 value={cardForm.interestRate}
                                 onChange={e => setCardForm({ ...cardForm, interestRate: e.target.value })}
-                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                             />
                             <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                         </div>
@@ -304,7 +304,7 @@ export default function DebtWizard({
                                                 placeholder="0.0"
                                                 value={tasaMostrada || ''}
                                                 onMoneyChange={handleTasaChange}
-                                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
                                             <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                         </div>
@@ -320,7 +320,7 @@ export default function DebtWizard({
                                                 placeholder="12"
                                                 value={loanForm.termMonths}
                                                 onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
-                                                className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
                                             <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-500">Meses</span>
                                         </div>
@@ -335,7 +335,7 @@ export default function DebtWizard({
                                             placeholder="0.00"
                                             value={loanForm.monthlyPayment || ''}
                                             onMoneyChange={(val) => setLoanForm({ ...loanForm, monthlyPayment: parseFloat(val) })}
-                                            className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                            className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                         />
                                     </div>
                                     <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">
@@ -372,7 +372,7 @@ export default function DebtWizard({
                                                     placeholder="0.0"
                                                     value={tasaMostrada || ''}
                                                     onMoneyChange={handleTasaChange}
-                                                    className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                    className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                                 />
                                                 <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                             </div>
@@ -388,7 +388,7 @@ export default function DebtWizard({
                                                     placeholder="Meses"
                                                     value={loanForm.termMonths}
                                                     onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
-                                                    className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                    className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                                 />
                                             </div>
                                         </div>

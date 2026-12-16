@@ -82,7 +82,7 @@ export default function LoanPaymentModal({
                                 placeholder="0.00"
                                 value={monto}
                                 onMoneyChange={(val) => onMonto(val)}
-                                className="w-full p-4 pl-10 bg-zinc-50 dark:bg-zinc-800 rounded-2xl outline-none font-black text-2xl text-center"
+                                className="w-full p-4 pl-10 bg-zinc-50 dark:bg-zinc-800 rounded-2xl font-black text-2xl text-center"
                             />
                         </div>
                     </div>

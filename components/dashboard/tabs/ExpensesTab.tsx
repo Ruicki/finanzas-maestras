@@ -239,7 +239,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                         value={filterCategory}
                         aria-label="Filtrar por categoría"
                         onChange={(e) => setFilterCategory(e.target.value)}
-                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 outline-none cursor-pointer truncate"
+                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 cursor-pointer truncate"
                     >
                         <option value="ALL">Categorías</option>
                         {categories.map(cat => (
@@ -256,7 +256,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                         value={filterType}
                         aria-label="Filtrar por tipo de gasto"
                         onChange={(e) => setFilterType(e.target.value)}
-                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 outline-none cursor-pointer truncate"
+                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 cursor-pointer truncate"
                     >
                         <option value="ALL">Tipos</option>
                         <option value="FIXED">Fijo</option>
@@ -273,7 +273,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                         value={sortBy}
                         aria-label="Ordenar gastos"
                         onChange={(e) => setSortBy(e.target.value as 'date' | 'amount' | 'name')}
-                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 outline-none cursor-pointer truncate"
+                        className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 cursor-pointer truncate"
                     >
                         <option value="date">Recientes</option>
                         <option value="amount">Mayor monto</option>
