@@ -66,7 +66,11 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
 
     async function handleSaveLimit() {
         const val = parseFloat(limitInput);
-        if (isNaN(val)) return;
+        if (isNaN(val)) {
+            // Antes volvía sin más: el botón parecía no hacer nada.
+            toast.error('Escribe un monto. Para quitar el presupuesto de este mes, escribe 0.');
+            return;
+        }
 
         if (val === limit) {
             setIsEditing(false);
