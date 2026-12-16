@@ -10,6 +10,7 @@ import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsufi
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
+import { formatMoney } from '@/lib/utils';
 
 // ─── CREDIT CARDS ──────────────────────────────────────────────────────────
 
@@ -142,7 +143,7 @@ export async function payCreditCard(cardId: number, amount: number, accountId: n
     const card = await prisma.creditCard.findUnique({ where: { id: cardId } });
     if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
     if (card.profileId !== account.profileId) throw new ErrorDeUsuario('La tarjeta y la cuenta deben pertenecer al mismo perfil');
-    if (amount > Number(card.balance)) throw new ErrorDeUsuario(`El pago excede el saldo de la tarjeta ($${Number(card.balance).toFixed(2)})`);
+    if (amount > Number(card.balance)) throw new ErrorDeUsuario(`El pago excede el saldo de la tarjeta (${formatMoney(Number(card.balance))})`);
 
     try {
         await prisma.$transaction(async (tx) => {
@@ -260,7 +261,7 @@ export async function deleteCreditCardPayment(expenseId: number): Promise<void> 
         await tx.auditLog.create({
             data: {
                 action: 'CARD_PAYMENT_DELETED',
-                details: `Pago de $${amount.toFixed(2)} a "${card.name}" eliminado y revertido`,
+                details: `Pago de ${formatMoney(amount)} a "${card.name}" eliminado y revertido`,
                 targetId: card.id,
                 profileId: card.profileId,
                 oldBalance: card.balance,

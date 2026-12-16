@@ -12,6 +12,7 @@ import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegoc
 import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
+import { formatMoney } from '@/lib/utils';
 
 // ─── EXPENSES ──────────────────────────────────────────────────────────────
 
@@ -274,7 +275,7 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
                         tx,
                         oldExpense.linkedCardId,
                         Number(oldExpense.amount),
-                        `No se puede editar "${oldExpense.name}": el cargo de $${Number(oldExpense.amount).toFixed(2)} a la tarjeta ya fue pagado, asi que no queda saldo que revertir.`,
+                        `No se puede editar "${oldExpense.name}": el cargo de ${formatMoney(Number(oldExpense.amount))} a la tarjeta ya fue pagado, así que no queda saldo que revertir.`,
                     );
                 }
             }
@@ -355,7 +356,7 @@ export async function deleteExpense(id: number): Promise<void> {
                         tx,
                         expense.linkedCardId,
                         Number(expense.amount),
-                        `No se puede borrar "${expense.name}": el cargo de $${Number(expense.amount).toFixed(2)} a la tarjeta ya fue pagado, asi que no queda saldo que revertir. Si el pago fue un error, corrigelo desde la tarjeta y vuelve a intentarlo.`,
+                        `No se puede borrar "${expense.name}": el cargo de ${formatMoney(Number(expense.amount))} a la tarjeta ya fue pagado, así que no queda saldo que revertir. Si el pago fue un error, corrigelo desde la tarjeta y vuelve a intentarlo.`,
                     );
                 }
             }

@@ -11,6 +11,7 @@ import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/li
 import { interesMensualDelPrestamo } from '@/lib/debts';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
+import { formatMoney } from '@/lib/utils';
 
 export type CreateLoanInput = {
     name: string;
@@ -157,7 +158,7 @@ export async function payLoan(loanId: number, amount: number, sourceAccountId?: 
     await requireOwnership(loan.profileId);
 
     if (amount > Number(loan.currentBalance)) {
-        throw new ErrorDeUsuario(`El pago excede la deuda actual ($${Number(loan.currentBalance).toFixed(2)})`);
+        throw new ErrorDeUsuario(`El pago excede la deuda actual (${formatMoney(Number(loan.currentBalance))})`);
     }
 
     let account: Account | null = null;
@@ -313,7 +314,7 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
                     await tx.auditLog.create({
                         data: {
                             action: 'LOAN_INTEREST_ACCRUED',
-                            details: `Interés mensual de "${loan.name}": +$${monthlyInterest.toFixed(2)}`,
+                            details: `Interés mensual de "${loan.name}": +${formatMoney(monthlyInterest)}`,
                             targetId: loan.id,
                             profileId: loan.profileId,
                             oldBalance: loan.currentBalance,
@@ -420,7 +421,7 @@ export async function deleteLoanPayment(expenseId: number): Promise<void> {
         await tx.auditLog.create({
             data: {
                 action: 'LOAN_PAYMENT_DELETED',
-                details: `Pago de $${amount.toFixed(2)} a "${loan.name}" eliminado y revertido`,
+                details: `Pago de ${formatMoney(amount)} a "${loan.name}" eliminado y revertido`,
                 targetId: loan.id,
                 profileId: loan.profileId,
                 oldBalance: loan.currentBalance,
