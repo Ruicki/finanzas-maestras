@@ -104,7 +104,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                     <div className="space-y-2">
                         <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Desde (Origen)</label>
                         <div className="relative">
-                            <select
+                            <select aria-label="Desde (Origen)"
                                 value={sourceId ?? ''}
                                 onChange={(e) => { setSourceId(Number(e.target.value)); setDestinationId(null); }}
                                 className="w-full appearance-none bg-zinc-100 dark:bg-zinc-800 border-2 border-transparent focus:border-indigo-500 rounded-2xl p-4 pr-10 font-bold text-zinc-900 dark:text-white outline-none transition-all cursor-pointer"
@@ -129,7 +129,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                     <div className="space-y-2">
                         <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Para (Destino)</label>
                         <div className="relative">
-                            <select
+                            <select aria-label="Para (Destino)"
                                 value={destinationId ?? ''}
                                 onChange={(e) => setDestinationId(Number(e.target.value))}
                                 disabled={!sourceId}
@@ -152,7 +152,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                         </label>
                         <div className="relative mt-2">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xl">{sourceAccount?.symbol || '$'}</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Monto a transferir"
                                 value={amount}
                                 onMoneyChange={setAmount}
                                 className="w-full bg-transparent border-b-2 border-zinc-200 dark:border-zinc-700 p-4 pl-10 text-3xl font-black text-zinc-900 dark:text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-700"
@@ -178,7 +178,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                     1 {sourceAccount?.symbol || 'ORIGEN'} = ? {destAccount?.symbol || 'DESTINO'}
                                 </label>
                                 <div className="relative">
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Tipo de cambio"
                                         value={exchangeRate}
                                         onMoneyChange={setExchangeRate}
                                         className="w-full bg-white dark:bg-zinc-800 border-2 border-amber-200 dark:border-amber-500/30 rounded-xl p-3 text-xl font-black text-zinc-900 dark:text-white outline-none focus:border-amber-500 transition-colors"

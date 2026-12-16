@@ -146,7 +146,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         {/* Bank select */}
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Banco emisor</label>
-                            <select
+                            <select aria-label="Banco emisor"
                                 value={bank}
                                 onChange={(e) => handleBankChange(e.target.value)}
                                 className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 font-bold text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-500"
@@ -161,7 +161,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         {/* Name */}
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Nombre (opcional)</label>
-                            <input
+                            <input aria-label="Nombre (opcional)"
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
@@ -212,7 +212,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Límite de crédito</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Límite de crédito"
                                 value={limit}
                                 onMoneyChange={setLimit}
                                 placeholder={getPreset() ? '500.00' : '0.00'}
@@ -225,7 +225,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Saldo actual (deuda anterior)</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Saldo actual (deuda anterior)"
                                 value={balance}
                                 onMoneyChange={setBalance}
                                 placeholder={getPreset() ? '172.50' : '0.00'}
@@ -238,7 +238,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Tasa de interés mensual</label>
                         <div className="relative">
-                            <input
+                            <input aria-label="Tasa de interés mensual"
                                 type="number"
                                 value={interestRate}
                                 onChange={(e) => setInterestRate(e.target.value)}
@@ -254,7 +254,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Tasa desgravamen mensual</label>
                         <div className="relative">
-                            <input
+                            <input aria-label="Tasa desgravamen mensual"
                                 type="number"
                                 value={insuranceRate}
                                 onChange={(e) => setInsuranceRate(e.target.value)}
@@ -271,7 +271,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Cargo por mora</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Cargo por mora"
                                 value={lateFee}
                                 onMoneyChange={setLateFee}
                                 placeholder={getPreset() ? getPreset()!.lateFee.toString() : '25.00'}
@@ -285,7 +285,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Día de corte</label>
-                            <input
+                            <input aria-label="Día de corte"
                                 type="number"
                                 value={cutoffDay}
                                 onChange={(e) => setCutoffDay(e.target.value)}
@@ -297,7 +297,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         </div>
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Día límite de pago</label>
-                            <input
+                            <input aria-label="Día límite de pago"
                                 type="number"
                                 value={paymentDay}
                                 onChange={(e) => setPaymentDay(e.target.value)}
@@ -342,7 +342,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                                 <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Monto anual</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Monto anual"
                                         value={annualFee}
                                         onMoneyChange={setAnnualFee}
                                         placeholder={getPreset()?.annualFee ? getPreset()!.annualFee.toString() : '40.00'}
@@ -352,7 +352,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             </div>
                             <div>
                                 <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Mes de cobro</label>
-                                <input
+                                <input aria-label="Mes de cobro"
                                     type="number"
                                     value={annualFeeMonth}
                                     onChange={(e) => setAnnualFeeMonth(e.target.value)}

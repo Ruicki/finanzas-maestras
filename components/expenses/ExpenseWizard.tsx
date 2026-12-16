@@ -245,7 +245,7 @@ export default function ExpenseWizard({
             <div className="text-center space-y-4">
                 <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">Monto del Gasto</label>
                 <div className="relative inline-block w-full max-w-[280px]">
-                    <SmartMoneyInput
+                    <SmartMoneyInput aria-label="Monto del gasto"
                         value={amount}
                         onMoneyChange={setAmount}
                         autoFocus
@@ -261,7 +261,7 @@ export default function ExpenseWizard({
                 <div className="space-y-4">
                     <div className="relative">
                         <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
-                        <input
+                        <input aria-label="Descripción"
                             type="text"
                             value={name}
                             onChange={e => { setName(e.target.value); setShowSuggestions(true); }}
@@ -314,7 +314,7 @@ export default function ExpenseWizard({
                         {paymentMethod === 'CASH' ? (
                             <div className="animate-in fade-in slide-in-from-right-4">
                                 <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Cuenta de Origen</label>
-                                <select
+                                <select aria-label="Cuenta de Origen"
                                     value={accountId}
                                     onChange={e => setAccountId(e.target.value)}
                                     className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-emerald-500/50 appearance-none text-zinc-800 dark:text-zinc-200 transition-all"
@@ -328,7 +328,7 @@ export default function ExpenseWizard({
                         ) : (
                             <div className="animate-in fade-in slide-in-from-right-4">
                                 <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Tarjeta de Crédito</label>
-                                <select
+                                <select aria-label="Tarjeta de Crédito"
                                     value={cardId}
                                     onChange={e => setCardId(e.target.value)}
                                     className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-purple-500/50 appearance-none text-zinc-800 dark:text-zinc-200 transition-all"
@@ -351,7 +351,7 @@ export default function ExpenseWizard({
                         <CalendarIcon className="w-4 h-4" />
                         Fecha del Gasto
                     </label>
-                    <input
+                    <input aria-label="Fecha del Gasto"
                         type="date"
                         value={date}
                         onChange={e => setDate(e.target.value)}
@@ -431,7 +431,7 @@ export default function ExpenseWizard({
                             <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">
                                 Días de gracia (opcional)
                             </label>
-                            <input
+                            <input aria-label="Días de gracia (opcional)"
                                 type="number"
                                 min={0}
                                 max={60}

@@ -181,7 +181,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                         <div className="flex flex-col md:flex-row gap-4 items-end">
                             <div className="w-full">
                                 <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block ml-1">Crear Perfil sin Correo (Ghost)</label>
-                                <input
+                                <input aria-label="Nombre del nuevo perfil"
                                     placeholder="Nombre del nuevo perfil (ej. Socio, Hijo)"
                                     className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                                     value={newProfileName}

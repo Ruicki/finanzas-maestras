@@ -78,7 +78,7 @@ export default function LoanPaymentModal({
                         <label className="text-sm font-bold text-zinc-600 dark:text-zinc-400">Monto a pagar</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-zinc-500 text-xl">$</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Monto a pagar"
                                 placeholder="0.00"
                                 value={monto}
                                 onMoneyChange={(val) => onMonto(val)}

@@ -166,7 +166,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                     </label>
                     <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏢</span>
-                        <input
+                        <input aria-label="Empresa o Entidad"
                             type="text"
                             name="company"
                             value={form.company}
@@ -184,7 +184,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                     </label>
                     <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
-                        <SmartMoneyInput
+                        <SmartMoneyInput aria-label="Salario"
                             value={form.grossVal || ''}
                             onMoneyChange={(val) => setForm(prev => ({ ...prev, grossVal: parseFloat(val) || 0 }))}
                             className="w-full pl-12 pr-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 focus:bg-white dark:focus:bg-zinc-800 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none font-medium text-lg text-zinc-900 dark:text-gray-100 placeholder-zinc-400 dark:placeholder-zinc-500"
@@ -201,7 +201,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
-                            <SmartMoneyInput
+                            <SmartMoneyInput aria-label="Bonos / Extras"
                                 value={form.bonus || ''}
                                 onMoneyChange={(val) => setForm(prev => ({ ...prev, bonus: parseFloat(val) || 0 }))}
                                 className="w-full pl-12 pr-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 focus:bg-white dark:focus:bg-zinc-800 focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 transition-all outline-none font-medium text-lg text-zinc-900 dark:text-gray-100 placeholder-zinc-400 dark:placeholder-zinc-500"
@@ -217,7 +217,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">📅</span>
-                            <input
+                            <input aria-label="Días Faltados"
                                 type="number"
                                 name="absentDays"
                                 value={form.absentDays || ''}
@@ -236,7 +236,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                     </label>
                     <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🗓️</span>
-                        <input
+                        <input aria-label="Fecha de Pago"
                             type="date"
                             name="paymentDate"
                             value={mounted ? form.paymentDate : ''}
@@ -252,7 +252,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                     </label>
                     <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏦</span>
-                        <select
+                        <select aria-label="Cuenta de depósito"
                             name="accountId"
                             value={form.accountId}
                             onChange={handleChange}

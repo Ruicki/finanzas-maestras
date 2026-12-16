@@ -301,7 +301,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                     Monto {type === 'SALARY' ? 'Neto Recibido' : 'a Ingresar'}
                                 </label>
                                 <div className="relative inline-block w-full max-w-[280px]">
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Monto del ingreso"
                                         value={amount}
                                         onMoneyChange={setAmount}
                                         className="w-full bg-transparent text-center text-6xl md:text-7xl font-black tracking-tighter outline-none placeholder-zinc-200 dark:placeholder-zinc-800 focus:placeholder-zinc-100 transition-all border-b-2 border-transparent focus:border-zinc-200 dark:focus:border-zinc-800 pb-2"
@@ -314,7 +314,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
-                                    <input
+                                    <input aria-label="Descripción"
                                         type="text"
                                         value={description}
                                         onChange={e => setDescription(e.target.value)}
@@ -325,7 +325,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
                                 <div>
                                     <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Fecha</label>
-                                    <input
+                                    <input aria-label="Fecha"
                                         type="date"
                                         value={date}
                                         onChange={e => setDate(e.target.value)}
@@ -338,7 +338,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                 <div>
                                     <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Destino</label>
                                     <div className="relative">
-                                        <select
+                                        <select aria-label="Destino"
                                             value={selectedAccountId || ''}
                                             onChange={e => setSelectedAccountId(Number(e.target.value))}
                                             className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-zinc-200 dark:ring-zinc-700 appearance-none text-zinc-800 dark:text-zinc-200 transition-all"

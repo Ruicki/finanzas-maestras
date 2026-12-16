@@ -56,7 +56,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
                             <UserIcon size={14} /> Nombre
                         </label>
-                        <input
+                        <input aria-label="Nombre"
                             name="name"
                             defaultValue={profile.name}
                             required
@@ -68,7 +68,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
                             <MailIcon size={14} /> Correo Electrónico
                         </label>
-                        <input
+                        <input aria-label="Correo Electrónico"
                             name="email"
                             type="email"
                             defaultValue={profile.email || ''}
@@ -81,7 +81,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <label className="text-xs font-bold text-orange-500 uppercase tracking-wider flex items-center gap-2">
                             <LockIcon size={14} /> Cambiar Contraseña
                         </label>
-                        <input
+                        <input aria-label="Nueva contraseña"
                             name="password"
                             type="password"
                             placeholder="Dejar en blanco para mantener actual"

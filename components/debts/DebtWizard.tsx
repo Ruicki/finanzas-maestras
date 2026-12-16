@@ -176,7 +176,7 @@ export default function DebtWizard({
                                 <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                     <div className="relative flex-1">
                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
-                                        <SmartMoneyInput
+                                        <SmartMoneyInput aria-label="Saldo real de la deuda"
                                             value={correctionBalance}
                                             onMoneyChange={setCorrectionBalance}
                                             className="w-full bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 pl-7 font-bold outline-none focus:ring-2 ring-amber-400"
@@ -188,7 +188,7 @@ export default function DebtWizard({
                                         value={adjustmentReason}
                                         onChange={e => setAdjustmentReason(e.target.value)}
                                         className="flex-1 bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-400"
-                                        placeholder="Razón (ej: pago hecho por error)"
+                                        aria-label="Razón de la corrección" placeholder="Razón (ej: pago hecho por error)"
                                     />
                                 </div>
                                 <div className="flex justify-end gap-2">
@@ -214,10 +214,10 @@ export default function DebtWizard({
                 {tipo === 'CARD' ? (
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="text" placeholder="Nombre (Ej: Visa)" value={cardForm.name} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
+                            <input type="text" aria-label="Nombre de la tarjeta" placeholder="Nombre (Ej: Visa)" value={cardForm.name} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
-                                <SmartMoneyInput
+                                <SmartMoneyInput aria-label="Límite de la tarjeta"
                                     placeholder="Límite"
                                     value={cardForm.limit}
                                     onMoneyChange={(val) => setCardForm({ ...cardForm, limit: val })}
@@ -229,7 +229,7 @@ export default function DebtWizard({
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
-                                <SmartMoneyInput
+                                <SmartMoneyInput aria-label="Deuda anterior (opcional)"
                                     placeholder="0.00"
                                     value={cardForm.initialBalance}
                                     onMoneyChange={(val) => setCardForm({ ...cardForm, initialBalance: val })}
@@ -238,13 +238,13 @@ export default function DebtWizard({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="number" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
-                            <input type="number" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
+                            <input type="number" aria-label="Día de corte" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
+                            <input type="number" aria-label="Día de pago" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
                         </div>
                         <div className="relative">
                             <input
                                 type="number"
-                                placeholder="Tasa Interés"
+                                aria-label="Tasa de interés" placeholder="Tasa Interés"
                                 value={cardForm.interestRate}
                                 onChange={e => setCardForm({ ...cardForm, interestRate: e.target.value })}
                                 className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
@@ -263,6 +263,7 @@ export default function DebtWizard({
                                 </label>
                                 <input
                                     type="text"
+                                    aria-label={modoPrestamo === 'BANK' ? "Institución financiera" : "Nombre del prestamista"}
                                     placeholder={modoPrestamo === 'BANK' ? "Ej: Banco General" : "Ej: Mamá, Tío Juan"}
                                     value={loanForm.name}
                                     onChange={e => setLoanForm({ ...loanForm, name: e.target.value, lender: e.target.value })}
@@ -274,7 +275,7 @@ export default function DebtWizard({
                                 <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Monto total de la deuda"
                                         placeholder="0.00"
                                         value={loanForm.totalAmount}
                                         onMoneyChange={(val) => setLoanForm({ ...loanForm, totalAmount: parseFloat(val) })}
@@ -299,7 +300,7 @@ export default function DebtWizard({
                                             </div>
                                         </div>
                                         <div className="relative">
-                                            <SmartMoneyInput
+                                            <SmartMoneyInput aria-label="Tasa de interés"
                                                 placeholder="0.0"
                                                 value={tasaMostrada || ''}
                                                 onMoneyChange={handleTasaChange}
@@ -314,7 +315,7 @@ export default function DebtWizard({
                                     <div>
                                         <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo</label>
                                         <div className="relative">
-                                            <input
+                                            <input aria-label="Plazo"
                                                 type="number"
                                                 placeholder="12"
                                                 value={loanForm.termMonths}
@@ -330,7 +331,7 @@ export default function DebtWizard({
                                     <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
                                     <div className="relative">
                                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
-                                        <SmartMoneyInput
+                                        <SmartMoneyInput aria-label="Cuota mensual"
                                             placeholder="0.00"
                                             value={loanForm.monthlyPayment || ''}
                                             onMoneyChange={(val) => setLoanForm({ ...loanForm, monthlyPayment: parseFloat(val) })}
@@ -367,7 +368,7 @@ export default function DebtWizard({
                                                 </div>
                                             </div>
                                             <div className="relative">
-                                                <SmartMoneyInput
+                                                <SmartMoneyInput aria-label="Tasa de interés"
                                                     placeholder="0.0"
                                                     value={tasaMostrada || ''}
                                                     onMoneyChange={handleTasaChange}
@@ -382,7 +383,7 @@ export default function DebtWizard({
                                         <div>
                                             <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo Estimado</label>
                                             <div className="relative">
-                                                <input
+                                                <input aria-label="Plazo Estimado"
                                                     type="number"
                                                     placeholder="Meses"
                                                     value={loanForm.termMonths}

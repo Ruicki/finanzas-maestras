@@ -141,7 +141,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                             {paymentType === 'CUSTOM' ? (
                                 <div className="mt-1 relative">
                                     <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xs">$</span>
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Otro monto a pagar"
                                         value={customAmount}
                                         onMoneyChange={setCustomAmount}
                                         onClick={(e) => { e.stopPropagation(); setPaymentType('CUSTOM'); }}
@@ -158,7 +158,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                     {/* Account selector */}
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5 block">Cuenta de origen</label>
-                        <select
+                        <select aria-label="Cuenta de origen"
                             value={selectedAccountId ?? ''}
                             onChange={(e) => setSelectedAccountId(Number(e.target.value) || null)}
                             className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-3 font-bold text-sm text-zinc-900 dark:text-white outline-none focus:border-zinc-400"

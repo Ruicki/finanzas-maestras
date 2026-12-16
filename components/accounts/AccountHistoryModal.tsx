@@ -247,7 +247,7 @@ export default function AccountHistoryModal({
                                         <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                             <div className="relative flex-1">
                                                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
-                                                <SmartMoneyInput
+                                                <SmartMoneyInput aria-label="Saldo real de la cuenta"
                                                     value={correctionBalance}
                                                     onMoneyChange={setCorrectionBalance}
                                                     className="w-full bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 pl-7 font-bold outline-none focus:ring-2 ring-amber-400"
@@ -259,7 +259,7 @@ export default function AccountHistoryModal({
                                                 value={adjustmentReason}
                                                 onChange={e => setAdjustmentReason(e.target.value)}
                                                 className="flex-1 bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-400"
-                                                placeholder="Razón (ej: Corrección banco)"
+                                                aria-label="Razón del ajuste" placeholder="Razón (ej: Corrección banco)"
                                             />
                                         </div>
                                         <div className="flex justify-end gap-2">
@@ -351,7 +351,7 @@ export default function AccountHistoryModal({
                                 <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                     Nombre de la cuenta
                                 </label>
-                                <input
+                                <input aria-label="Nombre de la cuenta"
                                     type="text"
                                     value={editName}
                                     onChange={e => setEditName(e.target.value)}
@@ -373,7 +373,7 @@ export default function AccountHistoryModal({
                                 </label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-lg">$</span>
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Saldo actual"
                                         value={newBalance}
                                         onMoneyChange={setNewBalance}
                                         className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 pl-8 text-lg font-bold outline-none focus:border-indigo-500 transition-colors"
@@ -412,7 +412,7 @@ export default function AccountHistoryModal({
                                     <label className="text-xs font-bold text-pink-600 dark:text-pink-400 uppercase tracking-wider">
                                         🔒 Bloquear retiros hasta
                                     </label>
-                                    <input
+                                    <input aria-label="Bloquear retiros hasta"
                                         type="date"
                                         value={editLockDate}
                                         onChange={e => setEditLockDate(e.target.value)}

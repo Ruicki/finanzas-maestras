@@ -44,7 +44,7 @@ export default function GoalReclaimModal({ meta, cuentas, cuentaId, onCuentaId, 
                 </div>
                 <div className="mb-8 text-left">
                     <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-2 block">¿A dónde?</label>
-                    <select value={cuentaId} onChange={e => onCuentaId(e.target.value)} className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-bold outline-none">
+                    <select aria-label="Cuenta de destino" value={cuentaId} onChange={e => onCuentaId(e.target.value)} className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-bold outline-none">
                         <option value="">Cuenta...</option>
                         {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance})</option>)}
                     </select>

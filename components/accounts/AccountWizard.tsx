@@ -131,7 +131,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                         <div className="space-y-6 animate-in slide-in-from-right-10 duration-300">
                             <div className="space-y-2">
                                 <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Nombre de la cuenta</label>
-                                <input
+                                <input aria-label="Nombre de la cuenta"
                                     type="text"
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
@@ -146,7 +146,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                             {type === 'WALLET' && (
                                 <div className="space-y-2">
                                     <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Activo / Símbolo</label>
-                                    <input
+                                    <input aria-label="Activo / Símbolo"
                                         type="text"
                                         value={symbol}
                                         onChange={(e) => setSymbol(e.target.value.toUpperCase())}
@@ -186,7 +186,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                 <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Saldo Inicial</label>
                                 <div className="relative">
                                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Saldo inicial"
                                         value={balance}
                                         onMoneyChange={setBalance}
                                         className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 pl-8 text-lg font-bold outline-none focus:border-indigo-500 transition-colors"
@@ -202,7 +202,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                         Bloquear Retiros Hasta
                                     </label>
-                                    <input
+                                    <input aria-label="Bloquear Retiros Hasta"
                                         type="date"
                                         value={lockDate}
                                         onChange={(e) => setLockDate(e.target.value)}
