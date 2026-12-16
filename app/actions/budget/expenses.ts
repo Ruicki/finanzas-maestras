@@ -562,12 +562,13 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                             },
                         });
 
-                        // Deduct from account if linked
+                        // Resta condicionada (WHERE balance >= monto): la
+                        // comprobación de fondos de arriba no cubre un gasto que
+                        // el usuario haga mientras corre el cron. Si no alcanza,
+                        // la transacción entera se deshace (también la marca de
+                        // ciclo pagado) y el ciclo queda como fallido abajo.
                         if (expense.accountId) {
-                            await tx.account.update({
-                                where: { id: expense.accountId },
-                                data: { balance: { decrement: expense.amount } },
-                            });
+                            await decrementAccountBalance(tx, expense.accountId, Number(expense.amount), expense.account?.name);
                         }
 
                         // Add to credit card balance if linked
@@ -586,6 +587,9 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                     if (cobrado) result.created++;
                 } catch (error) {
                     result.errors.push(`Error procesando gasto "${expense.name}": ${error}`);
+                    // Como cuando faltan fondos: queda pendiente y se reintenta
+                    // a diario hasta el ciclo siguiente.
+                    await markFailed().catch(() => undefined);
                 }
             }
         }
