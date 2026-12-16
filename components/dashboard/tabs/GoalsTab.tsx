@@ -115,8 +115,11 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
     }
 
     async function handleSave() {
-        if (!form.name || !form.targetAmount) {
-            toast.error("Nombre y monto son requeridos");
+        // targetAmount llega como "0.00" desde la casilla de dinero, que es un
+        // texto no vacío: comprobar solo `!form.targetAmount` dejaba crear
+        // metas con objetivo $0.
+        if (!form.name.trim() || !(parseFloat(form.targetAmount) > 0)) {
+            toast.error("Escribe un nombre y un objetivo mayor a $0");
             return;
         }
         const data = {

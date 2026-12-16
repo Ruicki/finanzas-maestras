@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoPositivo } from '@/lib/montos';
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango } from '@/lib/montos';
 import { Goal } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
@@ -37,8 +37,17 @@ function serializeGoal<T extends Goal>(goal: T) {
     };
 }
 
+function validarMontosDeMeta(data: Partial<CreateGoalInput>) {
+    if (data.targetAmount !== undefined) assertMontoPositivo(data.targetAmount, 'El objetivo de la meta debe ser mayor a cero');
+    // currentAmount crea la cuenta de ahorro con ese saldo: negativo dejaría
+    // una cuenta en rojo que no salió de ningún lado.
+    if (data.currentAmount !== undefined) assertMontoNoNegativo(data.currentAmount, 'Lo ahorrado no puede ser negativo');
+    assertOpcionalEnRango(data.contributionAmount, 0, 99999999, 'El aporte no puede ser negativo');
+}
+
 export async function createGoal(data: CreateGoalInput) {
     await requireOwnership(data.profileId);
+    validarMontosDeMeta(data);
     const initialAmount = data.currentAmount ?? 0;
 
     if (data.sourceAccountId && data.destinationAccountId && data.sourceAccountId === data.destinationAccountId) {
@@ -105,6 +114,7 @@ export async function updateGoal(id: number, data: Partial<CreateGoalInput>) {
     const existing = await prisma.goal.findUnique({ where: { id } });
     if (!existing) throw new Error('Meta no encontrada');
     await requireOwnership(existing.profileId);
+    validarMontosDeMeta(data);
 
     const newSourceId = data.sourceAccountId !== undefined ? data.sourceAccountId : existing.sourceAccountId;
     const newDestId = data.destinationAccountId !== undefined ? data.destinationAccountId : existing.destinationAccountId;
