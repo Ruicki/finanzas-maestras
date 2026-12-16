@@ -167,7 +167,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             </div>
 
             {goal.notes && (
-                <p className="text-xs text-zinc-400 mb-3 italic">&quot;{goal.notes}&quot;</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 mb-3 italic">&quot;{goal.notes}&quot;</p>
             )}
 
             {percentage < 100 && goal.deadline && (
@@ -203,7 +203,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                         <div className="mb-3">
                             {goal.type === 'FIXED' && goal.sourceAccountId ? (
                                 <div className="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex justify-between items-center opacity-75">
-                                    <span className="text-xs font-bold text-zinc-400">De: {accounts.find(a => a.id === goal.sourceAccountId)?.name}</span>
+                                    <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">De: {accounts.find(a => a.id === goal.sourceAccountId)?.name}</span>
                                     <span className="text-[10px] bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded text-zinc-500">Vinculada</span>
                                 </div>
                             ) : (

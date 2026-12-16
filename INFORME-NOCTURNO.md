@@ -89,3 +89,4 @@ Carpeta: `../finanzas-nocturna`.
 | Error `Decimal` al editar categorías; accesibilidad (nombres, foco, 44 px) | Seguir la auditoría en las demás pantallas | Aviso de `<script>` del tema; nombre "PowerSuite" en admin; "Versión 2.0" en la landing; clonar en vez de worktree (la carpeta original tenía `.git` vacío) |
 
 **Cómo verlo:** `cd ../finanzas-nocturna` (rama `mejoras/nocturna`, sin push). Arranca el contenedor `fm-nocturna-pg`, usa el `.env` local y ejecuta `npx next dev -H 127.0.0.1 -p 3123`. Entra con demo@finanzas.local / Demo12345. Las capturas están en `capturas/antes` y `capturas/despues`.
+| 55 | 01:55 | Contraste en tarjetas de Deudas y Metas: etiquetas `text-zinc-400` (45 % de la tinta, ~2.3:1 en claro) → `text-zinc-600 dark:text-zinc-300`. Sin captura: el servidor de desarrollo se detuvo por falta de memoria del sistema y no se reinició. | 244 OK · typecheck OK · lint OK |

@@ -48,7 +48,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         <div>
                             <h3 className="text-lg font-bold text-zinc-900 dark:text-white leading-tight">{loan.name}</h3>
                             <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{loan.lender || 'Conocido'}</span>
+                                <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{loan.lender || 'Conocido'}</span>
                                 <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                                 <span className="text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/10 px-1.5 py-0.5 rounded text-[10px]">Personal</span>
                             </div>
@@ -59,7 +59,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                 {/* Main Stats (Identical structure) */}
                 <div className="flex flex-col mb-5 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
                     <div className="flex justify-between items-end mb-2">
-                        <span className="text-xs font-bold text-zinc-400 uppercase">Saldo Pendiente</span>
+                        <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Saldo Pendiente</span>
                         <span className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">{formatMoney(currentBalance)}</span>
                     </div>
 
@@ -70,7 +70,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                             style={{ width: `${Math.min(progress, 100)}%` }}
                         />
                     </div>
-                    <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                         <span>Inicio: {formatMoney(totalAmount)}</span>
                         <span>{progress.toFixed(0)}% Pagado</span>
                     </div>
@@ -79,7 +79,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                 {/* Info Grid (Adapted fields for Personal Loan) */}
                 <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <PiggyBankIcon size={12} /> Total Pagado
                         </span>
                         <span className="text-sm font-bold text-emerald-600 dark:text-emerald-500">
@@ -87,7 +87,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <TrendingDownIcon size={12} /> Estado
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">

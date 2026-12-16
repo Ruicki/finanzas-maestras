@@ -166,7 +166,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                             style={{ width: `${Math.min(utilization, 100)}%` }}
                         />
                     </div>
-                    <div className="flex justify-between mt-2 text-xs font-medium text-zinc-400">
+                    <div className="flex justify-between mt-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
                         <span>Límite: {formatMoney(Number(card.limit))}</span>
                         <span className="text-zinc-600 dark:text-zinc-300">Disponible {formatMoney(available)}</span>
                     </div>
@@ -175,7 +175,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                 {/* Info Grid */}
                 <div className="grid grid-cols-2 gap-3 mb-5 p-4 bg-zinc-50 dark:bg-zinc-800/30 rounded-xl border border-zinc-100 dark:border-zinc-800">
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <TrendingUpIcon size={12} /> Interés ({effectiveRate}%)
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
@@ -183,7 +183,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                         </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <TriangleAlertIcon size={12} /> Pago Mínimo
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
@@ -191,18 +191,18 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                         </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <CalendarIcon size={12} /> Corte
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
                             Día {card.cutoffDay}
                             {cutoffInfo.days > 0 && cutoffInfo.status !== 'passed' && (
-                                <span className="text-zinc-400 ml-1">({cutoffInfo.days}d)</span>
+                                <span className="text-zinc-600 dark:text-zinc-300 ml-1">({cutoffInfo.days}d)</span>
                             )}
                         </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <CalendarIcon size={12} /> Pago
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">

@@ -53,7 +53,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                         <div>
                             <h3 className="text-lg font-bold text-zinc-900 dark:text-white leading-tight">{loan.name}</h3>
                             <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{loan.lender || 'Banco'}</span>
+                                <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{loan.lender || 'Banco'}</span>
                                 <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                                 <span className="text-xs font-medium text-emerald-500 bg-emerald-50 dark:bg-emerald-900/10 px-1.5 py-0.5 rounded text-[10px]">{interestRate}% APR</span>
                             </div>
@@ -64,7 +64,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                 {/* Main Stats */}
                 <div className="flex flex-col mb-5 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
                     <div className="flex justify-between items-end mb-2">
-                        <span className="text-xs font-bold text-zinc-400 uppercase">Saldo Pendiente</span>
+                        <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Saldo Pendiente</span>
                         <span className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">{formatMoney(currentBalance)}</span>
                     </div>
 
@@ -75,7 +75,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                             style={{ width: `${Math.min(progress, 100)}%` }}
                         />
                     </div>
-                    <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                         <span>Inicio: {formatMoney(totalAmount)}</span>
                         <span>{progress.toFixed(0)}% Pagado</span>
                     </div>
@@ -84,7 +84,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                 {/* Next Payment Breakdown */}
                 <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <CalendarIcon size={12} /> Cuota Mensual
                         </span>
                         <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">
@@ -92,7 +92,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                         </span>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <TrendingDownIcon size={12} /> Interés / Mes
                         </span>
                         <span className="text-sm font-bold text-rose-500">
