@@ -13,6 +13,7 @@ import { confirmDelete } from "@/components/shared/DeleteConfirmation";
 import { CategoryIcon } from "@/components/shared/CategoryIcon";
 import { formatEnTimezonaDeNegocio } from "@/lib/dates";
 import { formatMoney } from "@/lib/utils";
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Salary = ProfileWithData['salaries'][number];
 type AdditionalIncome = ProfileWithData['incomes'][number];
@@ -57,8 +58,8 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                 toast.success("Salario eliminado");
                 if (onDataChange) onDataChange();
                 router.refresh();
-            } catch {
-                toast.error("Error al eliminar");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el salario"));
             }
         });
     }
@@ -70,8 +71,8 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                 toast.success("Ingreso eliminado");
                 if (onDataChange) onDataChange();
                 router.refresh();
-            } catch {
-                toast.error("Error al eliminar");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el salario"));
             }
         });
     }

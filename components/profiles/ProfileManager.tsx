@@ -10,6 +10,7 @@ import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type ProfileRow = Profile & { role: string; email?: string | null };
 type GlobalStats = Awaited<ReturnType<typeof getGlobalStats>>;
@@ -65,8 +66,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
             await fetchProfiles(); // Actualizar lista local
             setNewProfileName('');
             toast.success("Perfil creado exitosamente");
-        } catch {
-            toast.error("Error creando perfil");
+        } catch (error) {
+            toast.error(mensajeDeError(error, "No se pudo crear el perfil"));
         }
     }
 
@@ -81,8 +82,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                 await deleteProfile(id);
                 await fetchProfiles(); // Actualizar lista local
                 toast.success("Perfil y todos sus datos eliminados");
-            } catch {
-                toast.error("Error eliminando perfil");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el perfil"));
             }
         });
     }

@@ -152,8 +152,8 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
             }
             setIsModalOpen(false);
             onUpdate();
-        } catch {
-            toast.error("Error al guardar");
+        } catch (error) {
+            toast.error(mensajeDeError(error, "No se pudo guardar la meta"));
         }
     }
 
@@ -163,8 +163,8 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
                 await deleteGoal(id);
                 toast.success("Meta eliminada");
                 onUpdate();
-            } catch {
-                toast.error("Error al eliminar");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar la meta"));
             }
         }, "¿Borrar meta?", "Esta acción no se puede deshacer");
     }
@@ -192,8 +192,8 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
             }
             onUpdate();
             setReclaimModal({ isOpen: false, goal: null });
-        } catch {
-            toast.error("Error al reclamar");
+        } catch (error) {
+            toast.error(mensajeDeError(error, "No se pudo recuperar el dinero de la meta"));
         } finally {
             setIsReclaiming(false);
         }
@@ -204,8 +204,8 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
             await toggleGoalPaused(goal.id);
             toast.success(goal.isPaused ? "Meta reanudada ▶️" : "Meta pausada ⏸️");
             onUpdate();
-        } catch {
-            toast.error("Error al pausar");
+        } catch (error) {
+            toast.error(mensajeDeError(error, "No se pudo pausar la meta"));
         }
     }
 
