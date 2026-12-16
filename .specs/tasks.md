@@ -1116,3 +1116,18 @@ ni Playwright esta vez.
 - [x] 30.2 Respeta la frecuencia (trimestral, semestral, anual) y permite pagar hasta 10 días antes.
 - [x] 30.3 Un cobro automático fallido (`failedCycle`) se reintenta a diario y se muestra en la tarjeta.
 - [ ] 30.4 Verificar en una base real y aplicar la migración al publicar.
+
+## 31. Propuestas de la sesión nocturna (sin aplicar: necesitan decisión)
+
+- [ ] 31.1 **Correo único sin distinguir mayúsculas en la base.** El código ya
+      guarda los correos nuevos en minúsculas y busca sin distinguir
+      (`lib/perfil-por-correo.ts`), pero la restricción `@unique` de
+      `Profile.email` sigue distinguiendo mayúsculas. Propuesta: migración que
+      (1) liste los perfiles cuyo `lower(email)` se repite y los resuelva a
+      mano, (2) pase los correos existentes a minúsculas y (3) cree
+      `CREATE UNIQUE INDEX profile_email_lower ON "Profile" (lower(email))`.
+      No se aplicó: cambia el esquema y puede chocar con datos reales.
+- [ ] 31.2 **Tinta de los temas bosque, cuarzo y salvia en claro.** Sus grises
+      secundarios (mezclas de `--foreground`) quedan entre 2.6:1 y 3.9:1 sobre
+      sus fondos (mínimo WCAG 4.5:1). Arreglarlo exige oscurecer su
+      `--foreground` en `app/globals.css`, que no se tocó por regla.
