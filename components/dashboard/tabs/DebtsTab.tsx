@@ -384,7 +384,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         });
     }
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pt-6">
+        <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500 md:pt-2">
             <DebtFreedomHeader
                 deudaTotal={totalDebt}
                 fechaLibertad={freedomDate}
@@ -394,12 +394,12 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
             {/* --- SECCIÓN ULTIMATE LOANS --- */}
             {prestamosActivos.length > 0 && (
-                <div className="space-y-6">
-                    <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                        <Building className="text-indigo-500 lucide-animated" /> Mis Préstamos
+                <section className="space-y-3 md:space-y-4">
+                    <h3 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                        <Building className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" /> Mis préstamos
                     </h3>
 
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-5">
                         {prestamosActivos.map(loan => {
                             const isBank = esPrestamoBancario(loan);
                             if (isBank) {
@@ -428,7 +428,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                             }
                         })}
                     </div>
-                </div>
+                </section>
             )}
 
             {/* --- PRÉSTAMOS PAGADOS --- */}
@@ -452,19 +452,19 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                                         Pagado el {formatEnTimezonaDeNegocio(loan.paidOffAt, { day: 'numeric', month: 'long', year: 'numeric' })}
                                     </p>
                                 </div>
-                                <div className="flex items-center gap-3 shrink-0">
+                                <div className="flex items-center gap-1 shrink-0">
                                     <button
                                         onClick={() => openLoanHistory(loan)}
-                                        className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                                        className="min-h-11 px-3 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                                     >
                                         Historial
                                     </button>
                                     <button
                                         onClick={() => handleDelete(loan.id, 'LOAN')}
                                         aria-label={`Eliminar ${loan.name} de la lista de préstamos pagados`}
-                                        className="text-zinc-400 hover:text-red-500 transition-colors"
+                                        className="inline-flex items-center justify-center size-11 rounded-xl text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                                     >
-                                        <Trash2 size={14} />
+                                        <Trash2 size={16} />
                                     </button>
                                 </div>
                             </div>
@@ -475,11 +475,13 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
 
             {/* --- SECCIÓN DE TARJETAS (Existente) --- */}
-            <div className="space-y-6 pt-8 border-t border-zinc-200 dark:border-zinc-800">
-                <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 opacity-50">
-                    <CardIcon /> Tarjetas de Crédito
+            <section className="space-y-3 md:space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
+                {/* Antes llevaba opacity-50: el título de la sección se leía apagado,
+                    como deshabilitado, con contraste insuficiente. */}
+                <h3 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <CardIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" /> Tarjetas de crédito
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                     {creditCards.length === 0 && loans.length === 0 && (
                         <EmptyState
                             icon={<CardIcon />}
@@ -504,7 +506,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
 
             {isWizardOpen && (
                 <DebtWizard

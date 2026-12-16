@@ -25,48 +25,46 @@ export default function DebtFreedomHeader({
     const sinDeudas = deudaTotal === 0;
 
     return (
-        <div className="flex flex-col xl:flex-row gap-6">
-            <div className="flex-1 bg-surface dark:bg-zinc-900 text-black dark:text-white border border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] p-8 shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/15 dark:group-hover:bg-emerald-500/20 transition-all duration-1000"></div>
+        <div className="flex flex-col xl:flex-row gap-3 md:gap-5">
+            <section
+                aria-label="Tu libertad financiera"
+                className="flex-1 bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl p-5 md:p-7 shadow-sm relative overflow-hidden"
+            >
+                <div aria-hidden="true" className="absolute -top-16 -right-16 w-56 h-56 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <h3 className="text-zinc-400 font-bold uppercase tracking-widest text-xs mb-1">Tu Libertad Financiera</h3>
-                            <h2 className="font-title text-3xl font-semibold text-zinc-900 dark:text-transparent dark:bg-clip-text dark:bg-linear-to-r dark:from-white dark:to-zinc-400">
-                                {sinDeudas ? "¡Eres Libre!" : (isNaN(fechaLibertad.getTime()) ? "Calculando..." : fechaLibertad.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}
-                            </h2>
-                        </div>
-                        <div className="bg-zinc-100 dark:bg-zinc-800 p-3 rounded-2xl">
-                            <FlagIcon className={sinDeudas ? "text-emerald-500 dark:text-emerald-400" : "text-purple-500 dark:text-purple-400"} />
-                        </div>
+                <div className="relative flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Tu libertad financiera</p>
+                        <h2 className="font-title text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-white first-letter:uppercase">
+                            {sinDeudas ? "¡Eres libre!" : (isNaN(fechaLibertad.getTime()) ? "Calculando…" : fechaLibertad.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}
+                        </h2>
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-md">
+                            {sinDeudas
+                                ? "¡Felicidades! No tienes deudas registradas."
+                                : "Fecha estimada en la que terminas de pagar todo, con tus pagos actuales."}
+                        </p>
                     </div>
-
-                    <p className="text-zinc-500 font-medium max-w-md">
-                        {sinDeudas
-                            ? "¡Felicidades! No tienes deudas registradas."
-                            : `Basado en tus pagos actuales, serás totalmente libre de deudas en esta fecha. ¡Sigue así!`}
-                    </p>
-
-                    {!sinDeudas && (
-                        <div className="mt-6 flex items-center gap-4">
-                            <div className="text-right">
-                                <p className="text-xs font-bold text-zinc-500 uppercase">Deuda Total</p>
-                                <p className="text-2xl font-black text-red-400">{formatMoney(deudaTotal)}</p>
-                            </div>
-                        </div>
-                    )}
+                    <span aria-hidden="true" className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+                        <FlagIcon className={sinDeudas ? "text-emerald-600 dark:text-emerald-400" : "text-purple-600 dark:text-purple-400"} />
+                    </span>
                 </div>
-            </div>
 
-            <div className="flex flex-col justify-center gap-4">
-                <button onClick={onNuevaTarjeta} className="flex items-center gap-3 px-8 py-4 bg-surface dark:bg-zinc-800 text-black dark:text-white rounded-4xl font-black hover:scale-105 transition-transform shadow-xl">
-                    <div className="p-2 bg-pink-100 dark:bg-pink-900/30 text-pink-500 rounded-full"><PlusIcon size={20} /></div>
-                    Nueva Tarjeta
+                {!sinDeudas && (
+                    <div className="relative mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Deuda total</p>
+                        <p className="text-2xl font-black tabular-nums text-red-600 dark:text-red-400 blur-sensitive">{formatMoney(deudaTotal)}</p>
+                    </div>
+                )}
+            </section>
+
+            <div className="grid grid-cols-2 xl:grid-cols-1 xl:w-56 gap-3 xl:content-center">
+                <button onClick={onNuevaTarjeta} className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+                    <PlusIcon size={18} />
+                    Nueva tarjeta
                 </button>
-                <button onClick={onNuevoPrestamo} className="flex items-center gap-3 px-8 py-4 bg-surface dark:bg-zinc-800 text-black dark:text-white rounded-4xl font-black hover:scale-105 transition-transform shadow-xl">
-                    <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-500 rounded-full"><PlusIcon size={20} /></div>
-                    Nuevo Préstamo
+                <button onClick={onNuevoPrestamo} className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-2xl text-sm font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                    <PlusIcon size={18} />
+                    Nuevo préstamo
                 </button>
             </div>
         </div>
