@@ -7,7 +7,8 @@ import { toNum } from './serializers';
 import { reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
-import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
 
 // ─── EXPENSES ──────────────────────────────────────────────────────────────
 
@@ -415,9 +416,11 @@ export interface ProcessRecurringResult {
     errors: string[];
 }
 
-function isPaidThisCycle(lastPaidAt: Date | null, today: Date): boolean {
-    if (!lastPaidAt) return false;
-    return businessMonthKey(lastPaidAt) === businessMonthKey(today);
+/** Un ciclo se guarda a mediodia UTC, igual que el resto de fechas de negocio. */
+function toStoredDate(cycle: Date): Date {
+    const month = String(cycle.getMonth() + 1).padStart(2, '0');
+    const day = String(cycle.getDate()).padStart(2, '0');
+    return parseDateOnly(`${cycle.getFullYear()}-${month}-${day}`);
 }
 
 /**
@@ -440,8 +443,6 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
     // medianoche el cron cobra con hasta ~1 día de adelanto/atraso respecto
     // al calendario real del usuario.
     const today = businessToday();
-    const currentDay = today.getDate();
-    const daysInCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
 
     const result: ProcessRecurringResult = {
         processed: 0,
@@ -467,42 +468,32 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
         for (const expense of recurringExpenses) {
             result.processed++;
 
-            // Check if today is the due date (recortado al ultimo dia del mes si aplica)
-            const effectiveDueDay = Math.min(expense.dueDate!, daysInCurrentMonth);
-            if (effectiveDueDay === currentDay) {
-                // Si ya se marco como pagado manualmente este mes, no duplicar el cobro
-                if (isPaidThisCycle(expense.lastPaidAt, today)) continue;
+            // Se cobra el dia del ciclo. Si ese dia fallo (sin fondos o cuenta
+            // bloqueada), se reintenta a diario hasta que llegue el ciclo siguiente.
+            const cycle = getMostRecentDueDate(expense, today);
+            const dueToday = cycle.getMonth() === today.getMonth()
+                && cycle.getFullYear() === today.getFullYear()
+                && cycle.getDate() === today.getDate();
+            const retry = expense.failedCycle !== null
+                && businessMonthKey(expense.failedCycle) === businessMonthKey(toStoredDate(cycle));
 
-                // Check if this frequency should fire this month
-                const freq = expense.recurrenceType || 'MONTHLY';
-                const createdMonth = expense.createdAt.getMonth(); // 0-11
-                const currentMonth = today.getMonth(); // 0-11
-                const monthsSinceCreation = (today.getFullYear() - expense.createdAt.getFullYear()) * 12 + (currentMonth - createdMonth);
-
-                let shouldProcess = false;
-                if (freq === 'MONTHLY') {
-                    shouldProcess = true;
-                } else if (freq === 'QUARTERLY') {
-                    shouldProcess = monthsSinceCreation % 3 === 0;
-                } else if (freq === 'SEMIANNUAL') {
-                    shouldProcess = monthsSinceCreation % 6 === 0;
-                } else if (freq === 'ANNUAL') {
-                    shouldProcess = monthsSinceCreation % 12 === 0;
-                } else {
-                    shouldProcess = true; // Default to monthly
-                }
-
-                if (!shouldProcess) continue;
+            if ((dueToday || retry) && !isCyclePaid(expense, cycle)) {
+                const markFailed = () => prisma.expense.update({
+                    where: { id: expense.id },
+                    data: { failedCycle: toStoredDate(cycle) },
+                });
                 try {
                     // Check if account is locked
                     if (expense.account?.lockDate && new Date(expense.account.lockDate) > today) {
                         result.errors.push(`Cuenta bloqueada para gasto "${expense.name}"`);
+                        await markFailed();
                         continue;
                     }
 
                     // No dejar la cuenta en negativo por un cobro automático
                     if (expense.account && Number(expense.account.balance) < Number(expense.amount)) {
                         result.errors.push(`Fondos insuficientes en "${expense.account.name}" para cobrar "${expense.name}"`);
+                        await markFailed();
                         continue;
                     }
 
@@ -559,7 +550,7 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                         // Sincronizar el estado Pagado/Pendiente de la UI con el cobro automatico
                         await tx.expense.update({
                             where: { id: expense.id },
-                            data: { lastPaidAt: today },
+                            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
                         });
                     });
 
@@ -601,7 +592,8 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
     await requireOwnership(template.profileId);
 
     const today = businessToday();
-    if (isPaidThisCycle(template.lastPaidAt, today)) {
+    const cycle = getCurrentCycle(template, today);
+    if (isCyclePaid(template, cycle)) {
         throw new Error('Esta suscripción ya está marcada como pagada este ciclo');
     }
 
@@ -648,7 +640,7 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
 
         await tx.expense.update({
             where: { id: expenseId },
-            data: { lastPaidAt: today },
+            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
         });
     });
 
@@ -672,14 +664,13 @@ export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
     if (!template.isRecurring) throw new Error('Este gasto no es una suscripción');
     await requireOwnership(template.profileId);
 
-    const today = businessToday();
-    if (!isPaidThisCycle(template.lastPaidAt, today)) {
-        await prisma.expense.update({ where: { id: expenseId }, data: { lastPaidAt: null } });
-        revalidatePath('/');
-        return;
-    }
+    const cycle = getCurrentCycle(template, businessToday());
+    if (!isCyclePaid(template, cycle) || !template.lastPaidAt) return;
 
-    const cicloActual = businessMonthKey(today);
+    // Al deshacer, queda cubierto hasta el ciclo anterior al que se deshace.
+    const beforeCycle = new Date(cycle.getFullYear(), cycle.getMonth(), cycle.getDate() - 1);
+    const previousCycle = toStoredDate(getMostRecentDueDate(template, beforeCycle));
+    const paidMonth = businessMonthKey(template.lastPaidAt);
     const candidatas = await prisma.expense.findMany({
         where: {
             profileId: template.profileId,
@@ -691,7 +682,7 @@ export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
         orderBy: { createdAt: 'desc' },
         take: 5,
     });
-    const copiaReal = candidatas.find(e => businessMonthKey(e.createdAt) === cicloActual);
+    const copiaReal = candidatas.find(e => businessMonthKey(e.createdAt) === paidMonth);
 
     await prisma.$transaction(async (tx) => {
         if (copiaReal) {
@@ -712,7 +703,7 @@ export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
 
         await tx.expense.update({
             where: { id: expenseId },
-            data: { lastPaidAt: null },
+            data: { lastPaidAt: null, lastPaidCycle: previousCycle },
         });
     });
 

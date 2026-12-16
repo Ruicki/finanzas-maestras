@@ -1,56 +1,114 @@
 /**
- * Estado de pago de una suscripcion/gasto recurrente, considerando la fecha de
- * cobro (dueDate) y una prorroga opcional (graceDays) antes de considerarse
- * vencido. Ej: factura de datos emitida el dia 22 con 16 dias de gracia -> se
- * puede pagar hasta el 7-8 del mes siguiente sin considerarse atrasada.
+ * Estado de pago de una suscripcion/gasto recurrente por CICLO de cobro.
  *
- * Suscripciones sin graceDays (ej. Netflix, debito directo) se comportan como
- * antes: pendiente hasta el dia de cobro, vencido inmediatamente despues.
+ * Un ciclo es una fecha de cobro concreta (segun dueDate y recurrenceType).
+ * Un pago cubre un ciclo (`lastPaidCycle`), no "el mes en que se hizo": pagar
+ * en enero lo de diciembre no paga enero, y pagar dos dias antes del cobro si
+ * paga ese cobro. `graceDays` es la prorroga antes de considerarlo vencido.
  */
 import { clampDayToMonth, businessToday } from './dates';
 
 export type SubscriptionStatus = 'PAID' | 'PENDING' | 'OVERDUE';
 
+/** Dias antes del cobro desde los que ya se puede pagar el ciclo siguiente. */
+export const EARLY_PAYMENT_DAYS = 10;
+
+type DateLike = Date | string | null | undefined;
+
+export interface SubscriptionLike {
+    dueDate?: number | null;
+    graceDays?: number | null;
+    recurrenceType?: string | null;
+    createdAt?: DateLike;
+    lastPaidAt?: DateLike;
+    lastPaidCycle?: DateLike;
+    failedCycle?: DateLike;
+}
+
+const INTERVALS: Record<string, number> = { MONTHLY: 1, QUARTERLY: 3, SEMIANNUAL: 6, ANNUAL: 12 };
+const DAY_MS = 86_400_000;
+
 function atMidnight(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-/**
- * Calcula la ocurrencia del dia de cobro (dueDay) mas reciente que ya paso
- * (o es hoy), recortando al ultimo dia del mes si dueDay no existe en el mes
- * (ej. 31 en febrero -> 28/29).
- */
-export function getMostRecentDueDate(dueDay: number, today: Date = businessToday()): Date {
-    const effectiveDayThisMonth = clampDayToMonth(dueDay, today.getFullYear(), today.getMonth());
-
-    if (today.getDate() >= effectiveDayThisMonth) {
-        return new Date(today.getFullYear(), today.getMonth(), effectiveDayThisMonth);
-    }
-
-    const prevMonthAnchor = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    const effectiveDayPrevMonth = clampDayToMonth(dueDay, prevMonthAnchor.getFullYear(), prevMonthAnchor.getMonth());
-    return new Date(prevMonthAnchor.getFullYear(), prevMonthAnchor.getMonth(), effectiveDayPrevMonth);
+function monthIndex(date: Date): number {
+    return date.getFullYear() * 12 + date.getMonth();
 }
 
-export function getSubscriptionStatus(
-    dueDay: number,
-    graceDays: number | null | undefined,
-    lastPaidAt: Date | string | null | undefined,
-    // "Hoy" en la timezone de negocio (Panamá), nunca en la del dispositivo
-    // que mira la pantalla — mismo criterio que GAS-07 (Fase 26): cerca de
-    // la medianoche, un `new Date()` sin timezone puede marcar Pagado/
-    // Pendiente/Vencido un día antes o después de lo real.
-    today: Date = businessToday(),
-): SubscriptionStatus {
-    const lastDue = getMostRecentDueDate(dueDay, today);
+function daysBetween(from: Date, to: Date): number {
+    return Math.round((atMidnight(to).getTime() - atMidnight(from).getTime()) / DAY_MS);
+}
 
-    if (lastPaidAt) {
-        const paidDate = new Date(lastPaidAt);
-        if (paidDate.getTime() >= lastDue.getTime()) return 'PAID';
+function occurrenceInMonth(sub: SubscriptionLike, index: number): Date {
+    const year = Math.floor(index / 12);
+    const month = index - year * 12;
+    return new Date(year, month, clampDayToMonth(sub.dueDate || 1, year, month));
+}
+
+/** Los meses con cobro se cuentan desde el mes de creacion de la suscripcion. */
+function hasCharge(sub: SubscriptionLike, index: number): boolean {
+    const interval = INTERVALS[sub.recurrenceType || 'MONTHLY'] ?? 1;
+    if (interval === 1 || !sub.createdAt) return true;
+    return (((index - monthIndex(new Date(sub.createdAt))) % interval) + interval) % interval === 0;
+}
+
+/** Ultimo cobro que cae en `date` o antes. */
+export function getMostRecentDueDate(sub: SubscriptionLike, date: Date = businessToday()): Date {
+    for (let index = monthIndex(date); ; index--) {
+        if (!hasCharge(sub, index)) continue;
+        const due = occurrenceInMonth(sub, index);
+        if (due <= atMidnight(date)) return due;
     }
+}
 
-    const deadline = new Date(lastDue);
-    deadline.setDate(deadline.getDate() + (graceDays || 0));
+/** Primer cobro posterior a `date`. */
+export function getNextDueDate(sub: SubscriptionLike, date: Date = businessToday()): Date {
+    for (let index = monthIndex(date); ; index++) {
+        if (!hasCharge(sub, index)) continue;
+        const due = occurrenceInMonth(sub, index);
+        if (due > atMidnight(date)) return due;
+    }
+}
 
-    return atMidnight(today).getTime() > deadline.getTime() ? 'OVERDUE' : 'PENDING';
+/** Ultimo ciclo cubierto por un pago, o null si no hay ninguno. */
+export function getPaidCycle(sub: SubscriptionLike): Date | null {
+    if (sub.lastPaidCycle) return new Date(sub.lastPaidCycle);
+    if (!sub.lastPaidAt) return null;
+    // Pagos anteriores a `lastPaidCycle`: poco despues de un cobro lo cubren a
+    // el; mas tarde se entienden como adelanto del siguiente.
+    const paid = new Date(sub.lastPaidAt);
+    const previous = getMostRecentDueDate(sub, paid);
+    const window = Math.max(sub.graceDays || 0, 15);
+    return daysBetween(previous, paid) <= window ? previous : getNextDueDate(sub, paid);
+}
+
+/** Se compara por mes para que cambiar el dia de cobro no vuelva a cobrar. */
+export function isCyclePaid(sub: SubscriptionLike, cycle: Date): boolean {
+    const paid = getPaidCycle(sub);
+    return paid !== null && monthIndex(paid) >= monthIndex(cycle);
+}
+
+/** El ciclo que toca mirar (y pagar) hoy. */
+export function getCurrentCycle(sub: SubscriptionLike, today: Date = businessToday()): Date {
+    const previous = getMostRecentDueDate(sub, today);
+    const next = getNextDueDate(sub, today);
+    // Los cobros de meses anteriores a la creacion no se deben.
+    const owed = !sub.createdAt || monthIndex(previous) >= monthIndex(new Date(sub.createdAt));
+    if (!owed) return next;
+    const nextIsClose = daysBetween(today, next) <= EARLY_PAYMENT_DAYS;
+    return nextIsClose && isCyclePaid(sub, previous) ? next : previous;
+}
+
+export function getSubscriptionStatus(sub: SubscriptionLike, today: Date = businessToday()): SubscriptionStatus {
+    const cycle = getCurrentCycle(sub, today);
+    if (isCyclePaid(sub, cycle)) return 'PAID';
+    return daysBetween(cycle, today) > (sub.graceDays || 0) ? 'OVERDUE' : 'PENDING';
+}
+
+/** True si el cobro automatico del ciclo actual fallo y sigue sin pagarse. */
+export function hasFailedCharge(sub: SubscriptionLike, today: Date = businessToday()): boolean {
+    if (!sub.failedCycle) return false;
+    const due = getMostRecentDueDate(sub, today);
+    return monthIndex(new Date(sub.failedCycle)) === monthIndex(due) && !isCyclePaid(sub, due);
 }

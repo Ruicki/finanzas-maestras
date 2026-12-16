@@ -1110,3 +1110,9 @@ ni Playwright esta vez.
       solución de raíz (necesitaría una relación directa gasto↔plantilla en
       el esquema, como `loanId` en Deudas) — se deja registrado aquí para
       que quede junto al resto de la auditoría, no porque haya cambiado.
+
+## Fase 30: Suscripciones por ciclo de cobro
+- [x] 30.1 El estado "Pagado" se decide por ciclo cubierto (`lastPaidCycle`), no por el mes del pago.
+- [x] 30.2 Respeta la frecuencia (trimestral, semestral, anual) y permite pagar hasta 10 días antes.
+- [x] 30.3 Un cobro automático fallido (`failedCycle`) se reintenta a diario y se muestra en la tarjeta.
+- [ ] 30.4 Verificar en una base real y aplicar la migración al publicar.

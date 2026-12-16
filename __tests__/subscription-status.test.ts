@@ -1,76 +1,81 @@
-import { getMostRecentDueDate, getSubscriptionStatus } from '../lib/subscription-status';
+import {
+    getCurrentCycle,
+    getMostRecentDueDate,
+    getSubscriptionStatus,
+    hasFailedCharge,
+    isCyclePaid,
+} from '../lib/subscription-status';
 
-describe('getMostRecentDueDate y getSubscriptionStatus sin "today" explícito', () => {
-    // El reloj del sistema (de la máquina/sandbox que corre el test, UTC
-    // aquí) dice que ya es 15 de marzo. En Panamá (UTC-5) todavía son las
-    // 9pm del 14 — un día distinto. El default debe usar el día de Panamá
-    // (14, "aún no llegó al 15"), nunca el del reloj del sistema — mismo
-    // criterio que GAS-07 (Fase 26): quien mire la pantalla desde otra
-    // timezone no debe ver un estado de pago distinto al real.
-    beforeAll(() => {
-        jest.useFakeTimers().setSystemTime(new Date('2026-03-15T02:00:00Z'));
-    });
-    afterAll(() => {
-        jest.useRealTimers();
-    });
+const d = (year: number, month: number, day: number) => new Date(year, month - 1, day);
+const internet = { dueDate: 22, createdAt: d(2026, 1, 1) };
 
-    it('getMostRecentDueDate usa el día de Panamá, no el del reloj del sistema', () => {
-        // Cobra el 15: en Panamá todavía es 14, así que el cobro de marzo
-        // AÚN NO LLEGÓ — el más reciente sigue siendo el de febrero.
-        expect(getMostRecentDueDate(15)).toEqual(new Date(2026, 1, 15));
+describe('fechas de cobro', () => {
+    it('usa el cobro de este mes o el del anterior segun el dia', () => {
+        expect(getMostRecentDueDate(internet, d(2026, 2, 25))).toEqual(d(2026, 2, 22));
+        expect(getMostRecentDueDate(internet, d(2026, 2, 5))).toEqual(d(2026, 1, 22));
     });
 
-    it('getSubscriptionStatus usa el día de Panamá, no el del reloj del sistema', () => {
-        // Sin pago registrado, cobro el 15 sin gracia: si se usara el 15 de
-        // marzo del reloj UTC daría PENDING (justo el día de cobro); con el
-        // 14 de Panamá, el cobro de febrero ya venció.
-        expect(getSubscriptionStatus(15, null, null)).toBe('OVERDUE');
+    it('recorta el dia 31 en febrero', () => {
+        expect(getMostRecentDueDate({ dueDate: 31 }, d(2026, 2, 28))).toEqual(d(2026, 2, 28));
     });
 });
 
-describe('getMostRecentDueDate', () => {
-    it('returns this month\'s due date when today is on or after it', () => {
-        const today = new Date(2026, 1, 25); // 25 feb 2026
-        expect(getMostRecentDueDate(22, today)).toEqual(new Date(2026, 1, 22));
+describe('estado por ciclo', () => {
+    it('pendiente el dia de cobro, vencido despues si no hay gracia', () => {
+        expect(getSubscriptionStatus(internet, d(2026, 3, 22))).toBe('PENDING');
+        expect(getSubscriptionStatus(internet, d(2026, 3, 23))).toBe('OVERDUE');
     });
 
-    it('returns last month\'s due date when today is before it', () => {
-        const today = new Date(2026, 1, 5); // 5 feb 2026
-        expect(getMostRecentDueDate(22, today)).toEqual(new Date(2026, 0, 22));
+    it('respeta la prorroga', () => {
+        const sub = { ...internet, graceDays: 16 };
+        expect(getSubscriptionStatus(sub, d(2026, 3, 5))).toBe('PENDING');
+        expect(getSubscriptionStatus(sub, d(2026, 3, 11))).toBe('OVERDUE');
     });
 
-    it('clamps dueDay to the last day of a short month (31 in february)', () => {
-        const today = new Date(2026, 1, 28); // 28 feb 2026 (no bisiesto)
-        expect(getMostRecentDueDate(31, today)).toEqual(new Date(2026, 1, 28));
+    it('pagar en enero lo de diciembre no paga enero', () => {
+        const sub = { ...internet, graceDays: 16, lastPaidAt: d(2027, 1, 5), lastPaidCycle: d(2026, 12, 22) };
+        expect(isCyclePaid(sub, d(2027, 1, 22))).toBe(false);
+        expect(getSubscriptionStatus(sub, d(2027, 1, 23))).toBe('PENDING');
+    });
+
+    it('pagar antes del cobro cubre ese cobro', () => {
+        const before = { ...internet, lastPaidCycle: d(2026, 12, 22) };
+        expect(getCurrentCycle(before, d(2027, 1, 20))).toEqual(d(2027, 1, 22));
+        const paid = { ...internet, lastPaidAt: d(2027, 1, 20), lastPaidCycle: d(2027, 1, 22) };
+        expect(getSubscriptionStatus(paid, d(2027, 1, 25))).toBe('PAID');
+    });
+
+    it('interpreta los pagos antiguos sin ciclo guardado', () => {
+        expect(getSubscriptionStatus({ ...internet, lastPaidAt: d(2027, 1, 20) }, d(2027, 1, 23))).toBe('PAID');
+        const late = { ...internet, lastPaidAt: d(2027, 1, 5) };
+        expect(isCyclePaid(late, d(2027, 1, 22))).toBe(false);
+    });
+
+    it('una anual no vence en los meses que no tocan', () => {
+        const annual = { dueDate: 10, recurrenceType: 'ANNUAL', createdAt: d(2026, 1, 3), lastPaidCycle: d(2027, 1, 10) };
+        expect(getSubscriptionStatus(annual, d(2027, 3, 15))).toBe('PAID');
+    });
+
+    it('no exige cobros anteriores a la creacion', () => {
+        const nueva = { dueDate: 22, createdAt: d(2027, 1, 3) };
+        expect(getCurrentCycle(nueva, d(2027, 1, 5))).toEqual(d(2027, 1, 22));
+        expect(getSubscriptionStatus(nueva, d(2027, 1, 5))).toBe('PENDING');
+    });
+
+    it('avisa de un cobro fallido hasta que se pague', () => {
+        const failed = { ...internet, failedCycle: d(2027, 1, 22) };
+        expect(hasFailedCharge(failed, d(2027, 1, 25))).toBe(true);
+        expect(hasFailedCharge({ ...failed, lastPaidCycle: d(2027, 1, 22) }, d(2027, 1, 25))).toBe(false);
+        expect(hasFailedCharge(failed, d(2027, 2, 23))).toBe(false);
     });
 });
 
-describe('getSubscriptionStatus', () => {
-    it('sin graceDays: pendiente antes del dia de cobro, vencido justo despues (Netflix / debito directo)', () => {
-        const dueDay = 15;
-        expect(getSubscriptionStatus(dueDay, null, null, new Date(2026, 2, 15))).toBe('PENDING');
-        expect(getSubscriptionStatus(dueDay, null, null, new Date(2026, 2, 16))).toBe('OVERDUE');
-    });
+describe('"hoy" es el de Panama', () => {
+    afterEach(() => jest.useRealTimers());
 
-    it('con graceDays: sigue pendiente durante la prorroga, aunque haya pasado el dia de cobro', () => {
-        // Factura emitida el 22, 16 dias de gracia -> limite ~9 del mes siguiente (marzo tiene 31 dias)
-        const status = getSubscriptionStatus(22, 16, null, new Date(2026, 2, 5)); // 5 marzo, cobro fue 22 feb
-        expect(status).toBe('PENDING');
-    });
-
-    it('con graceDays: se marca vencido despues de que pasa la prorroga', () => {
-        const status = getSubscriptionStatus(22, 16, null, new Date(2026, 2, 11)); // 22 feb + 16d = 10 marzo
-        expect(status).toBe('OVERDUE');
-    });
-
-    it('marcado pagado para el ciclo actual -> PAID sin importar graceDays', () => {
-        const lastPaidAt = new Date(2026, 1, 23); // pagado un dia despues del cobro del 22 feb
-        expect(getSubscriptionStatus(22, 16, lastPaidAt, new Date(2026, 2, 5))).toBe('PAID');
-    });
-
-    it('pago viejo (de un ciclo anterior) no cuenta como pagado para el ciclo actual', () => {
-        const lastPaidAt = new Date(2026, 0, 23); // pagado en enero
-        expect(getSubscriptionStatus(22, 16, lastPaidAt, new Date(2026, 2, 5))).toBe('PENDING'); // el de feb aun no vence (dentro de gracia)
-        expect(getSubscriptionStatus(22, 0, lastPaidAt, new Date(2026, 1, 23))).toBe('OVERDUE'); // el de feb, sin gracia, ya vencio
+    it('no marca vencido antes de tiempo cuando UTC ya es el dia siguiente', () => {
+        // 23 ene 02:00 UTC = 22 ene 21:00 en Panama: el cobro del 22 aun no vence.
+        jest.useFakeTimers().setSystemTime(new Date('2027-01-23T02:00:00Z'));
+        expect(getSubscriptionStatus(internet)).toBe('PENDING');
     });
 });

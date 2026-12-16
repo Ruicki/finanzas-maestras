@@ -19,7 +19,7 @@ export async function GET() {
                 select: { id: true, name: true, balance: true, symbol: true, isDefault: true },
             }),
             prisma.category.findMany({
-                where: { profileId: userId, type: 'EXPENSE' },
+                where: { profileId: userId },
                 orderBy: { name: 'asc' },
                 select: { id: true, name: true, icon: true, color: true },
             }),
