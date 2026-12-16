@@ -16,6 +16,7 @@ import { ColorThemeProvider } from "@/components/color-theme-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 import { COLOR_THEME_IDS, COLOR_THEME_STORAGE_KEY, DEFAULT_COLOR_THEME } from "@/lib/color-themes";
 import "./globals.css";
+import "./ui.css";
 
 // Fuentes provisionales: equivalentes de Google Fonts para las tipografías
 // reales de Fontshare (General Sans, Switzer, Boska, Stardom, Satoshi,

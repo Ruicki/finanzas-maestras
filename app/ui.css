@@ -1,0 +1,41 @@
+/* Base de interacción común (sesión nocturna de lavado de cara).
+   No define ni cambia ningún color: todo sale de los tokens que ya publica
+   globals.css (--t-accent, --foreground), así que se adapta a los seis temas
+   en claro y en oscuro. Va en un archivo aparte para no tocar globals.css. */
+
+/* Foco visible y consistente para teclado en toda la app. Solo con
+   :focus-visible, así el clic con ratón o el toque no dejan el anillo puesto. */
+:where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 2px;
+}
+
+/* Los inputs ya pintan su propio anillo con focus:ring; el outline se ajusta
+   pegado al borde para no duplicar el anillo con un hueco raro. */
+:where(input, select, textarea):focus-visible {
+  outline-offset: 0;
+}
+
+/* Quita el resaltado gris de toque de iOS/Android: los botones ya tienen su
+   propio estado activo. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Cifras de dinero siempre alineadas en columnas. */
+.tabular-money {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Quien pide menos movimiento no recibe escalados ni animaciones largas. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

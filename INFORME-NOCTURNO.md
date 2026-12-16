@@ -1,0 +1,27 @@
+# Informe nocturno — 2026-12-15 → 2026-12-16
+
+Rama: `mejoras/nocturna` (desde `origin/mejoras/combinada`, sin upstream: no se puede empujar por accidente).
+Carpeta: `../finanzas-nocturna`.
+
+## Preparación
+
+- **Tu carpeta original `Finanzas-Maestras/.git` está vacía**: git no la reconoce como repositorio
+  (no tiene ramas, remoto ni historial). No pude crear un `git worktree` desde ahí. En su lugar
+  **cloné** `github.com/Ruicki/Finanzas-Maestras` en `../finanzas-nocturna` y creé la rama desde
+  `origin/mejoras/combinada`. Tu carpeta original no se tocó. → ver "Decisiones" al final.
+- `npm install` OK. Leídos `AGENTS.md` y `.specs/` (backlog vacío; pendientes en `tasks.md`
+  10.1, 10.2, 14.2, 29.2, 29.3, 30.4 y el tablero `panorama/board.md` PANO-01…07).
+- Docker 29.10.1 disponible → contenedor desechable `fm-nocturna-pg` (postgres:16-alpine,
+  solo `127.0.0.1:55432`). `.env` nuevo en el clon con ambas URLs a `localhost` y secretos
+  inventados (no se copió ni leyó tu `.env`).
+- `npx prisma migrate deploy` (8 migraciones) + perfil ficticio `demo@finanzas.local`
+  creado con `scripts/_tmp-demo-seed.ts` (ignorado por git).
+- `next dev` en `127.0.0.1:3123` (solo local). Capturas con Playwright + tu Chrome,
+  script fuera del repo. `capturas/` excluido en `.git/info/exclude`.
+- Línea base: **209 pruebas OK**, typecheck limpio, lint 0 errores / 1 aviso previo (`<img>` en LandingPage).
+
+## Registro de cambios (un commit por fila)
+
+| # | Hora | Cambio | Verificación |
+|---|------|--------|--------------|
+| 1 | 22:58 | Estilos comunes: `components/ui/styles.ts` (tarjeta, botones ≥44 px, campo 48 px, títulos, skeleton) y `app/ui.css` (foco visible con el acento del tema, sin resaltado de toque, cifras tabulares, respeto a *reduce motion*). Sin colores nuevos; `globals.css` y `color-themes.ts` intactos. | 209 tests OK · typecheck OK · lint 0 errores |
