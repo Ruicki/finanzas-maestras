@@ -522,7 +522,28 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                     });
                     if (alreadyProcessed) continue;
 
-                    await prisma.$transaction(async (tx) => {
+                    const cobrado = await prisma.$transaction(async (tx) => {
+                        // Primero, marcar el ciclo como pagado con la condición en
+                        // el WHERE (comprobar y marcar en una sola sentencia). Con
+                        // leer y luego escribir, dos ejecuciones del cron a la vez
+                        // veían las dos "sin pagar" y cobraban dos veces de la
+                        // cuenta. Postgres bloquea la fila y la segunda ya no
+                        // cumple la condición. Los ciclos se guardan a mediodía UTC,
+                        // así que "pagado este ciclo" es "desde el día 1 del mes
+                        // del ciclo a las 00:00 UTC".
+                        const inicioDelCiclo = new Date(Date.UTC(cycle.getFullYear(), cycle.getMonth(), 1));
+                        const marcado = await tx.expense.updateMany({
+                            where: {
+                                id: expense.id,
+                                OR: [
+                                    { lastPaidCycle: null },
+                                    { lastPaidCycle: { lt: inicioDelCiclo } },
+                                ],
+                            },
+                            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
+                        });
+                        if (marcado.count === 0) return false;
+
                         // Create new expense entry (copy of the recurring template)
                         await tx.expense.create({
                             data: {
@@ -557,14 +578,12 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                             });
                         }
 
-                        // Sincronizar el estado Pagado/Pendiente de la UI con el cobro automatico
-                        await tx.expense.update({
-                            where: { id: expense.id },
-                            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
-                        });
+                        // El estado Pagado/Pendiente de la UI ya quedó sincronizado
+                        // arriba, al marcar el ciclo.
+                        return true;
                     });
 
-                    result.created++;
+                    if (cobrado) result.created++;
                 } catch (error) {
                     result.errors.push(`Error procesando gasto "${expense.name}": ${error}`);
                 }
