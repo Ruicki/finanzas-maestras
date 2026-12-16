@@ -256,7 +256,7 @@ export default function AccountHistoryModal({
                                             </div>
                                             <input
                                                 type="text"
-                                                value={adjustmentReason}
+                                                value={adjustmentReason} maxLength={500}
                                                 onChange={e => setAdjustmentReason(e.target.value)}
                                                 className="flex-1 bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-400"
                                                 aria-label="Razón del ajuste" placeholder="Razón (ej: Corrección banco)"
