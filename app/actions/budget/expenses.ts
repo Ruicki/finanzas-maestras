@@ -75,8 +75,8 @@ async function verificarSuscripcionDuplicada(
     const duplicada = existentes.find((e) => e.name.trim().toLowerCase() === nombreNormalizado);
     if (duplicada) {
         throw new Error(
-            `Ya tenés una suscripción llamada "${duplicada.name}". Editá esa en vez de crear otra — ` +
-            `si de verdad son dos servicios distintos, usá un nombre que las diferencie (ej. "Internet — Casa" vs "Internet — Oficina").`,
+            `Ya tienes una suscripción llamada "${duplicada.name}". Edita esa en vez de crear otra — ` +
+            `si de verdad son dos servicios distintos, usa un nombre que las diferencie (ej. "Internet — Casa" vs "Internet — Oficina").`,
         );
     }
 }

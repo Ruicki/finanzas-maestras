@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { formatMoney } from '@/lib/utils';
 
 type TxClient = Prisma.TransactionClient;
 
@@ -11,7 +12,7 @@ type TxClient = Prisma.TransactionClient;
  */
 export function mensajeSaldoInsuficiente(nombreCuenta?: string | null, disponible?: number | null): string {
     const sufijoNombre = nombreCuenta ? ` en "${nombreCuenta}"` : '';
-    const sufijoMonto = disponible != null ? `: tenés $${disponible.toFixed(2)} disponibles` : '';
+    const sufijoMonto = disponible != null ? `: tienes ${formatMoney(disponible)} disponibles` : '';
     return `Saldo insuficiente${sufijoNombre}${sufijoMonto}`;
 }
 

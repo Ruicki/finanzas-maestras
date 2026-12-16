@@ -29,7 +29,7 @@ describe('mensajeSaldoInsuficiente', () => {
         // El usuario reportó que "Fondos insuficientes en X (disponible: $Y)"
         // sonaba a mensaje de código. Esta es la frase que lo reemplaza.
         expect(mensajeSaldoInsuficiente('PagoyUso', 5.14)).toBe(
-            'Saldo insuficiente en "PagoyUso": tenés $5.14 disponibles',
+            'Saldo insuficiente en "PagoyUso": tienes $5.14 disponibles',
         );
     });
 
