@@ -257,11 +257,11 @@ export function calculateSalary(
     const absenceDeduction = dailyRate.times(absentDays);
     const grossAfterAbsenceD = Decimal.max(0, grossValD.minus(absenceDeduction));
 
-    // We pass the "After Absence" adjusted monthly gross to the tax strategy for a fair calculation
-    const monthlyGrossAfterAbsence = frequency === 'biweekly' ? grossAfterAbsenceD.times(2) : grossAfterAbsenceD;
-
-    // Use Strategy to get tax breakdown
-    const taxBreakdown = taxStrategy.calculateTaxes(monthlyGrossAfterAbsence.toNumber(), frequency);
+    // La estrategia recibe el bruto DEL PERÍODO y la frecuencia: ella misma
+    // anualiza (×2 en quincenal) y reparte el ISR por pago. Antes se le pasaba
+    // el bruto ya mensualizado (×2), así que en quincenal el Seguro Social y
+    // el Educativo salían del mes entero y el ISR se anualizaba al doble.
+    const taxBreakdown = taxStrategy.calculateTaxes(grossAfterAbsenceD.toNumber(), frequency);
 
     // Final calculations
     const totalDeductions = taxBreakdown.totalTaxes;

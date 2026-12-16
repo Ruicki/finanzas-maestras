@@ -52,6 +52,24 @@ describe('calculateSalary', () => {
         const result = calculateSalary(1500, 500, 'monthly', 0, taxStrategy);
         expect(result.bonus).toBe(500);
     });
+
+    it('en quincenal cada pago descuenta la mitad que el mes ($750 por quincena = $1,500 al mes)', () => {
+        const mensual = calculateSalary(1500, 0, 'monthly', 0, taxStrategy);
+        const quincena = calculateSalary(750, 0, 'biweekly', 0, taxStrategy);
+        // Antes: SS 146.25 e ISR 156.25 por quincena (más que el mes entero).
+        // Cada parte se redondea a centavos (9.375 → 9.38): tolerancia de 1 centavo.
+        const centavo = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(0.0051);
+        centavo(quincena.socialSec, mensual.socialSec / 2);
+        centavo(quincena.eduIns, mensual.eduIns / 2);
+        centavo(quincena.incomeTax, mensual.incomeTax / 2);
+        expect(quincena.netVal * 2).toBeCloseTo(mensual.netVal, 1);
+    });
+
+    it('en quincenal los días faltados se descuentan sobre 15 días', () => {
+        const result = calculateSalary(750, 0, 'biweekly', 3, taxStrategy);
+        expect(result.grossAfterAbsence).toBe(600);
+        expect(result.socialSec).toBeCloseTo(600 * 0.0975, 2);
+    });
 });
 
 describe('calculateCreditHealth', () => {
