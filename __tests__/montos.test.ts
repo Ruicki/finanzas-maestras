@@ -73,3 +73,15 @@ describe('límites de los montos', () => {
         expect(() => assertMontoPositivo(0.01)).not.toThrow();
     });
 });
+
+describe('assertOpcionalEnRango con el tope del dinero', () => {
+    const { assertOpcionalEnRango, MONTO_MAXIMO } = jest.requireActual('@/lib/montos');
+
+    it('pasarse del tope avisa de eso, no del mensaje de negativo', () => {
+        expect(() => assertOpcionalEnRango(500_000_000, 0, MONTO_MAXIMO, 'La anualidad no puede ser negativa'))
+            .toThrow('demasiado alto');
+        expect(() => assertOpcionalEnRango(-1, 0, MONTO_MAXIMO, 'La anualidad no puede ser negativa'))
+            .toThrow('no puede ser negativa');
+        expect(() => assertOpcionalEnRango(120, 0, MONTO_MAXIMO, 'x')).not.toThrow();
+    });
+});

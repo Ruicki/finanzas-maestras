@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useCallback } from 'react';
+import { MONTO_MAXIMO } from '@/lib/montos';
 
 interface SmartMoneyInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     onMoneyChange: (value: string) => void;
@@ -35,6 +36,20 @@ export function montoParaMostrar(value: string | number | null | undefined): str
 }
 
 /**
+ * Los dígitos tecleados, como monto "de cajero": cada dígito nuevo desplaza
+ * los anteriores a la izquierda del punto ("123" -> "1.23"). Tope: lo que
+ * acepta el servidor (`MONTO_MAXIMO`, $99,999,999.99). Antes cortaba en
+ * silencio en $999,999.99 y una hipoteca de $1.2 M no se podía escribir.
+ */
+export function montoDesdeDigitos(digitos: string): string {
+    const raw = digitos.replace(/\D/g, '');
+    if (!raw) return '0.00';
+    const numericValue = parseInt(raw, 10) / 100;
+    if (numericValue > MONTO_MAXIMO) return MONTO_MAXIMO.toFixed(2);
+    return numericValue.toFixed(2);
+}
+
+/**
  * Input de dinero con formato de derecha a izquierda (RTL decimal).
  * Al escribir "123" muestra "$1.23", al escribir "1234" muestra "$12.34".
  * Siempre mantiene 2 decimales.
@@ -52,16 +67,7 @@ export const SmartMoneyInput = ({ onMoneyChange, value, className, selectOnFocus
             return;
         }
 
-        // RTL: cada dígito nuevo desplaza los existentes a la izquierda del punto
-        const numericValue = parseInt(raw, 10) / 100;
-
-        // Limitar a 999999.99
-        if (numericValue > 999999.99) {
-            onMoneyChange('999999.99');
-            return;
-        }
-
-        onMoneyChange(numericValue.toFixed(2));
+        onMoneyChange(montoDesdeDigitos(raw));
     }, [onMoneyChange]);
 
     const handleFocus = useCallback(() => {

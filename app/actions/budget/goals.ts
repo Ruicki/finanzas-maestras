@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango } from '@/lib/montos';
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { Goal } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
@@ -44,7 +44,7 @@ function validarMontosDeMeta(data: Partial<CreateGoalInput>) {
     // currentAmount crea la cuenta de ahorro con ese saldo: negativo dejaría
     // una cuenta en rojo que no salió de ningún lado.
     if (data.currentAmount !== undefined) assertMontoNoNegativo(data.currentAmount, 'Lo ahorrado no puede ser negativo');
-    assertOpcionalEnRango(data.contributionAmount, 0, 99999999, 'El aporte no puede ser negativo');
+    assertOpcionalEnRango(data.contributionAmount, 0, MONTO_MAXIMO, 'El aporte no puede ser negativo');
 }
 
 export async function createGoal(data: CreateGoalInput) {

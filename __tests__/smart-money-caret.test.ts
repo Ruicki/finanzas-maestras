@@ -1,4 +1,4 @@
-import { debeIrAlFinal, montoParaMostrar } from '@/components/shared/SmartMoneyInput';
+import { debeIrAlFinal, montoParaMostrar, montoDesdeDigitos } from '@/components/shared/SmartMoneyInput';
 
 // Lo que hace handleChange con el texto del input: todos los dígitos en orden, /100.
 function montoDe(texto: string): string {
@@ -55,5 +55,20 @@ describe('montoParaMostrar', () => {
         expect(montoParaMostrar(undefined)).toBe('0.00');
         expect(montoParaMostrar('abc')).toBe('0.00');
         expect(montoParaMostrar(NaN)).toBe('0.00');
+    });
+});
+
+describe('montoDesdeDigitos', () => {
+    it('cada dígito desplaza los anteriores, como un cajero', () => {
+        expect(montoDesdeDigitos('123')).toBe('1.23');
+        expect(montoDesdeDigitos('1,234.567')).toBe('12345.67');
+        expect(montoDesdeDigitos('')).toBe('0.00');
+    });
+
+    it('admite montos grandes hasta el tope del servidor', () => {
+        // Una hipoteca de $1.2 M (antes se cortaba en $999,999.99).
+        expect(montoDesdeDigitos('120000000')).toBe('1200000.00');
+        expect(montoDesdeDigitos('9999999999')).toBe('99999999.99');
+        expect(montoDesdeDigitos('99999999999')).toBe('99999999.99');
     });
 });

@@ -40,6 +40,8 @@ export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no pue
  */
 export function assertOpcionalEnRango(valor: unknown, min: number, max: number, mensaje: string): void {
     if (valor === null || valor === undefined) return;
+    // Pasarse del tope del dinero no es "ser negativo": que el aviso lo diga.
+    if (typeof valor === 'number' && max >= MONTO_MAXIMO && valor > max) throw new ErrorDeUsuario(MENSAJE_MAXIMO);
     if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < min || valor > max) {
         throw new ErrorDeUsuario(mensaje);
     }

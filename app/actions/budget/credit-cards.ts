@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoPositivo, assertOpcionalEnRango } from '@/lib/montos';
+import { assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { serializeCreditCard, toNum } from './serializers';
 import {logger, reportError } from '@/lib/logger';
@@ -34,15 +34,15 @@ export interface CreateCreditCardInput {
 // Tasas en %, cargos en dinero. Los campos opcionales vacíos llegan como
 // null o undefined y no se comprueban.
 function validarMontosDeTarjeta(data: Partial<CreateCreditCardInput>) {
-    assertOpcionalEnRango(data.initialBalance, 0, 999999999, 'El saldo inicial no puede ser negativo');
+    assertOpcionalEnRango(data.initialBalance, 0, MONTO_MAXIMO, 'El saldo inicial no puede ser negativo');
     // Topes = columnas Decimal(6,2) y, el ITBMS, Decimal(4,2).
     assertOpcionalEnRango(data.interestRate, 0, 9999.99, 'La tasa de interés no puede ser negativa');
     assertOpcionalEnRango(data.insuranceRate, 0, 100, 'La tasa de seguro debe estar entre 0 y 100');
     assertOpcionalEnRango(data.itbmsRate, 0, 99.99, 'El ITBMS debe estar entre 0 y 99.99');
     assertOpcionalEnRango(data.minPaymentPercentage, 0, 100, 'El pago mínimo debe estar entre 0 y 100 %');
-    assertOpcionalEnRango(data.minPaymentFloor, 0, 999999999, 'El pago mínimo fijo no puede ser negativo');
-    assertOpcionalEnRango(data.annualFee, 0, 999999999, 'La anualidad no puede ser negativa');
-    assertOpcionalEnRango(data.lateFee, 0, 999999999, 'El cargo por mora no puede ser negativo');
+    assertOpcionalEnRango(data.minPaymentFloor, 0, MONTO_MAXIMO, 'El pago mínimo fijo no puede ser negativo');
+    assertOpcionalEnRango(data.annualFee, 0, MONTO_MAXIMO, 'La anualidad no puede ser negativa');
+    assertOpcionalEnRango(data.lateFee, 0, MONTO_MAXIMO, 'El cargo por mora no puede ser negativo');
     assertOpcionalEnRango(data.cutoffDay, 1, 31, 'El día de corte debe estar entre 1 y 31');
     assertOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe estar entre 1 y 31');
 }
