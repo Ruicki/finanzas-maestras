@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { formatDateOnly } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface FormData {
     grossVal: number;
@@ -129,7 +130,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
         } catch (error) {
             console.error(error);
-            toast.error('Hubo un error al guardar el cálculo');
+            toast.error(mensajeDeError(error, 'No se pudo guardar el salario'));
         } finally {
             setLoading(false);
         }
