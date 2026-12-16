@@ -85,8 +85,11 @@ export const loanSchema = z.object({
 
 export const authSchema = z.object({
     email: z.string().email('Correo inválido'),
-    password: z.string().min(8, 'Mínimo 8 caracteres').regex(/[A-Z]/, 'Debe contener al menos 1 mayúscula').regex(/[a-z]/, 'Debe contener al menos 1 minúscula').regex(/[0-9]/, 'Debe contener al menos 1 número'),
-    name: z.string().min(1, 'Nombre requerido').max(100).optional(),
+    password: z.string().min(8, 'Mínimo 8 caracteres').regex(/[A-Z]/, 'Debe contener al menos 1 mayúscula').regex(/[a-z]/, 'Debe contener al menos 1 minúscula').regex(/[0-9]/, 'Debe contener al menos 1 número')
+        // bcrypt solo mira los primeros 72 bytes: dos frases largas que solo
+        // difieren al final serían la misma contraseña. Mejor decirlo.
+        .refine((p) => new TextEncoder().encode(p).length <= 72, 'Máximo 72 caracteres'),
+    name: z.string().min(1, 'Nombre requerido').max(100, 'El nombre admite como máximo 100 caracteres').optional(),
 });
 
 /**

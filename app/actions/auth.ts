@@ -156,6 +156,11 @@ export async function updateProfile(profileId: number, formData: FormData) {
             const v = validate(authSchema.shape.password, password);
             if (!v.success) return { error: v.error };
         }
+        // Mismo tope que el registro (100): antes el nombre no tenía límite aquí.
+        if (name) {
+            const v = validate(authSchema.shape.name, name);
+            if (!v.success) return { error: v.error };
+        }
 
         const data: { name?: string; email?: string; password?: string } = {};
         if (name) data.name = name;
