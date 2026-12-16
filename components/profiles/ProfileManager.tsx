@@ -8,6 +8,7 @@ import { TriangleAlertIcon, ShieldXIcon, LoaderIcon } from '@animateicons/react/
 import { getAuditLogs } from '@/app/actions/audit';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 
 type ProfileRow = Profile & { role: string; email?: string | null };
 type GlobalStats = Awaited<ReturnType<typeof getGlobalStats>>;
@@ -22,6 +23,7 @@ interface ProfileManagerProps {
 }
 
 export default function ProfileManager({ profiles: initialProfiles, currentProfileId, onClose, onImpersonate }: ProfileManagerProps) {
+    useEscapeToClose(onClose);
     // INICIO: Lógica de Obtención
     const [profiles, setProfiles] = useState<ProfileRow[]>(initialProfiles);
     const [stats, setStats] = useState<GlobalStats | null>(null);
@@ -109,14 +111,14 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
 
     return (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
+            <div role="dialog" aria-modal="true" aria-labelledby="panel-admin-titulo" className="bg-surface dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
 
                 {/* ENCABEZADO */}
                 <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0 backdrop-blur-sm">
                     <div className="flex items-center gap-4">
                         <div>
-                            <h3 className="font-black text-2xl text-zinc-900 dark:text-white flex items-center gap-3">
-                                <span className="bg-indigo-100 dark:bg-indigo-500/20 p-2 rounded-xl text-indigo-600 dark:text-indigo-400">
+                            <h3 id="panel-admin-titulo" className="font-black text-2xl text-zinc-900 dark:text-white flex items-center gap-3">
+                                <span aria-hidden="true" className="bg-indigo-100 dark:bg-indigo-500/20 p-2 rounded-xl text-indigo-600 dark:text-indigo-400">
                                     <ShieldXIcon size={24} />
                                 </span>
                                 Panel de Administración
