@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
-import { mensajeSaldoInsuficiente } from '@/lib/ledger';
+import { decrementAccountBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
@@ -287,10 +287,10 @@ export async function handleGoalTransaction(
                 throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(sourceAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
             }
 
-            await tx.account.update({
-                where: { id: sourceAccountId },
-                data: { balance: { decrement: amount } },
-            });
+            // Resta condicionada (WHERE balance >= amount): la comprobación de
+            // arriba da el mensaje con el saldo, pero solo esta cierra la
+            // carrera de dos aportes a la vez.
+            await decrementAccountBalance(tx, sourceAccountId, amount, sourceAccount.name);
 
             const destAccountId = goal.destinationAccountId;
             if (destAccountId) {
@@ -326,10 +326,7 @@ export async function handleGoalTransaction(
                     throw new ErrorDeUsuario(`Cuenta de ahorro bloqueada hasta ${formatEnTimezonaDeNegocio(savingsAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
                 }
 
-                await tx.account.update({
-                    where: { id: goal.destinationAccountId },
-                    data: { balance: { decrement: amount } },
-                });
+                await decrementAccountBalance(tx, goal.destinationAccountId, amount, savingsAccount.name);
             }
 
             await tx.account.update({
@@ -349,15 +346,21 @@ export async function handleGoalTransaction(
             },
         });
 
-        const newAmount =
-            type === 'DEPOSIT'
-                ? Number(goal.currentAmount) + amount
-                : Number(goal.currentAmount) - amount;
-
-        return tx.goal.update({
-            where: { id: goalId },
-            data: { currentAmount: newAmount },
+        // Incremento/decremento en la base, no "lo leído ± monto": con el valor
+        // absoluto, dos aportes de $50 a la vez sobre $100 dejaban la meta en
+        // $150 mientras las cuentas movían $100.
+        if (type === 'DEPOSIT') {
+            return tx.goal.update({
+                where: { id: goalId },
+                data: { currentAmount: { increment: amount } },
+            });
+        }
+        const { count } = await tx.goal.updateMany({
+            where: { id: goalId, currentAmount: { gte: amount } },
+            data: { currentAmount: { decrement: amount } },
         });
+        if (count === 0) throw new ErrorDeUsuario('No puedes retirar más de lo ahorrado.');
+        return tx.goal.findUniqueOrThrow({ where: { id: goalId } });
     });
 
     revalidatePath('/');
