@@ -13,6 +13,7 @@ import EmptyState from '@/components/shared/EmptyState';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { PiggyBankIcon, PlusIcon } from '@animateicons/react/lucide';
 import GoalCard from '@/components/goals/GoalCard';
+import { btnPrimary, sectionSubtitle, sectionTitle } from '@/components/ui/styles';
 import GoalHistoryModal, { type GoalTransactionRow } from '@/components/goals/GoalHistoryModal';
 import GoalReclaimModal from '@/components/goals/GoalReclaimModal';
 import GoalFormModal from '@/components/goals/GoalFormModal';
@@ -205,19 +206,20 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
     }
 
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pt-6">
-            <div className="flex flex-col md:flex-row justify-between items-center bg-linear-to-br from-indigo-600 to-indigo-500 dark:from-indigo-800 dark:to-indigo-900 p-8 rounded-[2.5rem] shadow-xl text-white relative overflow-hidden border border-indigo-200 dark:border-indigo-900/40">
-                <div className="relative z-10 text-center md:text-left">
-                    <h2 className="font-title text-2xl md:text-3xl font-semibold mb-2">Tus Metas</h2>
-                    <p className="text-white/75 font-medium">Visualiza, planea y alcanza tus sueños.</p>
+        <div className="space-y-5 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 md:pt-2">
+            {/* Misma cabecera que Gastos e Ingresos. Antes era un bloque de
+                color a todo el ancho (~230 px en móvil) antes de la primera meta. */}
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <h2 className={sectionTitle}>Tus metas</h2>
+                    <p className={sectionSubtitle}>Visualiza, planea y alcanza tus sueños.</p>
                 </div>
-                <button onClick={openNewGoalModal} className="relative z-10 mt-6 md:mt-0 bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white px-6 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 transform hover:scale-105 active:scale-95">
-                    <PlusIcon size={24} /> Nueva Meta
+                <button onClick={openNewGoalModal} className={`${btnPrimary} w-full sm:w-auto`}>
+                    <PlusIcon size={20} /> Nueva meta
                 </button>
-                <PiggyBankIcon className="absolute -bottom-6 -right-6 w-48 h-48 text-white opacity-10 rotate-12" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
                 {goals.map(goal => (
                     <GoalCard
                         key={goal.id}
