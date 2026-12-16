@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { isrDelPeriodo } from "@/lib/isr";
+import { salarySchema, validate } from "@/lib/validators/schemas";
 import { reportError } from '@/lib/logger';
 import { revalidatePath } from "next/cache";
 import { SalaryRepository } from "@/lib/repositories/salary.repository";
@@ -21,6 +22,15 @@ interface ProcessSalaryRequest {
     accountId?: number;
     isManualCalculation?: boolean;
     dryRun?: boolean;
+}
+
+// Va antes del try de cada acción: dentro, el catch cambiaría el mensaje
+// por uno genérico y el usuario no sabría qué corregir.
+function assertSalarioValido(data: ProcessSalaryRequest) {
+    // Un salario "manual" es un neto que el usuario ya conoce: no hay días
+    // faltados que validar contra el período, pero los montos sí.
+    const v = validate(salarySchema, { ...data, absentDays: data.isManualCalculation ? 0 : data.absentDays });
+    if (!v.success) throw new Error(v.error);
 }
 
 // Panama tax rates
@@ -61,6 +71,7 @@ function calculateISR(monthlyGross: number) {
 
 export async function createSalary(data: ProcessSalaryRequest) {
     logger.info("Processing salary on the server...");
+    assertSalarioValido(data);
 
     if (!data.dryRun) {
         if (data.profileId === undefined) throw new Error('profileId es requerido');
@@ -259,6 +270,7 @@ export async function deleteSalaryById(id: number): Promise<void> {
 
 export async function updateSalary(id: number, data: ProcessSalaryRequest) {
     logger.info(`Updating salary id ${id}`);
+    assertSalarioValido(data);
     const oldSalary = await prisma.salary.findUnique({ where: { id } });
     if (!oldSalary) throw new Error("Salario no encontrado");
     if (oldSalary.profileId) await requireOwnership(oldSalary.profileId);

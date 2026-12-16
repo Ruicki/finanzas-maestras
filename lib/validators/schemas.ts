@@ -109,6 +109,22 @@ export const quickIncomeSchema = z.object({
     accountId: z.number().int().positive().optional(),
 });
 
+/**
+ * Salario (crear y editar). Antes el servidor no validaba nada: un bruto,
+ * bono o días faltados negativos —o NaN— llegaban al cálculo, y el neto se
+ * sumaba a la cuenta. Los límites salen de las columnas Decimal(10,2).
+ */
+export const salarySchema = z.object({
+    grossVal: z.number().finite('Salario inválido').min(0, 'El salario no puede ser negativo').max(99999999, 'Salario demasiado alto'),
+    bonus: z.number().finite('Bono inválido').min(0, 'El bono no puede ser negativo').max(99999999, 'Bono demasiado alto'),
+    frequency: z.enum(['monthly', 'biweekly']),
+    absentDays: z.number().int('Los días faltados deben ser un número entero').min(0, 'Los días faltados no pueden ser negativos'),
+    paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha de pago inválida'),
+}).refine(
+    d => d.absentDays <= (d.frequency === 'biweekly' ? 15 : 30),
+    { message: 'Hay más días faltados que días en el período', path: ['absentDays'] },
+);
+
 export function validate<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; error: string } {
     const result = schema.safeParse(data);
     if (result.success) return { success: true, data: result.data };
