@@ -12,6 +12,7 @@ import UltimateCreditCard from '@/components/cards/UltimateCreditCard';
 import CreditCardWizard from '@/components/shared/CreditCardWizard';
 import PaymentModal from '@/components/shared/PaymentModal';
 import { createCreditCard } from '@/app/actions/budget';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type CreditCard = ProfileWithData['creditCards'][number];
 type Account = ProfileWithData['accounts'][number];
@@ -56,7 +57,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                 onUpdate();
                 toast.success("Tarjeta eliminada");
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Error eliminando tarjeta");
+                toast.error(mensajeDeError(error, "Error eliminando tarjeta"));
             }
         });
     }

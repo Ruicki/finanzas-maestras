@@ -24,6 +24,7 @@ import CategoryManager from '@/components/shared/CategoryManager';
 import SubscriptionsPanel from '@/components/budgets/SubscriptionsPanel';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { PencilIcon, SearchIcon, PlusIcon, Trash2Icon, CreditCardIcon as CardIcon, DollarSignIcon, WalletIcon, ArrowUpDownIcon, FilterIcon, CheckIcon, ClockIcon, RepeatIcon } from '@animateicons/react/lucide';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface ExpensesTabProps {
     expenses: ExpenseWithCategory[];
@@ -95,7 +96,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                 onUpdate();
                 toast.success("Gasto eliminado");
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Error eliminando gasto");
+                toast.error(mensajeDeError(error, "Error eliminando gasto"));
             } finally {
                 setProcessingIds(prev => { const next = new Set(prev); next.delete(id); return next; });
             }
@@ -110,7 +111,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
             onUpdate();
             toast.success("Gasto confirmado: se descontó de tu cuenta");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al confirmar el gasto");
+            toast.error(mensajeDeError(error, "Error al confirmar el gasto"));
         } finally {
             setProcessingIds(prev => { const next = new Set(prev); next.delete(id); return next; });
         }

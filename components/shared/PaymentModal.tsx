@@ -9,6 +9,7 @@ import { formatMoney } from '@/lib/utils';
 import { CheckIcon } from '@animateicons/react/lucide';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface PaymentModalProps {
     card: {
@@ -67,7 +68,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
             await onConfirm(card.id, amount, selectedAccountId);
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al procesar el pago');
+            toast.error(mensajeDeError(error, 'Error al procesar el pago'));
         } finally {
             setLoading(false);
         }

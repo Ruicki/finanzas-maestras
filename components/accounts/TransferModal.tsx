@@ -10,6 +10,7 @@ import { ChevronRight, ArrowDown, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
 import { formatMontoConSimbolo } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 
@@ -77,7 +78,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
             onSuccess();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error en la transferencia");
+            toast.error(mensajeDeError(error, "Error en la transferencia"));
         } finally {
             setLoading(false);
         }

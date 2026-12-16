@@ -7,6 +7,7 @@ import { TriangleAlertIcon } from '@animateicons/react/lucide';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { adjustLoanBalance, type CreateLoanInput } from '@/app/actions/debts';
 import { toast } from 'sonner';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 /** Lo que el formulario simplificado de tarjeta mantiene en pantalla. */
 export interface CardFormState {
@@ -114,7 +115,7 @@ export default function DebtWizard({
             setIsAdjusting(false);
             onSaldoAjustado?.();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo corregir el saldo');
+            toast.error(mensajeDeError(error, 'No se pudo corregir el saldo'));
         } finally {
             setSavingAdjust(false);
         }

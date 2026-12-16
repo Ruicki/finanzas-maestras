@@ -13,6 +13,7 @@ import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import { PlusIcon, CalendarIcon, TrendingDownIcon, CreditCardIcon, PencilIcon, ClockIcon } from '@animateicons/react/lucide';
 import { ProfileWithData } from '@/types';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Expense = ProfileWithData['expenses'][number];
 
@@ -190,7 +191,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                                     }
                                                     onUpdate?.();
                                                 } catch (error) {
-                                                    toast.error(error instanceof Error ? error.message : "Error al actualizar");
+                                                    toast.error(mensajeDeError(error, "Error al actualizar"));
                                                 } finally {
                                                     setProcesando(prev => { const next = new Set(prev); next.delete(exp.id); return next; });
                                                 }
@@ -219,7 +220,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                                             toast.success("Suscripción cancelada");
                                                             onUpdate?.();
                                                         } catch (error) {
-                                                            toast.error(error instanceof Error ? error.message : "Error al cancelar la suscripción");
+                                                            toast.error(mensajeDeError(error, "Error al cancelar la suscripción"));
                                                         } finally {
                                                             setProcesando(prev => { const next = new Set(prev); next.delete(exp.id); return next; });
                                                         }

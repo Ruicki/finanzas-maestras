@@ -18,6 +18,7 @@ import GoalHistoryModal, { type GoalTransactionRow } from '@/components/goals/Go
 import GoalReclaimModal from '@/components/goals/GoalReclaimModal';
 import GoalFormModal from '@/components/goals/GoalFormModal';
 import { parseDateOnly, formatDateOnly } from '@/lib/dates';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface GoalsTabProps {
     goals: Goal[];
@@ -109,7 +110,7 @@ export default function GoalsTab({ goals, accounts, profileId, onUpdate }: Goals
             setTransactions(txs);
         } catch (error) {
             setTransactions([]);
-            toast.error(error instanceof Error ? error.message : 'No se pudo cargar el historial');
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
         }
         setLoadingHistory(false);
     }

@@ -14,6 +14,7 @@ import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { parseDateOnly, formatDateOnly } from '@/lib/dates';
 import { formatMoney, formatMontoConSimbolo } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 type CreditCard = ProfileWithData['creditCards'][number];
@@ -175,7 +176,7 @@ export default function ExpenseWizard({
             // suscripción duplicada, etc.) se perdía detrás de un texto
             // genérico — reportado en vivo tras un caso de suscripciones
             // duplicadas donde el usuario necesitaba ver justo ese mensaje.
-            const mensaje = error instanceof Error ? error.message : "Hubo un error al guardar el gasto";
+            const mensaje = mensajeDeError(error, "Hubo un error al guardar el gasto");
             toast.error(mensaje);
         }
     };

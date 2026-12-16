@@ -11,6 +11,7 @@ import ModalShell from '@/components/ui/ModalShell';
 import { btnPrimary, btnSecondary, fieldLabel, iconButton, input } from '@/components/ui/styles';
 import { CategoryIcon, AVAILABLE_ICONS } from './CategoryIcon';
 import { confirmDelete } from './DeleteConfirmation';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Category = ProfileWithData['categories'][number];
 
@@ -79,7 +80,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
             onUpdate();
             setView('list');
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error guardando categoría");
+            toast.error(mensajeDeError(error, "Error guardando categoría"));
         }
     }
 
@@ -90,7 +91,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                 onUpdate();
                 toast.success("Categoría eliminada");
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Error eliminando categoría");
+                toast.error(mensajeDeError(error, "Error eliminando categoría"));
             }
         }, '¿Eliminar categoría?', 'Los gastos asociados perderán su categoría.');
     }

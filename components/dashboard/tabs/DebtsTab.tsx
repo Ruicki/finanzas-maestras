@@ -30,6 +30,7 @@ import {
     calcularDeudaTotal,
     cuentaPreferidaParaPagar,
 } from '@/lib/debts';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type DebtsTabProps = {
     creditCards: CreditCard[];
@@ -252,7 +253,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             setIsWizardOpen(false);
             resetForms();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error guardando registro");
+            toast.error(mensajeDeError(error, "Error guardando registro"));
         } finally {
             setSubmitting(false);
         }
@@ -274,7 +275,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                 else await deleteLoan(id);
                 onUpdate();
                 toast.success("Eliminado correctamente");
-            } catch (error) { toast.error(error instanceof Error ? error.message : "Error al eliminar"); }
+            } catch (error) { toast.error(mensajeDeError(error, "Error al eliminar")); }
         });
     }
 
@@ -319,7 +320,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             closePaymentModal();
             toast.success("Pago registrado");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error en el pago");
+            toast.error(mensajeDeError(error, "Error en el pago"));
         } finally {
             setSubmitting(false);
         }
@@ -331,7 +332,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         try {
             setHistoryPagos(await getLoanPayments(loan.id));
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo cargar el historial');
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
             setHistoryPagos([]);
         } finally {
             setLoadingHistory(false);
@@ -344,7 +345,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         try {
             setHistoryPagos(await getCreditCardPayments(card.id));
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo cargar el historial');
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
             setHistoryPagos([]);
         } finally {
             setLoadingHistory(false);
@@ -368,7 +369,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             onUpdate();
             toast.success('Pago corregido');
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo corregir el pago');
+            toast.error(mensajeDeError(error, 'No se pudo corregir el pago'));
         }
     }
 
@@ -382,7 +383,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         toast.promise(payLoan(loan.id, amount, candidate.id).then(() => onUpdate()), {
             loading: 'Procesando Abono Rápido...',
             success: `Abonados $${amount} a ${loan.name}`,
-            error: (error) => error instanceof Error ? error.message : 'Error al abonar',
+            error: (error) => mensajeDeError(error, 'Error al abonar'),
         });
     }
     return (

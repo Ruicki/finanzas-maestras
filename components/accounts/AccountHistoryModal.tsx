@@ -15,6 +15,7 @@ import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
 import { parseDateOnly, formatDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 
@@ -72,7 +73,7 @@ export default function AccountHistoryModal({
             const data = await getAccountTransactions(account.id);
             setTransactions(data);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo cargar el historial');
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
         } finally {
             setLoadingHistory(false);
         }
@@ -100,7 +101,7 @@ export default function AccountHistoryModal({
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo corregir el saldo');
+            toast.error(mensajeDeError(error, 'No se pudo corregir el saldo'));
         } finally {
             setSavingAdjust(false);
         }
@@ -121,7 +122,7 @@ export default function AccountHistoryModal({
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo actualizar la cuenta');
+            toast.error(mensajeDeError(error, 'No se pudo actualizar la cuenta'));
         } finally {
             setSavingEdit(false);
         }

@@ -9,6 +9,7 @@ import { useScrollLock } from '@/hooks/useScrollLock';
 import { Landmark, Wallet, PiggyBank, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { parseDateOnly } from '@/lib/dates';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface AccountWizardProps {
     profileId: number;
@@ -68,7 +69,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
             onSuccess();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al crear cuenta");
+            toast.error(mensajeDeError(error, "Error al crear cuenta"));
         } finally {
             setLoading(false);
         }

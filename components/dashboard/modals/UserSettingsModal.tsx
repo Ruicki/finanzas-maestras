@@ -12,6 +12,7 @@ import { updateProfile } from '@/app/actions/auth';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { useColorTheme } from '@/components/color-theme-provider';
 import { COLOR_THEMES, type ColorThemeId } from '@/lib/color-themes';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface UserSettingsModalProps {
     isOpen: boolean;
@@ -47,7 +48,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
             // pero siempre con el contexto de que el cambio SI se aplico aqui:
             // "No autenticado" a secas, al pulsar un color, no le dice nada al
             // usuario sobre lo que acaba de pasar.
-            const detalle = error instanceof Error ? error.message : null;
+            const detalle = mensajeDeError(error, '') || null;
             toast.error(
                 detalle
                     ? `El tema se aplicó en este dispositivo, pero no se pudo guardar en tu cuenta: ${detalle}`
@@ -67,7 +68,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
             // con onboardingSeenAt ya en null.
             window.location.reload();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo reabrir la introducción');
+            toast.error(mensajeDeError(error, 'No se pudo reabrir la introducción'));
             setReabriendoIntro(false);
         }
     }
@@ -122,7 +123,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al guardar los ajustes");
+            toast.error(mensajeDeError(error, "Error al guardar los ajustes"));
         } finally {
             setSaving(false);
         }
@@ -135,7 +136,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al resetear el perfil");
+            toast.error(mensajeDeError(error, "Error al resetear el perfil"));
         }
     };
 

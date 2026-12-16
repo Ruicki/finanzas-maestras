@@ -10,6 +10,7 @@ import { PencilIcon, Trash2Icon, XIcon, PiggyBankIcon, CalendarIcon, PlusIcon, P
 import { getCategoryInfo, getStage } from './categories';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Goal = ProfileWithData['goals'][number];
 type Account = ProfileWithData['accounts'][number];
@@ -74,7 +75,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             confetti({ particleCount: 50, spread: 50, origin: { y: 0.7 } });
             onRefresh();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al pagar cuota');
+            toast.error(mensajeDeError(error, 'Error al pagar cuota'));
         } finally {
             setSubmitting(false);
         }
@@ -95,7 +96,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             onToggleExpand(null);
             onRefresh();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error en transacción");
+            toast.error(mensajeDeError(error, "Error en transacción"));
         } finally {
             setSubmitting(false);
         }

@@ -9,6 +9,7 @@ import { ChevronLeftIcon, ChevronRightIcon, CheckIcon } from '@animateicons/reac
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { CreateCreditCardInput } from '@/app/actions/budget';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface CreditCardWizardProps {
     profileId: number;
@@ -116,7 +117,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
             onSuccess();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Error al guardar la tarjeta');
+            toast.error(mensajeDeError(error, 'Error al guardar la tarjeta'));
         } finally {
             setLoading(false);
         }

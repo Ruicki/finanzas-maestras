@@ -4,6 +4,7 @@ import { exportDatabase, toggleMaintenanceMode } from "@/app/actions/system";
 import { Database, Download, ShieldAlert, Lock, Upload, FileJson } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { mensajeDeError } from '@/lib/error-usuario';
 
 export default function SystemPage() {
     const [exporting, setExporting] = useState(false);
@@ -27,7 +28,7 @@ export default function SystemPage() {
 
             toast.success("Backup generado y descargado correctamente");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al generar backup");
+            toast.error(mensajeDeError(error, "Error al generar backup"));
         } finally {
             setExporting(false);
         }
@@ -42,7 +43,7 @@ export default function SystemPage() {
                 description: "Por ahora solo queda registrado en el log — todavía no bloquea el acceso real."
             });
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al cambiar estado");
+            toast.error(mensajeDeError(error, "Error al cambiar estado"));
         }
     };
 

@@ -15,6 +15,7 @@ import { ProfileWithData } from '@/types';
 import { getExportData } from '@/app/actions/export';
 import { generateTransactionsCSV, generateSnapshotCSV, downloadCSV } from '@/lib/export';
 import { toast } from 'sonner';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface ExportMenuProps {
     profile: ProfileWithData;
@@ -43,9 +44,7 @@ export default function ExportMenu({ profile }: ExportMenuProps) {
             toast.success('Archivo CSV generado');
         } catch (error) {
             toast.error(
-                error instanceof Error
-                    ? `No se pudo exportar: ${error.message}`
-                    : 'No se pudo generar el archivo',
+                mensajeDeError(error, 'No se pudo generar el archivo'),
             );
         } finally {
             setExportando(false);

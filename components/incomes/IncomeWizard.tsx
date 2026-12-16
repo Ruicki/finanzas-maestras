@@ -13,6 +13,7 @@ import { useScrollLock } from '@/hooks/useScrollLock';
 import { parseDateOnly, formatDateOnly } from '@/lib/dates';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { CategoryIcon, AVAILABLE_ICONS } from '@/components/shared/CategoryIcon';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 type AdditionalIncome = ProfileWithData['incomes'][number];
@@ -175,7 +176,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
             onSuccess();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al guardar");
+            toast.error(mensajeDeError(error, "Error al guardar"));
         }
     };
 

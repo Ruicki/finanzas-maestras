@@ -17,6 +17,7 @@ import AccountWizard from '@/components/accounts/AccountWizard';
 import TransferModal from '@/components/accounts/TransferModal';
 import AccountHistoryModal from '@/components/accounts/AccountHistoryModal';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface AccountsTabProps {
     accounts: Account[];
@@ -127,7 +128,7 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
                 toast.success('Cuenta eliminada');
                 onUpdate();
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : 'Error eliminando la cuenta');
+                toast.error(mensajeDeError(error, 'Error eliminando la cuenta'));
             }
         }, 'Eliminar cuenta', '¿Seguro que deseas eliminar esta cuenta?');
     };
