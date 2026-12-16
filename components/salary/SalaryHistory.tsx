@@ -6,7 +6,7 @@ import { deleteIncome } from "@/app/actions/budget";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Pencil, ChevronDown, ChevronUp } from "lucide-react";
+import { Pencil, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { ProfileWithData } from "@/types";
 
 import { confirmDelete } from "@/components/shared/DeleteConfirmation";
@@ -89,21 +89,32 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                             {/* Main Row */}
                             <div
                                 onClick={() => isSalary && toggleExpand(itemKey)}
-                                className={`flex flex-col md:flex-row items-start md:items-center justify-between p-5 rounded-2xl border transition-all group gap-4 md:gap-0 shadow-sm dark:shadow-none cursor-pointer ${
+                                // Solo los salarios se despliegan (desglose de deducciones):
+                                // entonces la fila es un botón también para el teclado.
+                                role={isSalary ? 'button' : undefined}
+                                tabIndex={isSalary ? 0 : undefined}
+                                aria-expanded={isSalary ? isExpanded : undefined}
+                                onKeyDown={(e) => {
+                                    if (isSalary && (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+                                        e.preventDefault();
+                                        toggleExpand(itemKey);
+                                    }
+                                }}
+                                className={`flex flex-col md:flex-row items-start md:items-center justify-between p-4 rounded-3xl border transition-colors group gap-3 md:gap-0 shadow-sm dark:shadow-none ${isSalary ? 'cursor-pointer' : ''} ${
                                     isExpanded
                                         ? 'bg-emerald-50 dark:bg-emerald-500/5 border-emerald-200 dark:border-emerald-500/20'
-                                        : 'bg-white dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/30'
+                                        : 'bg-surface dark:bg-zinc-900/40 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-500/30'
                                 }`}
                             >
                                 <div className="flex items-center gap-4 w-full md:w-auto">
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-400' : 'bg-cyan-500/10 text-cyan-400'}`}>
+                                    <div aria-hidden="true" className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'}`}>
                                         <CategoryIcon iconName={item.type === 'SALARY' ? 'Building' : item.icon || 'Wallet'} size={24} />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="font-bold text-zinc-800 dark:text-zinc-200 text-lg truncate">
+                                        <p className="font-bold text-zinc-900 dark:text-zinc-100 text-base truncate">
                                             {isSalary ? (item.company || 'Salario Base') : item.name}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500 font-medium mt-1">
+                                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium mt-1">
                                             <span>{formatEnTimezonaDeNegocio(isSalary ? (item.paymentDate || item.createdAt) : (item.date || item.createdAt), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                                             <span className="hidden md:inline">•</span>
                                             <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-lg text-xs whitespace-nowrap">
@@ -113,8 +124,8 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-end w-full md:w-auto gap-4 pl-16 md:pl-0">
-                                    <span className={`block text-xl font-black blur-sensitive ${isSalary ? 'text-emerald-500 dark:text-emerald-400' : 'text-cyan-500 dark:text-cyan-400'}`}>
+                                <div className="flex items-center justify-end w-full md:w-auto gap-2 md:gap-4">
+                                    <span className={`block text-xl font-black tabular-nums blur-sensitive ${isSalary ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-700 dark:text-cyan-400'}`}>
                                         {isSalary ? formatMoney(Number(item.netVal)) : formatMoney(Number(item.amount))}
                                     </span>
 
@@ -124,22 +135,25 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                         </span>
                                     )}
 
-                                    <div className="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-all">
+                                    <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                                         {onEdit && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                                                className="p-2 text-zinc-400 hover:text-blue-500 hover:bg-blue-500/10 rounded-lg transition-all"
+                                                className="inline-flex items-center justify-center size-11 text-zinc-500 dark:text-zinc-400 hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-colors"
                                                 title="Editar"
+                                                aria-label={`Editar ${isSalary ? (item.company || 'salario') : item.name}`}
                                             >
                                                 <Pencil size={18} />
                                             </button>
                                         )}
                                         <button
                                             onClick={(e) => { e.stopPropagation(); if (isSalary) { handleDeleteSalary(item.id); } else { handleDeleteIncome(item.id); } }}
-                                            className="p-2 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+                                            className="inline-flex items-center justify-center size-11 text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
                                             title="Eliminar"
+                                            aria-label={`Eliminar ${isSalary ? (item.company || 'salario') : item.name}`}
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2 2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            {/* Antes un SVG a mano con el trazo mal cerrado. */}
+                                            <Trash2 size={18} />
                                         </button>
                                     </div>
                                 </div>
