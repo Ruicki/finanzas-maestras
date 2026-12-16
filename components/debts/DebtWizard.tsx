@@ -350,6 +350,10 @@ export default function DebtWizard({
                                 <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-800 p-3 rounded-xl">
                                     <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300">¿Cobra Intereses?</span>
                                     <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={amigoConInteres}
+                                        aria-label="¿Cobra intereses?"
                                         onClick={() => onAmigoConInteres(!amigoConInteres)}
                                         className={`w-12 h-7 rounded-full transition-colors relative ${amigoConInteres ? 'bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                                     >

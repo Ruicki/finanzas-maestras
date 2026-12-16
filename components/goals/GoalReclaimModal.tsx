@@ -3,7 +3,7 @@
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import React from 'react';
 import { PiggyBankIcon } from '@animateicons/react/lucide';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatMontoConSimbolo } from '@/lib/utils';
 
 interface CuentaDestino {
     id: number;
@@ -46,7 +46,7 @@ export default function GoalReclaimModal({ meta, cuentas, cuentaId, onCuentaId, 
                     <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-2 block">¿A dónde?</label>
                     <select aria-label="Cuenta de destino" value={cuentaId} onChange={e => onCuentaId(e.target.value)} className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-bold">
                         <option value="">Cuenta...</option>
-                        {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance})</option>)}
+                        {cuentas.map(acc => <option key={acc.id} value={acc.id}>{acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})</option>)}
                     </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">

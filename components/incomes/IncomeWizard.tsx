@@ -367,7 +367,10 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                     {AVAILABLE_ICONS.map(icon => (
                                         <button
                                             key={icon}
+                                            type="button"
                                             onClick={() => setSelectedIcon(icon)}
+                                            aria-label={`Icono ${icon}`}
+                                            aria-pressed={selectedIcon === icon}
                                             className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center transition-all ${selectedIcon === icon
                                                 ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-110'
                                                 : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'

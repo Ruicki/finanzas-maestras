@@ -366,6 +366,10 @@ export default function ExpenseWizard({
                             <span className="text-xs text-zinc-600 dark:text-zinc-300">Se repite automáticamente</span>
                         </div>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isRecurring}
+                            aria-label="Gasto recurrente"
                             onClick={() => setIsRecurring(!isRecurring)}
                             className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${isRecurring ? 'bg-purple-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                         >
@@ -381,6 +385,10 @@ export default function ExpenseWizard({
                             <span className="text-xs text-zinc-600 dark:text-zinc-300">Aún no ha pasado: no descuenta el saldo hasta que lo confirmes.</span>
                         </div>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isProjected}
+                            aria-label="Es una proyección"
                             onClick={() => setIsProjected(!isProjected)}
                             className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${isProjected ? 'bg-amber-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                         >
@@ -420,6 +428,9 @@ export default function ExpenseWizard({
                             </div>
                             <button
                                 type="button"
+                                role="switch"
+                                aria-checked={autoCharge}
+                                aria-label="Cobro automático"
                                 onClick={() => setAutoCharge(!autoCharge)}
                                 className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${autoCharge ? 'bg-purple-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                             >
