@@ -8,11 +8,13 @@ import { CheckIcon, XIcon } from '@animateicons/react/lucide';
 import { PencilIcon } from '@animateicons/react/lucide';
 import { useRouter } from 'next/navigation';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
+import { CategoryIcon } from '@/components/shared/CategoryIcon';
 
 interface BudgetCategory {
     id: number;
     name: string;
     color?: string | null;
+    icon?: string | null;
     monthlyLimit?: number | null;
     budgets?: { year: number; month: number; limit: number }[];
 }
@@ -86,56 +88,59 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
     }
 
     return (
-        <div className="bg-surface dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 p-6 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all group flex flex-col justify-between relative overflow-hidden">
+        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 md:p-5 rounded-3xl shadow-sm hover:shadow-md transition-shadow group flex flex-col justify-between relative overflow-hidden">
             {/* Header */}
             <div>
-                <div className="flex justify-between items-start mb-6">
-                    <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-inner ${categoryChipClass(category.color)}`}>
-                            {category.name.charAt(0)}
+                <div className="flex justify-between items-start gap-3 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div aria-hidden="true" className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-lg font-bold ${categoryChipClass(category.color)}`}>
+                            {/* Antes solo la inicial: la categoría ya tiene su icono. */}
+                            {category.icon ? <CategoryIcon iconName={category.icon} size={20} /> : category.name.charAt(0)}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <h4 className="font-title font-semibold text-lg text-zinc-900 dark:text-white wrap-break-word leading-tight">{category.name}</h4>
-                            <p className="text-xs font-bold text-zinc-400 uppercase tracking-wide">{catExpenses.length} gastos</p>
+                            <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{catExpenses.length} {catExpenses.length === 1 ? 'gasto' : 'gastos'}</p>
                         </div>
                     </div>
                     {/* Edit Trigger - Only show when not editing */}
                     {!isEditing && (
                         <button
                             onClick={() => setIsEditing(true)}
-                            className="p-2 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 rounded-lg transition-all hover:scale-110"
-                            title="Editar Presupuesto"
+                            className="inline-flex items-center justify-center size-11 shrink-0 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl transition-colors"
+                            title="Editar presupuesto"
+                            aria-label={`Editar presupuesto de ${category.name}`}
                         >
                             <PencilIcon size={16} />
                         </button>
                     )}
                 </div>
 
-                <p className="font-accent text-4xl text-zinc-900 dark:text-white mb-4">{formatMoney(total)}</p>
+                <p className="font-accent text-3xl md:text-4xl tabular-nums text-zinc-900 dark:text-white mb-3 blur-sensitive">{formatMoney(total)}</p>
 
                 {/* Barra de Presupuesto */}
-                <div className={`bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-3xl mb-4 transition-all ${isEditing ? 'ring-2 ring-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
+                <div className={`bg-zinc-50 dark:bg-zinc-800/50 p-3.5 rounded-2xl transition-all ${isEditing ? 'ring-2 ring-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
                     <div className="flex justify-between items-end mb-3">
                         <div className="w-full">
-                            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-wider mb-1">PRESUPUESTO</p>
+                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Presupuesto</p>
 
                             {isEditing ? (
                                 <div className="flex items-center gap-2 animate-in zoom-in-95">
                                     <div className="relative flex-1">
-                                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">$</span>
+                                        <span aria-hidden="true" className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">$</span>
                                         <SmartMoneyInput
                                             value={limitInput}
                                             onMoneyChange={setLimitInput}
-                                            className="w-full pl-5 pr-2 py-1 bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
+                                            aria-label={`Presupuesto mensual de ${category.name}`}
+                                            className="w-full min-h-11 pl-6 pr-2 bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
                                             autoFocus
                                             onKeyDown={(e) => e.key === 'Enter' && handleSaveLimit()}
                                         />
                                     </div>
-                                    <button onClick={handleSaveLimit} className="p-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors">
-                                        <CheckIcon size={14} />
+                                    <button onClick={handleSaveLimit} aria-label="Guardar presupuesto" className="inline-flex items-center justify-center size-11 shrink-0 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors">
+                                        <CheckIcon size={16} />
                                     </button>
-                                    <button onClick={() => setIsEditing(false)} className="p-1.5 bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-300 rounded-lg hover:bg-zinc-300 dark:hover:bg-zinc-600 transition-colors">
-                                        <XIcon size={14} />
+                                    <button onClick={() => setIsEditing(false)} aria-label="Cancelar" className="inline-flex items-center justify-center size-11 shrink-0 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 rounded-xl hover:bg-zinc-300 dark:hover:bg-zinc-600 transition-colors">
+                                        <XIcon size={16} />
                                     </button>
                                 </div>
                             ) : (
@@ -155,7 +160,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                         {!isEditing && (
                             <div className="text-right shrink-0 ml-2">
                                 {effectiveLimit > 0 && (
-                                    <p className={`text-xs font-bold ${isOverLimit ? 'text-red-500' : 'text-emerald-500'}`}>
+                                    <p className={`text-xs font-bold ${isOverLimit ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                         {isOverLimit ? `Excedido ${formatMoney(total - effectiveLimit)}` : `Quedan ${formatMoney(remaining)}`}
                                     </p>
                                 )}
@@ -164,7 +169,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                     </div>
 
                     {!isEditing && (
-                        <div className="h-3 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
+                        <div className="h-2.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden" role="progressbar" aria-label={`Gastado de ${category.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percentage)}>
                             {effectiveLimit > 0 ? (
                                 <div className={`h-full rounded-full transition-all duration-1000 ${isOverLimit ? 'bg-linear-to-r from-orange-400 to-red-500' : 'bg-linear-to-r from-emerald-400 to-emerald-500'}`} style={{ width: `${percentage}%` }} />
                             ) : (
