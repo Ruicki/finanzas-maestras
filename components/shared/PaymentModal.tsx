@@ -1,10 +1,12 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnGhost, btnPrimary } from '@/components/ui/styles';
 
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { calculateMinimumPayment } from '@/lib/financial-engine';
 import { formatMoney } from '@/lib/utils';
-import { XIcon, CreditCardIcon, CheckIcon } from '@animateicons/react/lucide';
+import { CheckIcon } from '@animateicons/react/lucide';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 
@@ -72,27 +74,35 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom-10 sm:zoom-in-95 duration-300 max-h-[95dvh] sm:max-h-[85dvh] flex flex-col">
-
-                {/* Header */}
-                <div className="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full">
-                            <CreditCardIcon className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
-                        </div>
-                        <div>
-                            <h2 className="font-bold text-lg text-zinc-900 dark:text-white">Pagar Tarjeta</h2>
-                            <p className="text-xs text-zinc-500">{card.name} · Saldo {formatMoney(card.balance)}</p>
-                        </div>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <XIcon className="w-5 h-5 text-zinc-400" />
+        <ModalShell
+            onClose={onClose}
+            title="Pagar tarjeta"
+            subtitle={<>{card.name} · Saldo <span className="tabular-nums">{formatMoney(card.balance)}</span></>}
+            maxWidthClass="sm:max-w-md"
+            footer={<div className="flex gap-3">
+                    <button
+                        onClick={onClose}
+                        className={`${btnGhost} flex-1`}
+                    >
+                        Cancelar
                     </button>
-                </div>
-
-                {/* Content - no scroll needed */}
-                <div className="flex-1 px-5 py-4 space-y-3">
+                    <button
+                        onClick={handleConfirm}
+                        disabled={!isValid || loading}
+                        className={`${btnPrimary} flex-1`}
+                    >
+                        {loading ? (
+                            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                            <>
+                                <CheckIcon className="w-4 h-4" />
+                                Confirmar
+                            </>
+                        )}
+                    </button>
+            </div>}
+        >
+                <div className="space-y-3">
 
                     {/* Payment type - horizontal row on small screens */}
                     <div className="grid grid-cols-3 gap-2">
@@ -173,30 +183,6 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                     )}
                 </div>
 
-                {/* Actions */}
-                <div className="px-5 pb-5 pt-2 flex gap-3 shrink-0">
-                    <button
-                        onClick={onClose}
-                        className="flex-1 py-3 rounded-xl font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                    >
-                        Cancelar
-                    </button>
-                    <button
-                        onClick={handleConfirm}
-                        disabled={!isValid || loading}
-                        className="flex-1 py-3 rounded-xl font-bold bg-indigo-600 dark:bg-white text-white dark:text-zinc-900 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
-                    >
-                        {loading ? (
-                            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                            <>
-                                <CheckIcon className="w-4 h-4" />
-                                Confirmar
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-        </div>
+        </ModalShell>
     );
 }
