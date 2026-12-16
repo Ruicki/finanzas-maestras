@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from "@/lib/prisma";
-import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango, assertEnteroOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { Account } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { toNum, toNumOrNull } from './budget/serializers';
@@ -38,7 +38,9 @@ function validarMontosDePrestamo(data: Partial<CreateLoanInput>) {
     // se guarda como 120 % anual y es legítimo.
     assertOpcionalEnRango(data.interestRate, 0, 9999.99, 'La tasa de interés no puede ser negativa');
     assertOpcionalEnRango(data.monthlyPayment, 0, MONTO_MAXIMO, 'La cuota mensual no puede ser negativa');
-    assertOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe estar entre 1 y 31');
+    assertEnteroOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe ser un día entre 1 y 31');
+    // 0 = sin plazo fijo (préstamo informal). 1200 meses = 100 años.
+    assertEnteroOpcionalEnRango(data.termMonths, 0, 1200, 'El plazo debe ser un número entero de meses, entre 0 y 1200');
 }
 
 export async function createLoan(data: CreateLoanInput) {

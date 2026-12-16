@@ -1,4 +1,4 @@
-import { assertMontoNoNegativo, assertMontoPositivo } from '@/lib/montos';
+import { assertEnteroOpcionalEnRango, assertMontoNoNegativo, assertMontoPositivo } from '@/lib/montos';
 
 describe('assertMontoPositivo', () => {
     it('acepta montos mayores a cero', () => {
@@ -83,5 +83,24 @@ describe('assertOpcionalEnRango con el tope del dinero', () => {
         expect(() => assertOpcionalEnRango(-1, 0, MONTO_MAXIMO, 'La anualidad no puede ser negativa'))
             .toThrow('no puede ser negativa');
         expect(() => assertOpcionalEnRango(120, 0, MONTO_MAXIMO, 'x')).not.toThrow();
+    });
+});
+
+describe('assertEnteroOpcionalEnRango (columnas Int: días, meses)', () => {
+    const plazo = (v: unknown) => () => assertEnteroOpcionalEnRango(v, 0, 1200, 'plazo');
+
+    it('acepta vacío, 0 y enteros dentro del rango', () => {
+        expect(plazo(undefined)).not.toThrow();
+        expect(plazo(null)).not.toThrow();
+        expect(plazo(0)).not.toThrow();
+        expect(plazo(36)).not.toThrow();
+    });
+
+    it('rechaza NaN (campo vaciado), decimales y fuera de rango con el aviso', () => {
+        expect(plazo(NaN)).toThrow('plazo');
+        expect(plazo(2.5)).toThrow('plazo');
+        expect(plazo(-1)).toThrow('plazo');
+        expect(plazo(1201)).toThrow('plazo');
+        expect(plazo('12')).toThrow('plazo');
     });
 });

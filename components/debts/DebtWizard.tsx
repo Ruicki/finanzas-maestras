@@ -318,8 +318,8 @@ export default function DebtWizard({
                                             <input aria-label="Plazo"
                                                 type="number" inputMode="numeric"
                                                 placeholder="12"
-                                                value={loanForm.termMonths}
-                                                onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
+                                                value={loanForm.termMonths || ''}
+                                                onChange={e => setLoanForm({ ...loanForm, termMonths: e.target.value === '' ? 0 : parseInt(e.target.value, 10) })}
                                                 className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
                                             <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-600 dark:text-zinc-300">Meses</span>
@@ -390,8 +390,8 @@ export default function DebtWizard({
                                                 <input aria-label="Plazo Estimado"
                                                     type="number" inputMode="numeric"
                                                     placeholder="Meses"
-                                                    value={loanForm.termMonths}
-                                                    onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
+                                                    value={loanForm.termMonths || ''}
+                                                    onChange={e => setLoanForm({ ...loanForm, termMonths: e.target.value === '' ? 0 : parseInt(e.target.value, 10) })}
                                                     className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                                 />
                                             </div>

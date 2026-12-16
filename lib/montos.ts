@@ -38,6 +38,18 @@ export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no pue
  * dentro del rango. Postgres guarda NaN en columnas numeric sin protestar,
  * así que un NaN que se colaba quedaba guardado.
  */
+/**
+ * Para columnas Int (días, meses): además del rango, exige un entero. Un 2.5
+ * o un NaN (campo vaciado, `parseFloat('')`) llegaban a Prisma, que fallaba
+ * con un error interno en vez de un aviso que el usuario entienda.
+ */
+export function assertEnteroOpcionalEnRango(valor: unknown, min: number, max: number, mensaje: string): void {
+    if (valor === null || valor === undefined) return;
+    if (typeof valor !== 'number' || !Number.isInteger(valor) || valor < min || valor > max) {
+        throw new ErrorDeUsuario(mensaje);
+    }
+}
+
 export function assertOpcionalEnRango(valor: unknown, min: number, max: number, mensaje: string): void {
     if (valor === null || valor === undefined) return;
     // Pasarse del tope del dinero no es "ser negativo": que el aviso lo diga.
