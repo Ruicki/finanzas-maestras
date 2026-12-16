@@ -261,6 +261,9 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
     const today = businessToday();
     const currentDay = today.getDate();
     const daysInCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    // `lastInterestAppliedAt` se guarda como `today` (mediodía UTC del día de
+    // Panamá), así que "aplicado este mes" es "desde el día 1 a las 00:00 UTC".
+    const inicioDelMes = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
 
     const result: ProcessLoanInterestResult = { processed: 0, applied: 0, errors: [] };
 
@@ -284,14 +287,27 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
                 const monthlyInterest = interesMensualDelPrestamo(Number(loan.currentBalance), Number(loan.interestRate));
                 if (monthlyInterest <= 0) continue;
 
-                await prisma.$transaction(async (tx) => {
-                    const updated = await tx.loan.update({
-                        where: { id: loan.id },
+                const aplicado = await prisma.$transaction(async (tx) => {
+                    // Comprobar y marcar en la misma sentencia: con leer y luego
+                    // escribir, dos ejecuciones a la vez (un reintento del cron,
+                    // o la acción invocada directamente) veían las dos "sin
+                    // aplicar" y cobraban el interés dos veces. Postgres bloquea
+                    // la fila y la segunda ya no cumple la condición.
+                    const marcado = await tx.loan.updateMany({
+                        where: {
+                            id: loan.id,
+                            OR: [
+                                { lastInterestAppliedAt: null },
+                                { lastInterestAppliedAt: { lt: inicioDelMes } },
+                            ],
+                        },
                         data: {
                             currentBalance: { increment: monthlyInterest },
                             lastInterestAppliedAt: today,
                         },
                     });
+                    if (marcado.count === 0) return false;
+                    const updated = await tx.loan.findUniqueOrThrow({ where: { id: loan.id } });
 
                     await tx.auditLog.create({
                         data: {
@@ -303,9 +319,10 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
                             newBalance: updated.currentBalance,
                         },
                     });
+                    return true;
                 });
 
-                result.applied++;
+                if (aplicado) result.applied++;
             } catch (error) {
                 result.errors.push(`Error aplicando interés a "${loan.name}": ${error}`);
             }
