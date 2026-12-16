@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
-import { XIcon, CalculatorIcon } from '@animateicons/react/lucide';
+import { CalculatorIcon } from '@animateicons/react/lucide';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { formatMoney } from '@/lib/utils';
 import { GOAL_CATEGORIES } from './categories';
@@ -47,13 +49,16 @@ interface GoalFormModalProps {
  */
 export default function GoalFormModal({ editando, form, setForm, cuentas, recomendado, onGuardar, onClose }: GoalFormModalProps) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-surface dark:bg-zinc-900 w-full max-w-2xl rounded-3xl p-8 shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] overflow-y-auto">
-                <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-2xl font-black text-zinc-900 dark:text-white">{editando ? 'Editar Meta' : 'Nueva Meta'}</h3>
-                    <button onClick={onClose} className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full hover:bg-zinc-200 transition-colors"><XIcon size={20} /></button>
-                </div>
-
+        <ModalShell
+            onClose={onClose}
+            title={editando ? 'Editar meta' : 'Nueva meta'}
+            maxWidthClass="sm:max-w-2xl"
+            footer={
+                <button onClick={onGuardar} className={`${btnPrimary} w-full min-h-12 text-base`}>
+                    {editando ? 'Guardar cambios' : 'Crear meta'}
+                </button>
+            }
+        >
                 <div className="space-y-5">
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-2 block">Categoría</label>
@@ -61,9 +66,9 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                             {GOAL_CATEGORIES.map(cat => {
                                 const Icon = cat.icon;
                                 return (
-                                    <button key={cat.id} onClick={() => setForm({ ...form, category: cat.id })} className={`p-3 rounded-xl text-center transition-all border-2 ${form.category === cat.id ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10' : 'border-zinc-100 dark:border-zinc-800 hover:border-zinc-300'}`}>
+                                    <button key={cat.id} type="button" aria-pressed={form.category === cat.id} onClick={() => setForm({ ...form, category: cat.id })} className={`min-h-16 p-2 rounded-2xl text-center transition-colors border-2 ${form.category === cat.id ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10' : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}`}>
                                         <Icon size={18} className={`mx-auto mb-1 ${form.category === cat.id ? 'text-pink-500' : 'text-zinc-400'}`} />
-                                        <span className={`text-[10px] font-bold block ${form.category === cat.id ? 'text-pink-600' : 'text-zinc-400'}`}>{cat.label}</span>
+                                        <span className={`text-[11px] font-bold block leading-tight ${form.category === cat.id ? 'text-pink-700 dark:text-pink-300' : 'text-zinc-500 dark:text-zinc-400'}`}>{cat.label}</span>
                                     </button>
                                 );
                             })}
@@ -164,12 +169,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                         <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Fecha Límite</label>
                         <input type="date" value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent rounded-2xl px-5 py-3 font-bold text-lg outline-none mt-1" />
                     </div>
-
-                    <button onClick={onGuardar} className="w-full py-4 rounded-2xl bg-indigo-600 dark:bg-white text-white dark:text-black font-black text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl">
-                        {editando ? 'Guardar Cambios' : 'Crear Meta'}
-                    </button>
                 </div>
-            </div>
-        </div>
+        </ModalShell>
     );
 }
