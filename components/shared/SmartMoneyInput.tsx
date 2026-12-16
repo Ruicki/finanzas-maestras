@@ -24,6 +24,17 @@ export function debeIrAlFinal(inicio: number | null, fin: number | null, largo: 
 }
 
 /**
+ * Lo que muestra el campo: dos decimales y separador de miles, como
+ * `formatMoney` en el resto de la app ("12,345.60", no "12345.60"). Las comas
+ * no estorban al teclear: `handleChange` se queda solo con los dígitos.
+ */
+export function montoParaMostrar(value: string | number | null | undefined): string {
+    const n = typeof value === 'number' ? value : parseFloat(value || '0');
+    if (!Number.isFinite(n)) return '0.00';
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/**
  * Input de dinero con formato de derecha a izquierda (RTL decimal).
  * Al escribir "123" muestra "$1.23", al escribir "1234" muestra "$12.34".
  * Siempre mantiene 2 decimales.
@@ -31,9 +42,7 @@ export function debeIrAlFinal(inicio: number | null, fin: number | null, largo: 
 export const SmartMoneyInput = ({ onMoneyChange, value, className, selectOnFocus = true, ...props }: SmartMoneyInputProps) => {
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const displayValue = typeof value === 'number'
-        ? value.toFixed(2)
-        : (value || '0.00');
+    const displayValue = montoParaMostrar(value);
 
     const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const raw = e.target.value.replace(/\D/g, '');

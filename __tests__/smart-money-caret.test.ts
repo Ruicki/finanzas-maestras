@@ -1,4 +1,4 @@
-import { debeIrAlFinal } from '@/components/shared/SmartMoneyInput';
+import { debeIrAlFinal, montoParaMostrar } from '@/components/shared/SmartMoneyInput';
 
 // Lo que hace handleChange con el texto del input: todos los dígitos en orden, /100.
 function montoDe(texto: string): string {
@@ -39,5 +39,21 @@ describe('SmartMoneyInput: el cursor va siempre al final', () => {
         expect(debeIrAlFinal(4, 4, 4)).toBe(false);
         expect(debeIrAlFinal(0, 4, 4)).toBe(false); // seleccionar todo para reemplazar
         expect(debeIrAlFinal(null, null, 4)).toBe(false);
+    });
+});
+
+describe('montoParaMostrar', () => {
+    it('dos decimales y separador de miles, como el resto de la app', () => {
+        expect(montoParaMostrar('0.00')).toBe('0.00');
+        expect(montoParaMostrar('1.23')).toBe('1.23');
+        expect(montoParaMostrar('123456.78')).toBe('123,456.78');
+        expect(montoParaMostrar(1500)).toBe('1,500.00');
+    });
+
+    it('vacío o inválido muestra 0.00', () => {
+        expect(montoParaMostrar('')).toBe('0.00');
+        expect(montoParaMostrar(undefined)).toBe('0.00');
+        expect(montoParaMostrar('abc')).toBe('0.00');
+        expect(montoParaMostrar(NaN)).toBe('0.00');
     });
 });
