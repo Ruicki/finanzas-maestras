@@ -9,6 +9,7 @@ import { requireOwnership } from '@/lib/auth-utils';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── GOALS ─────────────────────────────────────────────────────────────────
 
@@ -47,6 +48,8 @@ function validarMontosDeMeta(data: Partial<CreateGoalInput>) {
 }
 
 export async function createGoal(data: CreateGoalInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.notes, 'Las notas', LARGO.notas);
     await requireOwnership(data.profileId);
     validarMontosDeMeta(data);
     const initialAmount = data.currentAmount ?? 0;
@@ -112,6 +115,8 @@ export async function createGoal(data: CreateGoalInput) {
 }
 
 export async function updateGoal(id: number, data: Partial<CreateGoalInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.notes, 'Las notas', LARGO.notas);
     const existing = await prisma.goal.findUnique({ where: { id } });
     if (!existing) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(existing.profileId);

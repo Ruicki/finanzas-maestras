@@ -10,6 +10,7 @@ import { decrementAccountBalance, decrementLoanBalance, mensajeSaldoInsuficiente
 import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { interesMensualDelPrestamo } from '@/lib/debts';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 export type CreateLoanInput = {
     name: string;
@@ -40,6 +41,8 @@ function validarMontosDePrestamo(data: Partial<CreateLoanInput>) {
 }
 
 export async function createLoan(data: CreateLoanInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.lender, 'El prestamista', LARGO.nombre);
     await requireOwnership(data.profileId);
     validarMontosDePrestamo({ ...data, interestRate: data.interestRate || 0, monthlyPayment: data.monthlyPayment || 0 });
     const loan = await prisma.loan.create({
@@ -70,6 +73,8 @@ export async function createLoan(data: CreateLoanInput) {
 }
 
 export async function updateLoan(id: number, data: Partial<CreateLoanInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.lender, 'El prestamista', LARGO.nombre);
     const existing = await prisma.loan.findUnique({ where: { id } });
     if (!existing) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(existing.profileId);

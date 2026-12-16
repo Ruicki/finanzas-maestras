@@ -9,6 +9,7 @@ import { requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { COLOR_THEME_IDS, type ColorThemeId } from '@/lib/color-themes';
 import { datosInicialesDelPerfil } from '@/lib/perfil-nuevo';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── PROFILES ──────────────────────────────────────────────────────────────
 
@@ -161,6 +162,7 @@ export async function getGlobalStats() {
 }
 
 export async function createProfile(name: string) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
     const { role } = await requireAuth();
     if (role !== 'ADMIN') throw new ErrorDeUsuario('Acceso denegado: solo administradores');
 

@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── INCOMES ───────────────────────────────────────────────────────────────
 
@@ -22,6 +23,7 @@ export interface CreateIncomeInput {
 }
 
 export async function createIncome(data: CreateIncomeInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     await requireOwnership(data.profileId);
     assertMontoPositivo(data.amount);
 
@@ -58,6 +60,7 @@ export async function createIncome(data: CreateIncomeInput) {
 }
 
 export async function updateIncome(id: number, data: Partial<CreateIncomeInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     const oldIncome = await prisma.additionalIncome.findUnique({ where: { id } });
     if (!oldIncome) throw new ErrorDeUsuario('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);

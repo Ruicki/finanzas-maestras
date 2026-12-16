@@ -9,6 +9,7 @@ import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── CREDIT CARDS ──────────────────────────────────────────────────────────
 
@@ -47,6 +48,8 @@ function validarMontosDeTarjeta(data: Partial<CreateCreditCardInput>) {
 }
 
 export async function createCreditCard(data: CreateCreditCardInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.bank, 'El banco', LARGO.nombre);
     await requireOwnership(data.profileId);
     assertMontoPositivo(data.limit, 'El límite de la tarjeta debe ser mayor a cero');
     validarMontosDeTarjeta(data);
@@ -77,6 +80,8 @@ export async function updateCreditCardDetails(
     id: number,
     data: Partial<CreateCreditCardInput>,
 ) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.bank, 'El banco', LARGO.nombre);
     const existing = await prisma.creditCard.findUnique({ where: { id } });
     if (!existing) throw new ErrorDeUsuario('Tarjeta no encontrada');
     await requireOwnership(existing.profileId);

@@ -11,6 +11,7 @@ import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsufi
 import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── EXPENSES ──────────────────────────────────────────────────────────────
 
@@ -107,6 +108,8 @@ export interface CreateExpenseInput {
 }
 
 export async function createExpense(data: CreateExpenseInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
+    assertLargoMaximo(data.category, 'La categoría', LARGO.nombre);
     await requireOwnership(data.profileId);
     // Antes sin comprobación: un monto negativo sumaba dinero a la cuenta.
     assertMontoPositivo(data.amount);
@@ -193,6 +196,8 @@ export async function createExpense(data: CreateExpenseInput) {
 }
 
 export async function updateExpense(id: number, data: Partial<CreateExpenseInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
+    assertLargoMaximo(data.category, 'La categoría', LARGO.nombre);
     const oldExpense = await prisma.expense.findUnique({ where: { id } });
     if (!oldExpense) throw new ErrorDeUsuario('Gasto no encontrado');
     await requireOwnership(oldExpense.profileId);

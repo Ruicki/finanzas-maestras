@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireOwnership } from "@/lib/auth-utils";
 import { CATEGORIAS_POR_DEFECTO } from "@/lib/perfil-nuevo";
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 export async function initializeDefaultCategories(profileId: number) {
     await requireOwnership(profileId);
@@ -52,6 +53,8 @@ export async function getCategories(profileId: number) {
 export async function createCategory(
     profileId: number, name: string, icon: string, color: string, type: string,
 ) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
+    for (const [v, c] of [[icon, 'El icono'], [color, 'El color'], [type, 'El tipo']] as const) assertLargoMaximo(v, c, LARGO.corto);
     await requireOwnership(profileId);
     const category = await prisma.category.create({
         data: {
@@ -69,6 +72,8 @@ export async function createCategory(
 export async function updateCategory(
     id: number, name: string, icon: string, color: string, type: string,
 ) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
+    for (const [v, c] of [[icon, 'El icono'], [color, 'El color'], [type, 'El tipo']] as const) assertLargoMaximo(v, c, LARGO.corto);
     const existing = await prisma.category.findUnique({ where: { id } });
     if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);

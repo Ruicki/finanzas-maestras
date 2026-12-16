@@ -10,6 +10,7 @@ import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── ACCOUNTS ──────────────────────────────────────────────────────────────
 
@@ -23,6 +24,8 @@ export async function createAccount(
     symbol?: string,
     isDefault: boolean = false,
 ) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(symbol, 'El símbolo', LARGO.simbolo);
     await requireOwnership(profileId);
     assertMontoNoNegativo(balance, 'El saldo no puede ser negativo');
     const account = await prisma.account.create({
@@ -36,6 +39,8 @@ export async function updateAccount(
     id: number,
     data: { name?: string; type?: string; balance?: number; lockDate?: Date | null; purpose?: string; symbol?: string | null },
 ) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.symbol, 'El símbolo', LARGO.simbolo);
     if (data.balance !== undefined) assertMontoNoNegativo(data.balance, 'El saldo no puede ser negativo');
     const account = await prisma.account.findUnique({ where: { id } });
     if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
