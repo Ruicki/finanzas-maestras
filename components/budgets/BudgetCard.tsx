@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { categoryChipClass } from '@/lib/category-colors';
 import { esDeCategoria } from '@/lib/expense-category';
 import { formatMoney } from '@/lib/utils';
 import { setCategoryBudget } from '@/app/actions/budget';
@@ -90,7 +91,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
             <div>
                 <div className="flex justify-between items-start mb-6">
                     <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-inner ${category.color?.replace('text-', 'bg-').replace('500', '100') || 'bg-zinc-100'} ${category.color || 'text-zinc-500'}`}>
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-inner ${categoryChipClass(category.color)}`}>
                             {category.name.charAt(0)}
                         </div>
                         <div>

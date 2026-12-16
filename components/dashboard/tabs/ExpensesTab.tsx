@@ -1,5 +1,6 @@
 'use client';
 
+import { categoryChipClass } from '@/lib/category-colors';
 import { useState } from 'react';
 // import { Expense as PrismaExpense, CreditCard as PrismaCreditCard, Account as PrismaAccount, Category as PrismaCategory } from '@prisma/client'; 
 import { ProfileWithData } from '@/types';
@@ -355,7 +356,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                                         <div key={exp.id} className={`group relative bg-surface dark:bg-zinc-900 border rounded-3xl p-4 md:p-5 flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-5 transition-all hover:shadow-xl hover:-translate-y-0.5 ${exp.isProjected ? 'border-dashed border-amber-300 dark:border-amber-500/30 hover:border-amber-400 hover:shadow-amber-500/5' : 'border-zinc-100 dark:border-zinc-800 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 hover:shadow-indigo-500/5'}`}>
 
                                             {/* Caja de Icono */}
-                                            <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${getCategoryColor(nombreCategoria(exp))} ${getCategoryColor(nombreCategoria(exp)).includes('text-') ? getCategoryColor(nombreCategoria(exp)).replace('text-', 'bg-').replace('500', '100') + ' dark:bg-opacity-10' : 'bg-zinc-100'} wrap-break-word`}>
+                                            <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${categoryChipClass(getCategoryColor(nombreCategoria(exp)))} wrap-break-word`}>
                                                 <CategoryIcon iconName={exp.categoryRel?.icon || categories.find(c => c.name === nombreCategoria(exp))?.icon || 'HelpCircle'} size={20} />
                                             </div>
 

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { categoryChipClass } from '@/lib/category-colors';
 import { useMemo, useState } from 'react';
 import { AreaChart, Area, BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { TrendingUpIcon, WalletIcon, InfoIcon } from '@animateicons/react/lucide';
@@ -308,7 +309,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                             return (
                                 <div key={gasto.id} className="w-full flex items-center gap-4 p-6">
                                     <span className="text-sm font-black text-zinc-300 dark:text-zinc-700 w-5 text-center shrink-0">{idx + 1}</span>
-                                    <div className={`text-xl w-10 h-10 flex items-center justify-center rounded-full shrink-0 shadow-sm ${gasto.categoryRel?.color || 'text-zinc-500'} ${gasto.categoryRel?.color?.includes('text-') ? gasto.categoryRel.color.replace('text-', 'bg-').replace('500', '100') + ' dark:bg-opacity-10' : 'bg-zinc-100 dark:bg-zinc-800'}`}>
+                                    <div className={`text-xl w-10 h-10 flex items-center justify-center rounded-full shrink-0 shadow-sm ${categoryChipClass(gasto.categoryRel?.color)}`}>
                                         <CategoryIcon iconName={gasto.categoryRel?.icon || 'HelpCircle'} size={18} />
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -384,7 +385,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                 aria-expanded={expandida}
                                 className="w-full flex items-center gap-4 p-6 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors"
                             >
-                                <div className={`text-3xl p-3 rounded-2xl shadow-sm shrink-0 ${cat.color || 'text-zinc-500'} ${cat.color?.includes('text-') ? cat.color.replace('text-', 'bg-').replace('500', '100') + ' dark:bg-opacity-10' : 'bg-surface dark:bg-zinc-800'}`}>
+                                <div className={`text-3xl p-3 rounded-2xl shadow-sm shrink-0 ${categoryChipClass(cat.color)}`}>
                                     <CategoryIcon iconName={cat.icon} size={32} />
                                 </div>
                                 <div className="flex-1 min-w-0">

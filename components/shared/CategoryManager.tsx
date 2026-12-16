@@ -1,5 +1,6 @@
 'use client';
 
+import { categoryChipClass, categorySwatchClass } from '@/lib/category-colors';
 import { useState } from 'react';
 // import { Category } from '@prisma/client'; 
 import { ProfileWithData } from '@/types';
@@ -115,7 +116,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                                 {categories.map(cat => (
                                     <div key={cat.id} className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-100 dark:border-zinc-800">
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${cat.color.replace('text-', 'bg-').replace('500', '100')} ${cat.color}`}>
+                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${categoryChipClass(cat.color)}`}>
                                                 <CategoryIcon iconName={cat.icon} size={20} />
                                             </div>
                                             <div>
@@ -182,7 +183,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                                                 <button
                                                     key={c}
                                                     onClick={() => setNewColor(c)}
-                                                    className={`w-8 h-8 rounded-full transition-transform hover:scale-110 ${c.replace('text-', 'bg-')} ${newColor === c ? 'ring-2 ring-offset-2 ring-zinc-400 scale-110' : ''}`}
+                                                    className={`w-8 h-8 rounded-full transition-transform hover:scale-110 ${categorySwatchClass(c)} ${newColor === c ? 'ring-2 ring-offset-2 ring-zinc-400 scale-110' : ''}`}
                                                 >
                                                     {newColor === c && <CheckIcon size={14} className="text-white mx-auto" />}
                                                 </button>

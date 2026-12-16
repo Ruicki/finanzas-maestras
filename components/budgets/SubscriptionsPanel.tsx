@@ -1,5 +1,6 @@
 'use client';
 
+import { categoryChipClass } from '@/lib/category-colors';
 import React, { useState } from 'react';
 import SubscriptionCalendar from '@/components/budgets/SubscriptionCalendar';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
@@ -116,7 +117,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                 <div className="p-5">
                                     <div className="flex justify-between items-start">
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${catColor?.replace('text-', 'bg-').replace('500', '100') || 'bg-zinc-100'} ${catColor || 'text-zinc-500'}`}>
+                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${categoryChipClass(catColor)}`}>
                                                 <CategoryIcon iconName={catIcon} size={18} />
                                             </div>
                                             <div>
