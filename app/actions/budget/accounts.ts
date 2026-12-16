@@ -9,6 +9,7 @@ import {logger, reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 // ─── ACCOUNTS ──────────────────────────────────────────────────────────────
 
@@ -37,10 +38,10 @@ export async function updateAccount(
 ) {
     if (data.balance !== undefined) assertMontoNoNegativo(data.balance, 'El saldo no puede ser negativo');
     const account = await prisma.account.findUnique({ where: { id } });
-    if (!account) throw new Error('Cuenta no encontrada');
+    if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
     await requireOwnership(account.profileId);
     if (account.isDefault && data.name !== undefined && data.name !== account.name) {
-        throw new Error('El nombre de la cuenta principal de Efectivo no se puede cambiar.');
+        throw new ErrorDeUsuario('El nombre de la cuenta principal de Efectivo no se puede cambiar.');
     }
     await prisma.account.update({
         where: { id },
@@ -65,7 +66,7 @@ export async function adjustAccountBalance(
 
     await prisma.$transaction(async (tx) => {
         const account = await tx.account.findUnique({ where: { id: accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
         await requireOwnership(account.profileId);
 
         const oldBalance = Number(account.balance);
@@ -92,10 +93,10 @@ export async function adjustAccountBalance(
 
 export async function deleteAccount(id: number): Promise<void> {
     const account = await prisma.account.findUnique({ where: { id } });
-    if (!account) throw new Error('Cuenta no encontrada');
+    if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
     await requireOwnership(account.profileId);
     if (account.isDefault) {
-        throw new Error('No se puede eliminar la cuenta principal de Efectivo.');
+        throw new ErrorDeUsuario('No se puede eliminar la cuenta principal de Efectivo.');
     }
 
     // Las metas referencian sourceAccountId/destinationAccountId como simples
@@ -106,7 +107,7 @@ export async function deleteAccount(id: number): Promise<void> {
         select: { name: true },
     });
     if (linkedGoals.length > 0) {
-        throw new Error(
+        throw new ErrorDeUsuario(
             `No se puede eliminar esta cuenta: está vinculada a la(s) meta(s) "${linkedGoals.map((g) => g.name).join(', ')}". Elimina o reasigna esas metas primero.`,
         );
     }
@@ -123,7 +124,7 @@ export async function deleteAccount(id: number): Promise<void> {
     if (paidExpenses.length > 0) {
         const nombres = paidExpenses.slice(0, 5).map((e) => e.name).join(', ');
         const resto = paidExpenses.length > 5 ? ' y otros' : '';
-        throw new Error(
+        throw new ErrorDeUsuario(
             `No se puede eliminar esta cuenta: tiene gastos ya pagados (${nombres}${resto}). Reasignalos a otra cuenta o borralos primero, para no perder el registro de ese dinero.`,
         );
     }
@@ -155,7 +156,7 @@ export async function deleteAccount(id: number): Promise<void> {
 
 export async function getAccountTransactions(accountId: number) {
     const account = await prisma.account.findUnique({ where: { id: accountId } });
-    if (!account) throw new Error('Cuenta no encontrada');
+    if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
     await requireOwnership(account.profileId);
 
     const [expenses, incomes, transfersFrom, transfersTo, salaries] =
@@ -260,29 +261,29 @@ export async function createTransfer(
     destAmount?: number,
 ) {
     if (sourceAccountId === destinationAccountId)
-        throw new Error('No puedes transferir a la misma cuenta');
+        throw new ErrorDeUsuario('No puedes transferir a la misma cuenta');
     assertMontoPositivo(amount);
 
     const sourceAccount = await prisma.account.findUnique({
         where: { id: sourceAccountId },
     });
-    if (!sourceAccount) throw new Error('Cuenta origen no encontrada');
+    if (!sourceAccount) throw new ErrorDeUsuario('Cuenta origen no encontrada');
     await requireOwnership(sourceAccount.profileId);
 
     const destAccount = await prisma.account.findUnique({
         where: { id: destinationAccountId },
     });
-    if (!destAccount) throw new Error('Cuenta destino no encontrada');
+    if (!destAccount) throw new ErrorDeUsuario('Cuenta destino no encontrada');
     if (destAccount.profileId !== sourceAccount.profileId) {
-        throw new Error('Las cuentas deben pertenecer al mismo perfil');
+        throw new ErrorDeUsuario('Las cuentas deben pertenecer al mismo perfil');
     }
 
     if (Number(sourceAccount.balance) < amount) {
-        throw new Error(mensajeSaldoInsuficiente(sourceAccount.name, Number(sourceAccount.balance)));
+        throw new ErrorDeUsuario(mensajeSaldoInsuficiente(sourceAccount.name, Number(sourceAccount.balance)));
     }
 
     if (sourceAccount.lockDate && new Date(sourceAccount.lockDate) > new Date()) {
-        throw new Error(
+        throw new ErrorDeUsuario(
             `Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(sourceAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`,
         );
     }

@@ -6,6 +6,7 @@ import { assertMontoNoNegativo } from "@/lib/montos";
 import { revalidatePath } from "next/cache";
 import { requireOwnership } from "@/lib/auth-utils";
 import { CATEGORIAS_POR_DEFECTO } from "@/lib/perfil-nuevo";
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 export async function initializeDefaultCategories(profileId: number) {
     await requireOwnership(profileId);
@@ -69,7 +70,7 @@ export async function updateCategory(
     id: number, name: string, icon: string, color: string, type: string,
 ) {
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     // `Expense.category` guarda el nombre como texto además de la relación.
@@ -104,7 +105,7 @@ export async function updateCategory(
 
 export async function deleteCategory(id: number) {
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     await prisma.expense.updateMany({
@@ -119,7 +120,7 @@ export async function deleteCategory(id: number) {
 export async function updateCategoryLimit(id: number, limit: number | null) {
     if (limit !== null) assertMontoNoNegativo(limit, 'El límite no puede ser negativo');
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     await prisma.category.update({

@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireOwnership } from '@/lib/auth-utils';
 import { reportError } from '@/lib/logger';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 /**
  * Reune TODO lo del perfil para exportarlo.
@@ -48,7 +49,7 @@ export async function getExportData(profileId: number) {
             }),
         ]);
 
-        if (!perfil) throw new Error('Perfil no encontrado');
+        if (!perfil) throw new ErrorDeUsuario('Perfil no encontrado');
 
         const num = (v: unknown) => (v == null ? 0 : Number(v));
 

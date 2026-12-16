@@ -9,6 +9,7 @@ import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementLoanBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { interesMensualDelPrestamo } from '@/lib/debts';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 export type CreateLoanInput = {
     name: string;
@@ -70,7 +71,7 @@ export async function createLoan(data: CreateLoanInput) {
 
 export async function updateLoan(id: number, data: Partial<CreateLoanInput>) {
     const existing = await prisma.loan.findUnique({ where: { id } });
-    if (!existing) throw new Error('Préstamo no encontrado');
+    if (!existing) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(existing.profileId);
     validarMontosDePrestamo(data);
 
@@ -109,7 +110,7 @@ export async function adjustLoanBalance(
 
     await prisma.$transaction(async (tx) => {
         const loan = await tx.loan.findUnique({ where: { id: loanId } });
-        if (!loan) throw new Error('Préstamo no encontrado');
+        if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
         await requireOwnership(loan.profileId);
 
         const oldBalance = Number(loan.currentBalance);
@@ -136,7 +137,7 @@ export async function adjustLoanBalance(
 
 export async function deleteLoan(id: number) {
     const loan = await prisma.loan.findUnique({ where: { id } });
-    if (!loan) throw new Error('Préstamo no encontrado');
+    if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(loan.profileId);
     await prisma.loan.delete({ where: { id } });
     revalidatePath('/');
@@ -146,22 +147,22 @@ export async function payLoan(loanId: number, amount: number, sourceAccountId?: 
     assertMontoPositivo(amount, "El monto debe ser positivo");
 
     const loan = await prisma.loan.findUnique({ where: { id: loanId } });
-    if (!loan) throw new Error("Préstamo no encontrado");
+    if (!loan) throw new ErrorDeUsuario("Préstamo no encontrado");
     await requireOwnership(loan.profileId);
 
     if (amount > Number(loan.currentBalance)) {
-        throw new Error(`El pago excede la deuda actual ($${Number(loan.currentBalance).toFixed(2)})`);
+        throw new ErrorDeUsuario(`El pago excede la deuda actual ($${Number(loan.currentBalance).toFixed(2)})`);
     }
 
     let account: Account | null = null;
     if (sourceAccountId) {
         account = await prisma.account.findUnique({ where: { id: sourceAccountId } });
-        if (!account) throw new Error("Cuenta no encontrada");
-        if (account.profileId !== loan.profileId) throw new Error("La cuenta no pertenece a este perfil");
+        if (!account) throw new ErrorDeUsuario("Cuenta no encontrada");
+        if (account.profileId !== loan.profileId) throw new ErrorDeUsuario("La cuenta no pertenece a este perfil");
         if (account.lockDate && new Date(account.lockDate) > new Date()) {
-            throw new Error(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
+            throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
         }
-        if (Number(account.balance) < amount) throw new Error(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
+        if (Number(account.balance) < amount) throw new ErrorDeUsuario(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
     }
 
     await prisma.$transaction(async (tx) => {
@@ -331,7 +332,7 @@ export interface PagoDePrestamo {
  */
 export async function getLoanPayments(loanId: number): Promise<PagoDePrestamo[]> {
     const loan = await prisma.loan.findUnique({ where: { id: loanId } });
-    if (!loan) throw new Error('Préstamo no encontrado');
+    if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(loan.profileId);
 
     const pagos = await prisma.expense.findMany({
@@ -362,15 +363,15 @@ export async function getLoanPayments(loanId: number): Promise<PagoDePrestamo[]>
  */
 export async function deleteLoanPayment(expenseId: number): Promise<void> {
     const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
-    if (!expense) throw new Error('Pago no encontrado');
+    if (!expense) throw new ErrorDeUsuario('Pago no encontrado');
     if (!expense.isDebtSettlement || !expense.loanId) {
-        throw new Error('Este gasto no es un pago de préstamo registrado por la app');
+        throw new ErrorDeUsuario('Este gasto no es un pago de préstamo registrado por la app');
     }
     await requireOwnership(expense.profileId);
 
     const loan = await prisma.loan.findUnique({ where: { id: expense.loanId } });
     if (!loan) {
-        throw new Error('No se puede deshacer: este préstamo ya no existe. Si fue un error, crea el préstamo de nuevo con el saldo correcto.');
+        throw new ErrorDeUsuario('No se puede deshacer: este préstamo ya no existe. Si fue un error, crea el préstamo de nuevo con el saldo correcto.');
     }
 
     const amount = toNum(expense.amount);

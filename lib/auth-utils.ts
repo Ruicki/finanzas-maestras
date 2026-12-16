@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { env } from './env';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 const SESSION_COOKIE = 'auth_session';
 const IMPERSONATE_COOKIE = 'impersonate_id';
@@ -75,10 +76,10 @@ export async function requireAuth(): Promise<{ userId: number; role?: string }> 
         token = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : undefined;
     }
 
-    if (!token) throw new Error('No autenticado');
+    if (!token) throw new ErrorDeUsuario('No autenticado');
 
     const payload = await verifySession(token);
-    if (!payload || !payload.userId) throw new Error('Sesión inválida');
+    if (!payload || !payload.userId) throw new ErrorDeUsuario('Sesión inválida');
 
     return {
         userId: parseInt(payload.userId as string),
@@ -90,6 +91,6 @@ export async function requireOwnership(resourceProfileId: number): Promise<void>
     const { userId, role } = await requireAuth();
     if (role === 'ADMIN') return;
     if (userId !== resourceProfileId) {
-        throw new Error('No autorizado para acceder a este recurso');
+        throw new ErrorDeUsuario('No autorizado para acceder a este recurso');
     }
 }

@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { formatMoney } from '@/lib/utils';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 type TxClient = Prisma.TransactionClient;
 
@@ -35,7 +36,7 @@ export async function decrementAccountBalance(
         data: { balance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error(mensajeSaldoInsuficiente(accountName));
+        throw new ErrorDeUsuario(mensajeSaldoInsuficiente(accountName));
     }
 }
 
@@ -57,7 +58,7 @@ export async function decrementCreditCardBalance(
         data: { balance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error(message);
+        throw new ErrorDeUsuario(message);
     }
 }
 
@@ -71,6 +72,6 @@ export async function decrementLoanBalance(
         data: { currentBalance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error('El pago excede el saldo actual del préstamo');
+        throw new ErrorDeUsuario('El pago excede el saldo actual del préstamo');
     }
 }

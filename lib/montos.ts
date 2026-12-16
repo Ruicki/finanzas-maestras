@@ -1,3 +1,5 @@
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+
 /**
  * Guardianes de montos para las acciones de servidor.
  *
@@ -9,13 +11,13 @@
  */
 export function assertMontoPositivo(monto: unknown, mensaje = 'El monto debe ser mayor a cero'): asserts monto is number {
     if (typeof monto !== 'number' || !Number.isFinite(monto) || monto <= 0) {
-        throw new Error(mensaje);
+        throw new ErrorDeUsuario(mensaje);
     }
 }
 
 export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no puede ser negativo'): asserts monto is number {
     if (typeof monto !== 'number' || !Number.isFinite(monto) || monto < 0) {
-        throw new Error(mensaje);
+        throw new ErrorDeUsuario(mensaje);
     }
 }
 
@@ -28,6 +30,6 @@ export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no pue
 export function assertOpcionalEnRango(valor: unknown, min: number, max: number, mensaje: string): void {
     if (valor === null || valor === undefined) return;
     if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < min || valor > max) {
-        throw new Error(mensaje);
+        throw new ErrorDeUsuario(mensaje);
     }
 }

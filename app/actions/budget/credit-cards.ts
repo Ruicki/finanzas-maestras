@@ -8,6 +8,7 @@ import {logger, reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 // ─── CREDIT CARDS ──────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ export async function updateCreditCardDetails(
     data: Partial<CreateCreditCardInput>,
 ) {
     const existing = await prisma.creditCard.findUnique({ where: { id } });
-    if (!existing) throw new Error('Tarjeta no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Tarjeta no encontrada');
     await requireOwnership(existing.profileId);
     if (data.limit !== undefined) assertMontoPositivo(data.limit, 'El límite de la tarjeta debe ser mayor a cero');
     validarMontosDeTarjeta(data);
@@ -106,7 +107,7 @@ export async function updateCreditCardDetails(
 
 export async function deleteCreditCard(id: number) {
     const card = await prisma.creditCard.findUnique({ where: { id } });
-    if (!card) throw new Error('Tarjeta no encontrada');
+    if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
     await requireOwnership(card.profileId);
 
     // linkedCardId no es una foreign key real en el schema, así que borrar la
@@ -126,17 +127,17 @@ export async function payCreditCard(cardId: number, amount: number, accountId: n
     assertMontoPositivo(amount, 'Monto debe ser positivo');
 
     const account = await prisma.account.findUnique({ where: { id: accountId } });
-    if (!account) throw new Error('Cuenta no encontrada');
+    if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
     await requireOwnership(account.profileId);
     if (account.lockDate && new Date(account.lockDate) > new Date()) {
-        throw new Error(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
+        throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
     }
-    if (Number(account.balance) < amount) throw new Error(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
+    if (Number(account.balance) < amount) throw new ErrorDeUsuario(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
 
     const card = await prisma.creditCard.findUnique({ where: { id: cardId } });
-    if (!card) throw new Error('Tarjeta no encontrada');
-    if (card.profileId !== account.profileId) throw new Error('La tarjeta y la cuenta deben pertenecer al mismo perfil');
-    if (amount > Number(card.balance)) throw new Error(`El pago excede el saldo de la tarjeta ($${Number(card.balance).toFixed(2)})`);
+    if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
+    if (card.profileId !== account.profileId) throw new ErrorDeUsuario('La tarjeta y la cuenta deben pertenecer al mismo perfil');
+    if (amount > Number(card.balance)) throw new ErrorDeUsuario(`El pago excede el saldo de la tarjeta ($${Number(card.balance).toFixed(2)})`);
 
     try {
         await prisma.$transaction(async (tx) => {
@@ -203,7 +204,7 @@ export interface PagoDeTarjeta {
  */
 export async function getCreditCardPayments(cardId: number): Promise<PagoDeTarjeta[]> {
     const card = await prisma.creditCard.findUnique({ where: { id: cardId } });
-    if (!card) throw new Error('Tarjeta no encontrada');
+    if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
     await requireOwnership(card.profileId);
 
     const pagos = await prisma.expense.findMany({
@@ -227,14 +228,14 @@ export async function getCreditCardPayments(cardId: number): Promise<PagoDeTarje
  */
 export async function deleteCreditCardPayment(expenseId: number): Promise<void> {
     const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
-    if (!expense) throw new Error('Pago no encontrado');
+    if (!expense) throw new ErrorDeUsuario('Pago no encontrado');
     if (!expense.isDebtSettlement || !expense.creditCardSettledId) {
-        throw new Error('Este gasto no es un pago de tarjeta registrado por la app');
+        throw new ErrorDeUsuario('Este gasto no es un pago de tarjeta registrado por la app');
     }
     await requireOwnership(expense.profileId);
 
     const card = await prisma.creditCard.findUnique({ where: { id: expense.creditCardSettledId } });
-    if (!card) throw new Error('No se puede deshacer: esta tarjeta ya no existe.');
+    if (!card) throw new ErrorDeUsuario('No se puede deshacer: esta tarjeta ya no existe.');
 
     const amount = toNum(expense.amount);
 

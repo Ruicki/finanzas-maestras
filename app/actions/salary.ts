@@ -10,6 +10,7 @@ import { AccountRepository } from "@/lib/repositories/account.repository";
 import { logger } from "@/lib/logger";
 import { requireOwnership } from '@/lib/auth-utils';
 import { parseDateOnly } from '@/lib/dates';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 interface ProcessSalaryRequest {
     grossVal: number;
@@ -30,7 +31,7 @@ function assertSalarioValido(data: ProcessSalaryRequest) {
     // Un salario "manual" es un neto que el usuario ya conoce: no hay días
     // faltados que validar contra el período, pero los montos sí.
     const v = validate(salarySchema, { ...data, absentDays: data.isManualCalculation ? 0 : data.absentDays });
-    if (!v.success) throw new Error(v.error);
+    if (!v.success) throw new ErrorDeUsuario(v.error);
 }
 
 // Panama tax rates
@@ -74,12 +75,12 @@ export async function createSalary(data: ProcessSalaryRequest) {
     assertSalarioValido(data);
 
     if (!data.dryRun) {
-        if (data.profileId === undefined) throw new Error('profileId es requerido');
+        if (data.profileId === undefined) throw new ErrorDeUsuario('profileId es requerido');
         await requireOwnership(data.profileId);
         if (data.accountId) {
             const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-            if (!account) throw new Error('Cuenta no encontrada');
-            if (account.profileId !== data.profileId) throw new Error('La cuenta no pertenece a este perfil');
+            if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+            if (account.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
         }
     }
 
@@ -239,7 +240,7 @@ export async function createSalary(data: ProcessSalaryRequest) {
         };
     } catch (error) {
         reportError(error, { accion: 'procesar salario' });
-        throw new Error("Failed to process and store salary calculation");
+        throw new ErrorDeUsuario("Failed to process and store salary calculation");
     }
 }
 
@@ -272,13 +273,13 @@ export async function updateSalary(id: number, data: ProcessSalaryRequest) {
     logger.info(`Updating salary id ${id}`);
     assertSalarioValido(data);
     const oldSalary = await prisma.salary.findUnique({ where: { id } });
-    if (!oldSalary) throw new Error("Salario no encontrado");
+    if (!oldSalary) throw new ErrorDeUsuario("Salario no encontrado");
     if (oldSalary.profileId) await requireOwnership(oldSalary.profileId);
 
     if (data.accountId) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== oldSalary.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== oldSalary.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
     }
 
     try {

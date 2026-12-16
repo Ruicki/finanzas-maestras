@@ -5,6 +5,7 @@ import { assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 // ─── INCOMES ───────────────────────────────────────────────────────────────
 
@@ -26,8 +27,8 @@ export async function createIncome(data: CreateIncomeInput) {
 
     if (data.accountId) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== data.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
     }
 
     return await prisma.$transaction(async (tx) => {
@@ -58,14 +59,14 @@ export async function createIncome(data: CreateIncomeInput) {
 
 export async function updateIncome(id: number, data: Partial<CreateIncomeInput>) {
     const oldIncome = await prisma.additionalIncome.findUnique({ where: { id } });
-    if (!oldIncome) throw new Error('Ingreso no encontrado');
+    if (!oldIncome) throw new ErrorDeUsuario('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);
     if (data.amount !== undefined) assertMontoPositivo(data.amount);
 
     if (data.accountId !== undefined && data.accountId !== null) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== oldIncome.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== oldIncome.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
     }
 
     await prisma.$transaction(async (tx) => {
