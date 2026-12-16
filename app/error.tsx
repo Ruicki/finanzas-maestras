@@ -31,11 +31,11 @@ export default function GlobalError({
           <h1 className="font-title text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Algo salió mal
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
             Ha ocurrido un error inesperado. Tus datos no se han perdido: intenta de nuevo.
           </p>
           {error.digest && (
-            <p className="text-xs text-zinc-500 font-mono">
+            <p className="text-xs text-zinc-600 dark:text-zinc-300 font-mono">
               Código del error: {error.digest}
             </p>
           )}

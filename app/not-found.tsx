@@ -12,7 +12,7 @@ export default function NotFound() {
           <h1 className="font-title text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Página no encontrada
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
             La página que buscas no existe o fue movida.
           </p>
         </div>
