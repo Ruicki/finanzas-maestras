@@ -103,6 +103,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         {abonoSugerido > 0 && (
                             <button
                                 onClick={() => onQuickPay(loan, abonoSugerido)}
+                                aria-label={`Abonar ${formatMoney(abonoSugerido)} a ${loan.name}`}
                                 className="flex-1 inline-flex items-center justify-center gap-2 min-h-11 rounded-2xl text-sm font-bold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
                             >
                                 <ArrowUpRightIcon size={16} />
@@ -111,6 +112,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         )}
                         <button
                             onClick={() => onPay(loan)}
+                            aria-label={`Pagar ${loan.name}`}
                             className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm transition-colors"
                         >
                             Pagar
@@ -118,12 +120,12 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                     </div>
                     <div className="flex gap-2">
                         {onEdit && (
-                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label="Editar préstamo" title="Editar">
+                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label={`Editar ${loan.name}`} title="Editar">
                                 <PencilIcon size={18} />
                             </button>
                         )}
                         {onHistory && (
-                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label="Ver historial de pagos" title="Ver historial de pagos">
+                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label={`Ver historial de pagos de ${loan.name}`} title="Ver historial de pagos">
                                 <HistoryIcon size={18} />
                             </button>
                         )}
@@ -132,7 +134,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         <button
                             onClick={() => onDelete(loan.id)}
                             className={`${btnOutline} flex-1 hover:text-red-600 dark:hover:text-red-400`}
-                            aria-label="Eliminar préstamo"
+                            aria-label={`Eliminar ${loan.name}`}
                             title="Eliminar"
                         >
                             <Trash2 size={18} />

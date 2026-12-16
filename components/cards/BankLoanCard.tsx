@@ -107,6 +107,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                     <div className="flex gap-2">
                         <button
                             onClick={() => onPay(loan)}
+                            aria-label={`Pagar cuota de ${loan.name}`}
                             className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm transition-colors"
                         >
                             Pagar cuota
@@ -114,19 +115,19 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                     </div>
                     <div className="flex gap-2">
                         {onEdit && (
-                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label="Editar préstamo" title="Editar">
+                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label={`Editar ${loan.name}`} title="Editar">
                                 <PencilIcon size={18} />
                             </button>
                         )}
                         {onHistory && (
-                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label="Ver historial de pagos" title="Ver historial de pagos">
+                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label={`Ver historial de pagos de ${loan.name}`} title="Ver historial de pagos">
                                 <HistoryIcon size={18} />
                             </button>
                         )}
                         <button
                             onClick={() => setSimulating(!simulating)}
                             aria-pressed={simulating}
-                            aria-label="Simular pagar $50 más al mes"
+                            aria-label={`Simular pagar $50 más al mes en ${loan.name}`}
                             title="Simular +$50/mes"
                             className={`${btnOutline} flex-1 ${simulating ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-300' : ''}`}
                         >
@@ -138,7 +139,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                         <button
                             onClick={() => onDelete(loan.id)}
                             className={`${btnOutline} flex-1 hover:text-red-600 dark:hover:text-red-400`}
-                            aria-label="Eliminar préstamo"
+                            aria-label={`Eliminar ${loan.name}`}
                             title="Eliminar"
                         >
                             <Trash2 size={18} />
