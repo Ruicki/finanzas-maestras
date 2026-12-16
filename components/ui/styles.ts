@@ -30,8 +30,14 @@ export const sectionSubtitle = 'text-sm text-zinc-500 dark:text-zinc-400';
 const btnBase =
     'inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-2xl text-sm font-bold transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
 
-/** Acción principal: relleno del acento del tema (--t-btn), texto blanco legible. */
-export const btnPrimary = `${btnBase} bg-indigo-600 text-white shadow-sm hover:bg-indigo-700`;
+/**
+ * Acción principal. En claro: relleno del acento del tema (--t-btn), texto
+ * blanco. En oscuro: relleno claro con tinta oscura del tema — --t-btn es el
+ * tono oscuro de la paleta y en Ultravioleta/Salvia/Burdeos oscuro casi
+ * desaparecía sobre la tarjeta. Es el mismo criterio que la app ya usaba
+ * (dark:bg-white) en sus botones principales.
+ */
+export const btnPrimary = `${btnBase} bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200`;
 
 /** Acción secundaria: superficie neutra. */
 export const btnSecondary = `${btnBase} bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700`;

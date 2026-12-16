@@ -277,7 +277,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                 <nav aria-label="Acciones de la cuenta" className="flex items-center gap-2 flex-wrap">
                     <button
                         onClick={() => setIsPrivateMode(!isPrivateMode)}
-                        className={`inline-flex items-center justify-center size-11 shrink-0 rounded-2xl transition-colors ${isPrivateMode ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
+                        className={`inline-flex items-center justify-center size-11 shrink-0 rounded-2xl transition-colors ${isPrivateMode ? 'bg-indigo-600 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
                         title={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos (modo privado)'}
                         aria-label={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos'}
                         aria-pressed={isPrivateMode}
@@ -311,7 +311,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                         <button
                             onClick={() => setShowProfileManager(true)}
                             aria-label="Gestionar perfiles"
-                            className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-indigo-600 text-white hover:bg-indigo-700 rounded-2xl text-sm font-bold transition-colors shadow-sm"
+                            className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 rounded-2xl text-sm font-bold transition-colors shadow-sm"
                         >
                             <Briefcase className="w-5 h-5" />
                             <span className="hidden lg:inline">Gestionar</span>
@@ -415,7 +415,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                                         <button
                                             onClick={() => updateTab(id)}
                                             aria-current={activo ? 'page' : undefined}
-                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-indigo-600 md:dark:text-white md:shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
+                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-zinc-50 md:dark:text-zinc-900 md:shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
                                         >
                                             <span className={`inline-flex items-center justify-center h-7 w-12 md:w-auto md:h-auto rounded-full transition-colors ${activo ? 'bg-indigo-600/12 dark:bg-indigo-400/15 md:bg-transparent md:dark:bg-transparent' : ''}`}>
                                                 <Icon size={18} />

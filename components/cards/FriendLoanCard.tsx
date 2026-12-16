@@ -111,7 +111,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         )}
                         <button
                             onClick={() => onPay(loan)}
-                            className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors"
+                            className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm transition-colors"
                         >
                             Pagar
                         </button>

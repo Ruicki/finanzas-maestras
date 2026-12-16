@@ -36,7 +36,7 @@ export default function RegisterPage() {
         <main className="min-h-dvh flex flex-col items-center justify-center px-4 py-8">
             <div className="w-full max-w-sm sm:max-w-md bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl p-6 sm:p-10 shadow-xl animate-in zoom-in-95 duration-500">
                 <div className="text-center mb-8">
-                    <div aria-hidden="true" className="inline-flex items-center justify-center size-12 rounded-2xl bg-indigo-600 text-white text-2xl font-black mb-4 shadow-sm">$</div>
+                    <div aria-hidden="true" className="inline-flex items-center justify-center size-12 rounded-2xl bg-indigo-600 text-white dark:bg-zinc-50 dark:text-zinc-900 text-2xl font-black mb-4 shadow-sm">$</div>
                     <h1 className="font-title text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Crear cuenta</h1>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">Únete y toma el control de tu dinero.</p>
                 </div>

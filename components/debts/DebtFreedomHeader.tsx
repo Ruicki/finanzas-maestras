@@ -58,7 +58,7 @@ export default function DebtFreedomHeader({
             </section>
 
             <div className="grid grid-cols-2 xl:grid-cols-1 xl:w-56 gap-3 xl:content-center">
-                <button onClick={onNuevaTarjeta} className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors">
+                <button onClick={onNuevaTarjeta} className="inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-sm transition-colors">
                     <PlusIcon size={18} />
                     Nueva tarjeta
                 </button>
