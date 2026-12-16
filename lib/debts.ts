@@ -1,4 +1,4 @@
-import { calculateLoanPayoffDate, calculateMinimumPayment } from '@/lib/financial-engine';
+import { calculateLoanPayoffDate, calculateMinimumPayment, calculateNextPaymentSplit } from '@/lib/financial-engine';
 
 /**
  * Las cuentas de la pestaña de Deudas, separadas de su pintura.
@@ -156,4 +156,17 @@ export function montoDeAbonoRapido(
     const monto = dejariaUnaMigaja ? saldoActual : candidato;
 
     return Math.min(aMoneda(monto), aMoneda(saldoActual));
+}
+
+/**
+ * Interés de un mes sobre el saldo de un préstamo (tasa anual en %), a centavos.
+ *
+ * Es el mismo número que la tarjeta muestra como "Interés / Mes"
+ * (`calculateNextPaymentSplit`). El cron lo calculaba aparte con coma flotante
+ * y a veces cobraba un centavo menos de lo mostrado: con $101 al 18 % daba
+ * 1.5149999… y se guardaba $1.51, mientras la tarjeta decía $1.52.
+ */
+export function interesMensualDelPrestamo(saldo: number, tasaAnual: number): number {
+    if (!(saldo > 0) || !(tasaAnual > 0)) return 0;
+    return calculateNextPaymentSplit(saldo, tasaAnual, 0).interest;
 }

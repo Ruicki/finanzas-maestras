@@ -8,6 +8,7 @@ import { toNum, toNumOrNull } from './budget/serializers';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementLoanBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { businessToday, businessMonthKey, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { interesMensualDelPrestamo } from '@/lib/debts';
 
 export type CreateLoanInput = {
     name: string;
@@ -274,7 +275,7 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
             if (isInterestAppliedThisCycle(loan.lastInterestAppliedAt, today)) continue;
 
             try {
-                const monthlyInterest = Number(loan.currentBalance) * (Number(loan.interestRate) / 100 / 12);
+                const monthlyInterest = interesMensualDelPrestamo(Number(loan.currentBalance), Number(loan.interestRate));
                 if (monthlyInterest <= 0) continue;
 
                 await prisma.$transaction(async (tx) => {
