@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import ModalShell from '@/components/ui/ModalShell';
+import { categoryChipClass } from '@/lib/category-colors';
 // import { Account, CreditCard, Category } from '@prisma/client';
 import { ProfileWithData } from '@/types';
 import { createExpense, updateExpense } from '@/app/actions/budget';
 import { getCategories } from '@/app/actions/categories';
 import { toast } from 'sonner';
-import { CreditCardIcon, WalletIcon, CalendarIcon, SaveIcon, XIcon } from '@animateicons/react/lucide';
+import { CreditCardIcon, WalletIcon, CalendarIcon, SaveIcon } from '@animateicons/react/lucide';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { useScrollLock } from '@/hooks/useScrollLock';
@@ -183,19 +185,17 @@ export default function ExpenseWizard({
     // Pasos de Renderizado
     const renderStep1_Categories = () => (
         <div className="space-y-6">
-            <h2 className="text-2xl font-black text-center mb-2 text-zinc-900 dark:text-white">¿Qué estás pagando?</h2>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[60dvh] overflow-y-auto p-1">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-1">
                 {categories.filter(cat => cat.type !== 'SAVING').map(cat => (
                     <button
                         key={cat.id}
                         onClick={() => handleCategorySelect(cat.id)}
-                        className={`p-4 rounded-3xl border-2 border-zinc-100 dark:border-zinc-800 hover:border-purple-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-all group flex flex-col items-center gap-3`}
+                        className="min-h-24 p-4 rounded-3xl border border-zinc-200 dark:border-zinc-800 hover:border-indigo-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors group flex flex-col items-center justify-center gap-2.5"
                     >
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform bg-zinc-100 dark:bg-zinc-800 ${cat.color} bg-opacity-10`}>
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform ${categoryChipClass(cat.color)}`}>
                             <CategoryIcon iconName={cat.icon} size={24} />
                         </div>
-                        <span className="font-bold text-sm text-zinc-700 dark:text-zinc-300">{cat.name}</span>
+                        <span className="font-bold text-sm text-center text-zinc-800 dark:text-zinc-200 break-words">{cat.name}</span>
                     </button>
                 ))}
             </div>
@@ -214,17 +214,17 @@ export default function ExpenseWizard({
             <div className="flex items-center justify-between">
                 <button
                     onClick={() => setStep(1)}
-                    className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-bold text-sm px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                    className="inline-flex items-center gap-2 min-h-11 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-bold text-sm px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                 >
                     ← Volver
                 </button>
-                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full mr-12">
+                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full min-w-0">
                     {(() => {
                         const cat = categories.find(c => c.id === categoryId);
                         if (!cat) return null;
                         return (
                             <>
-                                <span className={cat.color}><CategoryIcon iconName={cat.icon} size={24} /></span>
+                                <span className={cat.color}><CategoryIcon iconName={cat.icon} size={18} /></span>
                                 <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">{cat.name}</span>
                             </>
                         );
@@ -460,18 +460,13 @@ export default function ExpenseWizard({
     );
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 md:top-6 md:right-6 p-2 bg-zinc-100 dark:bg-zinc-900 rounded-full text-zinc-400 hover:text-red-500 transition-colors z-10"
-                >
-                    <XIcon className="w-6 h-6" />
-                </button>
-
-                {step === 1 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep1_Categories()}</div>}
-                {step === 2 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep2_Details()}</div>}
-            </div>
-        </div>
+        <ModalShell
+            onClose={onClose}
+            title={step === 1 ? '¿Qué estás pagando?' : (isEditing ? 'Editar gasto' : 'Nuevo gasto')}
+            maxWidthClass="sm:max-w-2xl"
+        >
+            {step === 1 && renderStep1_Categories()}
+            {step === 2 && renderStep2_Details()}
+        </ModalShell>
     );
 }
