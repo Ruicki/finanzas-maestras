@@ -168,3 +168,22 @@ export function montoPendienteEsteMes(
         .filter(s => getSubscriptionStatus(s, today) !== 'PAID')
         .reduce((suma, s) => suma + Number(s.amount), 0);
 }
+
+/** Límite mensual más alto aceptado (mismo tope que los demás montos). */
+export const LIMITE_PRESUPUESTO_MAXIMO = 99_999_999;
+
+/**
+ * Por qué no se puede guardar este presupuesto del mes, o `null` si es válido.
+ * Mes de 1 a 12; un límite de 0 (o vacío) significa "sin presupuesto".
+ * Antes no se comprobaba: un mes 13 o un año NaN creaban filas huérfanas, y
+ * un límite infinito rompía el guardado con un error de base de datos.
+ */
+export function errorDePresupuestoMensual(year: number, month: number, limit: number): string | null {
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) return 'Año no válido';
+    if (!Number.isInteger(month) || month < 1 || month > 12) return 'Mes no válido';
+    if (typeof limit !== 'number' || Number.isNaN(limit) || limit > LIMITE_PRESUPUESTO_MAXIMO || limit === -Infinity) {
+        return 'El límite no es válido';
+    }
+    if (limit < 0) return 'El límite no puede ser negativo';
+    return null;
+}

@@ -83,7 +83,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                 router.refresh();
             }
         } else {
-            toast.error("Error al actualizar límite");
+            toast.error(res.error ?? "Error al actualizar límite");
         }
     }
 
