@@ -56,12 +56,13 @@ export default function ExportMenu({ profile }: ExportMenuProps) {
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <button
-                    className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2 disabled:opacity-50"
-                    title="Exportar Datos"
+                    className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-2xl text-sm font-bold transition-colors disabled:opacity-50"
+                    title="Exportar datos"
+                    aria-label="Exportar datos"
                     disabled={exportando}
                 >
                     <DownloadIcon className="w-5 h-5" />
-                    <span className="hidden md:inline">{exportando ? 'Generando…' : 'Exportar'}</span>
+                    <span className="hidden lg:inline">{exportando ? 'Generando…' : 'Exportar'}</span>
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64 rounded-xl p-2">

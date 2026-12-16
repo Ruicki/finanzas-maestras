@@ -223,7 +223,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
     const netWorth = totalAssets + totalGoalsSaved - totalCreditDebt;
 
     return (
-        <div className={`w-full max-w-[1400px] mx-auto space-y-12 p-6 md:p-12 pb-32 ${isPrivateMode ? 'private-mode' : ''}`}>
+        <div className={`w-full max-w-[1400px] mx-auto space-y-6 md:space-y-10 px-4 py-5 sm:px-6 md:p-10 lg:p-12 pb-32 ${isPrivateMode ? 'private-mode' : ''}`}>
             {/* IMPERSONATION BANNER */}
             {isImpersonating && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-5 duration-300">
@@ -246,30 +246,31 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                 </div>
             )}
 
-            {/* HEADER */}
-            <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-6 border-b border-zinc-200 dark:border-zinc-800 pb-10">
-                <div className="text-center md:text-left">
-                    <h1 className="font-title text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
-                        Finanzas Maestras
-                    </h1>
-                    <div className="flex flex-col md:flex-row md:items-center gap-4">
-                        <p className="text-zinc-500 dark:text-white/70 font-bold text-lg">Control total de tu flujo.</p>
-
-                        {/* Month Selector */}
-                        <MonthSelector
-                            currentDate={selectedDate}
-                            onMonthChange={setSelectedDate}
-                        />
+            {/* HEADER — en móvil: título + una sola fila de acciones de 44 px y el
+                selector de mes a lo ancho; en escritorio, todo en una línea. */}
+            <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-zinc-200 dark:border-zinc-800 pb-6 md:pb-8">
+                <div className="flex flex-col gap-3 min-w-0">
+                    <div>
+                        <h1 className="font-title text-2xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                            Finanzas Maestras
+                        </h1>
+                        <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium">Control total de tu flujo.</p>
                     </div>
+                    <MonthSelector
+                        currentDate={selectedDate}
+                        onMonthChange={setSelectedDate}
+                    />
                 </div>
 
-                <div className="flex flex-wrap gap-3 items-center">
+                <nav aria-label="Acciones de la cuenta" className="flex items-center gap-2 flex-wrap">
                     <button
                         onClick={() => setIsPrivateMode(!isPrivateMode)}
-                        className={`p-3 rounded-2xl border transition-all relative group overflow-hidden ${isPrivateMode ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-indigo-400'}`}
-                        title="Modo Privado (Blur)"
+                        className={`inline-flex items-center justify-center size-11 shrink-0 rounded-2xl transition-colors ${isPrivateMode ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
+                        title={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos (modo privado)'}
+                        aria-label={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos'}
+                        aria-pressed={isPrivateMode}
                     >
-                        {isPrivateMode ? <EyeOffIcon className="w-6 h-6" /> : <EyeIcon className="w-6 h-6" />}
+                        {isPrivateMode ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                     </button>
 
                     <ThemeToggle />
@@ -278,31 +279,34 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
 
                     <button
                         onClick={() => setShowUserSettings(true)}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2"
+                        aria-label="Ajustes"
+                        className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-2xl text-sm font-bold transition-colors"
                     >
                         <SettingsIcon className="w-5 h-5" />
-                        <span className="hidden md:inline">Ajustes</span>
+                        <span className="hidden lg:inline">Ajustes</span>
                     </button>
 
                     <button
                         onClick={handleLogout}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2"
+                        aria-label="Cerrar sesión"
+                        className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-2xl text-sm font-bold transition-colors"
                     >
                         <LogOutIcon className="w-5 h-5" />
-                        <span className="hidden md:inline">Salir</span>
+                        <span className="hidden lg:inline">Salir</span>
                     </button>
 
                     {activeProfile?.role === 'ADMIN' && (
                         <button
                             onClick={() => setShowProfileManager(true)}
-                            className="bg-indigo-600 dark:bg-white text-white dark:text-black hover:bg-zinc-800 dark:hover:bg-zinc-200 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2 shadow-lg hover:shadow-xl"
+                            aria-label="Gestionar perfiles"
+                            className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-indigo-600 text-white hover:bg-indigo-700 rounded-2xl text-sm font-bold transition-colors shadow-sm"
                         >
-                            <Briefcase className="w-5 h-5 lucide-animated" />
-                            <span className="hidden md:inline">Gestionar</span>
+                            <Briefcase className="w-5 h-5" />
+                            <span className="hidden lg:inline">Gestionar</span>
                         </button>
                     )}
-                </div>
-            </div>
+                </nav>
+            </header>
 
             {/* MODALS */}
             {showUserSettings && (
