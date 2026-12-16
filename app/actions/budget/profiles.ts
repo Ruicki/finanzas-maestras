@@ -279,6 +279,7 @@ export async function resetProfileData(id: number) {
         });
         revalidatePath('/');
     } catch (error) {
+        if (error instanceof ErrorDeUsuario) throw error;
         reportError(error, { accion: 'resetear datos del perfil', profileId: id });
         throw new ErrorDeUsuario('Error al resetear los datos del perfil');
     }

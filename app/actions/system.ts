@@ -11,7 +11,7 @@ import { ErrorDeUsuario } from '@/lib/error-usuario';
  */
 export async function exportDatabase() {
     const session = await getSession();
-    if (!session) throw new ErrorDeUsuario("Unauthorized");
+    if (!session) throw new ErrorDeUsuario("No autorizado");
 
     const profile = await prisma.profile.findUnique({ where: { id: session } });
     if (profile?.role !== 'ADMIN') throw new ErrorDeUsuario("Forbidden");
@@ -69,7 +69,7 @@ export async function exportDatabase() {
  */
 export async function toggleMaintenanceMode(enabled: boolean) {
     const session = await getSession();
-    if (!session) throw new ErrorDeUsuario("Unauthorized");
+    if (!session) throw new ErrorDeUsuario("No autorizado");
 
     const profile = await prisma.profile.findUnique({ where: { id: session } });
     if (profile?.role !== 'ADMIN') throw new ErrorDeUsuario("Forbidden");

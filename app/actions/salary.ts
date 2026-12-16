@@ -239,8 +239,9 @@ export async function createSalary(data: ProcessSalaryRequest) {
             }
         };
     } catch (error) {
+        if (error instanceof ErrorDeUsuario) throw error;
         reportError(error, { accion: 'procesar salario' });
-        throw new ErrorDeUsuario("Failed to process and store salary calculation");
+        throw new ErrorDeUsuario("No se pudo calcular y guardar el salario. Inténtalo de nuevo.");
     }
 }
 
