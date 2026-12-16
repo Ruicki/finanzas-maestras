@@ -1,7 +1,7 @@
 'use server';
 
 import { prisma } from "@/lib/prisma";
-import { Category } from "@prisma/client";
+import { serializeCategory } from "./budget/serializers";
 import { revalidatePath } from "next/cache";
 import { requireOwnership } from "@/lib/auth-utils";
 import { CATEGORIAS_POR_DEFECTO } from "@/lib/perfil-nuevo";
@@ -27,11 +27,6 @@ export async function initializeDefaultCategories(profileId: number) {
     revalidatePath('/');
 }
 
-// Helper para serializar categorías
-const serializeCategory = (cat: Category) => ({
-    ...cat,
-    monthlyLimit: cat.monthlyLimit ? Number(cat.monthlyLimit) : null
-});
 
 export async function getCategories(profileId: number) {
     await requireOwnership(profileId);
