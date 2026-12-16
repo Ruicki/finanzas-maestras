@@ -370,7 +370,7 @@ export async function deleteLoanPayment(expenseId: number): Promise<void> {
 
     const loan = await prisma.loan.findUnique({ where: { id: expense.loanId } });
     if (!loan) {
-        throw new Error('No se puede deshacer: este préstamo ya no existe. Si fue un error, creá el préstamo de nuevo con el saldo correcto.');
+        throw new Error('No se puede deshacer: este préstamo ya no existe. Si fue un error, crea el préstamo de nuevo con el saldo correcto.');
     }
 
     const amount = toNum(expense.amount);
