@@ -73,7 +73,14 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
             return;
         }
 
-        const res = await setCategoryBudget({ categoryId: category.id, year, month, limit: val });
+        let res: Awaited<ReturnType<typeof setCategoryBudget>>;
+        try {
+            res = await setCategoryBudget({ categoryId: category.id, year, month, limit: val });
+        } catch {
+            // Sin esto, un fallo de red dejaba el campo abierto sin ninguna señal.
+            toast.error('No se pudo guardar el límite. Revisa tu conexión e inténtalo de nuevo.');
+            return;
+        }
         if (res.success) {
             toast.success(monthBudget ? "Presupuesto del mes actualizado" : "Presupuesto del mes guardado");
             setIsEditing(false);
