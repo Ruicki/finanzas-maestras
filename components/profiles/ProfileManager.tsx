@@ -126,8 +126,9 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 <button
                                     onClick={fetchProfiles}
                                     disabled={loading}
-                                    className="p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-indigo-500 transition-colors"
+                                    className="inline-flex items-center justify-center size-11 -my-3 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-indigo-500 transition-colors disabled:opacity-50"
                                     title="Recargar lista"
+                                    aria-label="Recargar la lista de perfiles"
                                 >
                                     <LoaderIcon size={14} className={loading ? 'animate-spin' : ''} />
                                 </button>
@@ -136,9 +137,10 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                     </div>
                     <button
                         onClick={onClose}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white p-3 rounded-full transition-all hover:rotate-90"
+                        aria-label="Cerrar"
+                        className="inline-flex items-center justify-center size-11 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-full transition-all hover:rotate-90"
                     >
-                        ✕
+                        <span aria-hidden="true">✕</span>
                     </button>
                 </div>
 

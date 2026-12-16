@@ -46,7 +46,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <span className="bg-zinc-100 dark:bg-zinc-800 p-2 rounded-xl">⚙️</span>
                         Ajustes de Usuario
                     </h3>
-                    <button onClick={onClose} className="text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full">
+                    <button onClick={onClose} aria-label="Cerrar" className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full">
                         <XIcon size={20} />
                     </button>
                 </div>
