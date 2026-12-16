@@ -156,11 +156,15 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                             <ZapIcon size={18} className="text-indigo-500 fill-indigo-500" />
                         </div>
                         <div className="flex-1">
-                            <p className="text-xs font-bold text-zinc-500 uppercase">Impacto de +$50/mes</p>
-                            <div className="flex gap-4 mt-1">
-                                <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">-{impact?.monthsSaved} {impact?.monthsSaved === 1 ? "mes" : "meses"}</span>
-                                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">-{formatMoney(impact?.interestSaved ?? 0)} de interés</span>
-                            </div>
+                            <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Impacto de +$50/mes</p>
+                            {impact ? (
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                                    <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">{impact.monthsSaved} {impact.monthsSaved === 1 ? "mes" : "meses"} antes</span>
+                                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">{formatMoney(impact.interestSaved)} menos de interés</span>
+                                </div>
+                            ) : (
+                                <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300 mt-1">Con esta cuota el saldo no se termina de pagar: revisa la cuota o la tasa.</p>
+                            )}
                         </div>
                     </div>
                 </div>
