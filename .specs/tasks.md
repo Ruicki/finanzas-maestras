@@ -148,6 +148,16 @@
       conversión de `Transfer` existen, pero no hay moneda de perfil ni conversión
       en los totales: el encabezado suma importes de monedas distintas como si
       fueran la misma.
+      **Nota (noche del 16-12-2026):** hoy la moneda real de una cuenta es su
+      `symbol` (solo las wallets lo piden: BTC, ETH, USDT…); `currency` queda
+      siempre en "USD". Una wallet con 0.5 BTC suma $0.50 a: saldo disponible,
+      activos totales y "billeteras" (`components/BudgetDashboard.tsx:223-230`),
+      totales de Cuentas (`AccountsTab.tsx:160-161`) y patrimonio
+      (`NetWorthCard.tsx:14`). Opciones, sin tocar el esquema: (a) excluir de
+      los totales las cuentas con símbolo distinto de USD/USDT y mostrarlas
+      aparte con su unidad; (b) pedir un tipo de cambio manual por cuenta
+      (necesita un campo nuevo → migración). Recomendación: (a) ya, (b) si
+      hace falta. **Pendiente de decisión del usuario.**
 - [ ] 10.2 **Sin cascadas en la base de datos.** Solo 2 reglas `onDelete` en todo
       el esquema; los borrados se hacen a mano y ya han fallado por olvido.
       → **Desbloqueado** por 5.2: ya hay migraciones con las que cambiar el esquema.

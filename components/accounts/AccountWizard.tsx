@@ -148,7 +148,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                     <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Activo / Símbolo</label>
                                     <input aria-label="Activo / Símbolo"
                                         type="text"
-                                        value={symbol}
+                                        value={symbol} maxLength={10}
                                         onChange={(e) => setSymbol(e.target.value.toUpperCase())}
                                         className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 text-lg font-bold outline-none focus:border-indigo-500 transition-colors"
                                         placeholder="Ej: BTC, ETH, USDT, BNB"
