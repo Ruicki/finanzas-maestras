@@ -3,6 +3,7 @@ import { requireAuth } from '@/lib/auth-utils';
 import { createExpense } from '@/app/actions/budget/expenses';
 import { validate, quickExpenseSchema } from '@/lib/validators/schemas';
 import { reportError } from '@/lib/logger';
+import { esErrorDeBaseDeDatos } from '@/lib/db-errors';
 
 /**
  * Alta rápida de un gasto desde el widget/app móvil: se registra como un
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
         if (error instanceof Error && (error.message === 'No autenticado' || error.message === 'Sesión inválida')) {
             return NextResponse.json({ error: error.message }, { status: 401 });
         }
-        if (error instanceof Error) {
+        // Un error de base de datos no se le muestra al cliente: su mensaje
+        // trae detalles de la consulta. Va a reportError y sale como 500.
+        if (error instanceof Error && !esErrorDeBaseDeDatos(error)) {
             // Mensajes como "Saldo insuficiente..." o "Cuenta bloqueada..." son
             // para mostrarle al usuario tal cual, no errores de servidor.
             return NextResponse.json({ error: error.message }, { status: 422 });
