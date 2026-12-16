@@ -8,7 +8,7 @@
  */
 
 import { getSubscriptionStatus } from './subscription-status';
-import { businessToday } from './dates';
+import { businessMonthKey, businessToday } from './dates';
 
 export interface PresupuestoDelMes {
     year: number;
@@ -48,6 +48,11 @@ export function limiteDelMes(
     return delMes ? Number(delMes.limit) : Number(categoria.monthlyLimit) || 0;
 }
 
+/** "YYYY-MM" de un mes (0-11), en el formato de `businessMonthKey`. */
+export function claveDeMes(month0: number, year: number): string {
+    return `${year}-${String(month0 + 1).padStart(2, '0')}`;
+}
+
 /** El mes anterior a uno dado, con el año corregido si cruza enero. */
 export function mesAnterior(month0: number, year: number): { month0: number; year: number } {
     return month0 === 0 ? { month0: 11, year: year - 1 } : { month0: month0 - 1, year };
@@ -66,8 +71,9 @@ function gastadoEn(
             // Una plantilla recurrente tampoco: no mueve dinero al crearse,
             // solo lo hace la copia real que genera cada ciclo.
             if (g.categoryId !== categoriaId || g.isProjected || g.isRecurring) return false;
-            const fecha = new Date(g.createdAt);
-            return fecha.getMonth() === month0 && fecha.getFullYear() === year;
+            // Mes de Panamá, no el del proceso: con getMonth() un gasto de las
+            // 21:00 del día 30 caía en el mes siguiente en el servidor (UTC).
+            return businessMonthKey(g.createdAt) === claveDeMes(month0, year);
         })
         .reduce((suma, g) => suma + Number(g.amount), 0);
 }

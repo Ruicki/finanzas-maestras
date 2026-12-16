@@ -207,3 +207,19 @@ describe('montoPendienteEsteMes', () => {
         expect(montoPendienteEsteMes([], hoy)).toBe(0);
     });
 });
+
+describe('mes de Panamá al agrupar gastos', () => {
+    it('un gasto del 28 de febrero a las 21:00 de Panamá (1 de marzo, 02:00 UTC) es de febrero', () => {
+        // Con getMonth() en el servidor (UTC) caía en marzo: inflaba lo gastado
+        // de marzo y el arrastre de febrero salía más alto de lo debido.
+        const nocheDeFebrero = new Date('2026-03-01T02:00:00Z');
+        const [estado] = estadoDeCategorias(
+            [comida],
+            [{ categoryId: 1, amount: 70, createdAt: nocheDeFebrero }],
+            [{ categoryId: 1, amount: 70, createdAt: nocheDeFebrero }],
+            MES, AÑO,
+        );
+        expect(estado.gastado).toBe(0);
+        expect(estado.arrastre).toBe(330); // 400 de febrero - 70
+    });
+});
