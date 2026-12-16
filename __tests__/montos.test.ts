@@ -56,3 +56,20 @@ describe('assertOpcionalEnRango', () => {
         }
     });
 });
+
+describe('límites de los montos', () => {
+    const { assertMontoPositivo, assertMontoNoNegativo, MONTO_MAXIMO } = jest.requireActual('@/lib/montos');
+
+    it('acepta el máximo que cabe en la base y rechaza lo que no cabe', () => {
+        expect(() => assertMontoPositivo(MONTO_MAXIMO)).not.toThrow();
+        expect(() => assertMontoPositivo(100_000_000)).toThrow('demasiado alto');
+        expect(() => assertMontoNoNegativo(1e12)).toThrow('demasiado alto');
+    });
+
+    it('un monto positivo de menos de medio centavo cuenta como cero', () => {
+        expect(() => assertMontoPositivo(0.001)).toThrow('mayor a cero');
+        expect(() => assertMontoPositivo(0.004)).toThrow('mayor a cero');
+        expect(() => assertMontoPositivo(0.005)).not.toThrow();
+        expect(() => assertMontoPositivo(0.01)).not.toThrow();
+    });
+});

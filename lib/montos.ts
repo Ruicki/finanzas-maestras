@@ -9,16 +9,27 @@ import { ErrorDeUsuario } from '@/lib/error-usuario';
  * `createExpense`/`updateExpense` ni siquiera tenían una: un gasto negativo
  * sumaba dinero a la cuenta.
  */
+/**
+ * El monto más alto que cabe en las columnas de dinero (`Decimal(10, 2)`).
+ * Uno mayor hacía fallar a Postgres por desbordamiento y la persona veía un
+ * error genérico en vez de saber qué pasaba.
+ */
+export const MONTO_MAXIMO = 99_999_999.99;
+const MENSAJE_MAXIMO = 'El monto es demasiado alto (máximo $99,999,999.99)';
+
 export function assertMontoPositivo(monto: unknown, mensaje = 'El monto debe ser mayor a cero'): asserts monto is number {
-    if (typeof monto !== 'number' || !Number.isFinite(monto) || monto <= 0) {
+    // Menos de medio centavo se guardaría como $0.00: también cuenta como cero.
+    if (typeof monto !== 'number' || !Number.isFinite(monto) || Math.round(monto * 100) < 1) {
         throw new ErrorDeUsuario(mensaje);
     }
+    if (monto > MONTO_MAXIMO) throw new ErrorDeUsuario(MENSAJE_MAXIMO);
 }
 
 export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no puede ser negativo'): asserts monto is number {
     if (typeof monto !== 'number' || !Number.isFinite(monto) || monto < 0) {
         throw new ErrorDeUsuario(mensaje);
     }
+    if (monto > MONTO_MAXIMO) throw new ErrorDeUsuario(MENSAJE_MAXIMO);
 }
 
 /**
