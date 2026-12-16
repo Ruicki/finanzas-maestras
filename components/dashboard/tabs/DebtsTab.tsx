@@ -31,6 +31,7 @@ import {
     cuentaPreferidaParaPagar,
 } from '@/lib/debts';
 import { mensajeDeError } from '@/lib/error-usuario';
+import { formatMoney } from '@/lib/utils';
 
 type DebtsTabProps = {
     creditCards: CreditCard[];
@@ -382,7 +383,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
         toast.promise(payLoan(loan.id, amount, candidate.id).then(() => onUpdate()), {
             loading: 'Procesando Abono Rápido...',
-            success: `Abonados $${amount} a ${loan.name}`,
+            success: `Abonaste ${formatMoney(amount)} a ${loan.name}`,
             error: (error) => mensajeDeError(error, 'Error al abonar'),
         });
     }
