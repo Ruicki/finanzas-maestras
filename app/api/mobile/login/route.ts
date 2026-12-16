@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { prisma } from '@/lib/prisma';
 import { signSession } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { normalizarCorreo } from '@/lib/email';
+import { buscarPerfilPorCorreo } from '@/lib/perfil-por-correo';
 import { validate, loginSchema } from '@/lib/validators/schemas';
 import { reportError } from '@/lib/logger';
 
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     }
     const { email, password } = validation.data;
 
-    const rateLimit = await checkRateLimit(`login:${email}`);
+    const rateLimit = await checkRateLimit(`login:${normalizarCorreo(email)}`);
     if (!rateLimit.allowed) {
         return NextResponse.json(
             { error: `Demasiados intentos. Intenta de nuevo en ${Math.ceil(rateLimit.retryAfterMs / 60000)} minutos` },
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     try {
-        const profile = await prisma.profile.findUnique({ where: { email } });
+        const profile = await buscarPerfilPorCorreo(email);
         if (!profile || !profile.password) {
             return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
         }

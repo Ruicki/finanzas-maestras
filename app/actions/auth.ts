@@ -10,6 +10,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { signSession, verifySession, requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { normalizarCorreo } from '@/lib/email';
+import { buscarPerfilPorCorreo, correoEnUso } from '@/lib/perfil-por-correo';
 import { validate, authSchema, claimSchema } from '@/lib/validators/schemas';
 import { z } from 'zod';
 
@@ -25,15 +27,13 @@ export async function login(formData: FormData) {
         return { error: 'Por favor ingrese correo y contraseña' };
     }
 
-    const rateLimit = await checkRateLimit(`login:${email}`);
+    const rateLimit = await checkRateLimit(`login:${normalizarCorreo(email)}`);
     if (!rateLimit.allowed) {
         return { error: `Demasiados intentos. Intenta de nuevo en ${Math.ceil(rateLimit.retryAfterMs / 60000)} minutos` };
     }
 
     try {
-        const profile = await prisma.profile.findUnique({
-            where: { email },
-        });
+        const profile = await buscarPerfilPorCorreo(email);
 
         if (!profile || !profile.password) {
             return { error: 'Credenciales inválidas' };
@@ -75,7 +75,7 @@ export async function logout() {
 
 export async function register(formData: FormData) {
     const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
+    const email = normalizarCorreo((formData.get('email') as string) ?? '');
     const password = formData.get('password') as string;
 
     const validation = validate(authSchema, { name, email, password });
@@ -87,8 +87,7 @@ export async function register(formData: FormData) {
     }
 
     try {
-        const existing = await prisma.profile.findUnique({ where: { email } });
-        if (existing) return { error: 'Este correo ya está registrado' };
+        if (await correoEnUso(email)) return { error: 'Este correo ya está registrado' };
 
         const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
@@ -128,7 +127,8 @@ export async function register(formData: FormData) {
 
 export async function updateProfile(profileId: number, formData: FormData) {
     const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
+    const correoEscrito = formData.get('email') as string;
+    const email = correoEscrito ? normalizarCorreo(correoEscrito) : correoEscrito;
     const password = formData.get('password') as string;
     const currentPassword = formData.get('currentPassword') as string;
 
@@ -150,8 +150,7 @@ export async function updateProfile(profileId: number, formData: FormData) {
         if (name) data.name = name;
         if (email) {
             // Verificar unicidad si el correo cambia
-            const existing = await prisma.profile.findUnique({ where: { email } });
-            if (existing && existing.id !== profileId) return { error: 'Este correo ya está en uso' };
+            if (await correoEnUso(email, profileId)) return { error: 'Este correo ya está en uso' };
             data.email = email;
         }
         if (password) {
@@ -213,7 +212,8 @@ export async function generateAccessCode(profileId: number) {
 
 export async function claimProfile(formData: FormData) {
     const rawCode = formData.get('code') as string;
-    const email = formData.get('email') as string;
+    const correoEscrito = formData.get('email') as string;
+    const email = correoEscrito ? normalizarCorreo(correoEscrito) : correoEscrito;
     const password = formData.get('password') as string;
 
     if (!rawCode || !email || !password) {
@@ -243,8 +243,7 @@ export async function claimProfile(formData: FormData) {
         }
 
         // verificar unicidad del correo (a menos que sea el mismo perfil)
-        const existingEmail = await prisma.profile.findUnique({ where: { email } });
-        if (existingEmail && existingEmail.id !== profile.id) {
+        if (await correoEnUso(email, profile.id)) {
             return { error: 'Este correo ya está en uso por otro usuario.' };
         }
 
