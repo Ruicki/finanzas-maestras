@@ -33,3 +33,26 @@ describe('assertMontoNoNegativo', () => {
         expect(() => assertMontoNoNegativo(NaN)).toThrow();
     });
 });
+
+import { assertOpcionalEnRango } from '@/lib/montos';
+
+describe('assertOpcionalEnRango', () => {
+    const tasa = (v: unknown) => assertOpcionalEnRango(v, 0, 100, 'La tasa debe estar entre 0 y 100');
+
+    it('sin valor no comprueba nada', () => {
+        expect(() => tasa(null)).not.toThrow();
+        expect(() => tasa(undefined)).not.toThrow();
+    });
+
+    it('acepta valores dentro del rango, incluidos los extremos', () => {
+        expect(() => tasa(0)).not.toThrow();
+        expect(() => tasa(6.25)).not.toThrow();
+        expect(() => tasa(100)).not.toThrow();
+    });
+
+    it('rechaza fuera de rango, NaN e Infinity', () => {
+        for (const malo of [-0.5, 100.01, NaN, Infinity, '5']) {
+            expect(() => tasa(malo)).toThrow('La tasa debe estar entre 0 y 100');
+        }
+    });
+});

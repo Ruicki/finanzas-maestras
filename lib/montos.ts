@@ -18,3 +18,16 @@ export function assertMontoNoNegativo(monto: unknown, mensaje = 'El monto no pue
         throw new Error(mensaje);
     }
 }
+
+/**
+ * Para campos opcionales (tasas, cuotas, cargos): sin valor (`null` o
+ * `undefined`) no se comprueba; si lo hay, tiene que ser un número finito
+ * dentro del rango. Postgres guarda NaN en columnas numeric sin protestar,
+ * así que un NaN que se colaba quedaba guardado.
+ */
+export function assertOpcionalEnRango(valor: unknown, min: number, max: number, mensaje: string): void {
+    if (valor === null || valor === undefined) return;
+    if (typeof valor !== 'number' || !Number.isFinite(valor) || valor < min || valor > max) {
+        throw new Error(mensaje);
+    }
+}

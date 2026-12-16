@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from "@/lib/prisma";
-import { assertMontoPositivo } from '@/lib/montos';
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango } from '@/lib/montos';
 import { Account } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { toNum, toNumOrNull } from './budget/serializers';
@@ -24,8 +24,22 @@ export type CreateLoanInput = {
     startDate?: Date;
 }
 
+// Solo montos y tasas: el loanSchema de lib/validators no se puede usar tal
+// cual porque exige prestamista y plazo > 0, y un préstamo de un amigo sin
+// interés se guarda legítimamente con plazo 0 y sin prestamista.
+function validarMontosDePrestamo(data: Partial<CreateLoanInput>) {
+    if (data.totalAmount !== undefined) assertMontoPositivo(data.totalAmount, 'El monto del préstamo debe ser mayor a cero');
+    if (data.currentBalance !== undefined) assertMontoNoNegativo(data.currentBalance, 'El saldo del préstamo no puede ser negativo');
+    // Tope = columna Decimal(6,2). No 100: un préstamo informal al 10 % mensual
+    // se guarda como 120 % anual y es legítimo.
+    assertOpcionalEnRango(data.interestRate, 0, 9999.99, 'La tasa de interés no puede ser negativa');
+    assertOpcionalEnRango(data.monthlyPayment, 0, 999999999, 'La cuota mensual no puede ser negativa');
+    assertOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe estar entre 1 y 31');
+}
+
 export async function createLoan(data: CreateLoanInput) {
     await requireOwnership(data.profileId);
+    validarMontosDePrestamo({ ...data, interestRate: data.interestRate || 0, monthlyPayment: data.monthlyPayment || 0 });
     const loan = await prisma.loan.create({
         data: {
             name: data.name,
@@ -57,6 +71,7 @@ export async function updateLoan(id: number, data: Partial<CreateLoanInput>) {
     const existing = await prisma.loan.findUnique({ where: { id } });
     if (!existing) throw new Error('Préstamo no encontrado');
     await requireOwnership(existing.profileId);
+    validarMontosDePrestamo(data);
 
     await prisma.loan.update({
         where: { id },
