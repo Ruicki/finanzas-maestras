@@ -1,15 +1,16 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { getProfileById } from '@/app/actions/budget';
 import { logout, stopImpersonation } from '@/app/actions/auth';
 import { ensureProfileIntegrity } from '@/app/actions/onboarding';
 import MonthSelector from '@/components/dashboard/MonthSelector';
 import ExportMenu from '@/components/dashboard/ExportMenu';
+import KpiCard from '@/components/dashboard/KpiCard';
 import { ProfileWithData } from '@/types';
 import { SettingsIcon, LogOutIcon, EyeIcon, EyeOffIcon, WalletIcon, TrendingUpIcon, DollarSignIcon, CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
-import { Briefcase, Landmark, Target } from 'lucide-react';
+import { Briefcase, Landmark, Target, Receipt, PieChart } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from 'sonner';
 import { formatMoney } from '@/lib/utils';
@@ -54,6 +55,17 @@ function toValidTab(tab: string | null): ValidTab {
     if (tab === 'insights') return 'budgets';
     return (VALID_TABS as readonly string[]).includes(tab ?? '') ? (tab as ValidTab) : 'accounts';
 }
+
+// Pestañas del dashboard, en orden. "budgets" se muestra como "Panorama"
+// (Presupuesto + Análisis fusionados, pedido del usuario).
+const DASHBOARD_TABS: { id: ValidTab; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
+    { id: 'accounts', label: 'Cuentas', Icon: Landmark },
+    { id: 'incomes', label: 'Ingresos', Icon: DollarSignIcon },
+    { id: 'expenses', label: 'Gastos', Icon: Receipt },
+    { id: 'goals', label: 'Metas', Icon: Target },
+    { id: 'debts', label: 'Deudas', Icon: CardIcon },
+    { id: 'budgets', label: 'Panorama', Icon: PieChart },
+];
 
 export default function BudgetDashboard({ initialProfile, isImpersonating = false, reparacionPendiente = false }: BudgetDashboardProps) {
     const router = useRouter();
@@ -226,7 +238,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
         <div className={`w-full max-w-[1400px] mx-auto space-y-6 md:space-y-10 px-4 py-5 sm:px-6 md:p-10 lg:p-12 pb-32 ${isPrivateMode ? 'private-mode' : ''}`}>
             {/* IMPERSONATION BANNER */}
             {isImpersonating && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-5 duration-300">
+                <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-5 duration-300">
                     <div className="bg-indigo-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-4 border border-indigo-400">
                         <div className="flex items-center gap-2">
                             <EyeIcon size={18} />
@@ -341,102 +353,80 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
             {/* DASHBOARD CONTENT */}
             {activeProfile ? (
                 <>
-                    {/* KPI CARDS */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {/* 1. Cash Available */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <WalletIcon className="w-20 h-20 text-indigo-600 dark:text-indigo-400" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Dinero disponible</p>
-                            <p className={`font-accent text-3xl md:text-4xl tabular-nums relative z-10 blur-sensitive ${balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-500'}`}>
-                                {formatMoney(balance)}
-                            </p>
-                            <div className="mt-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
-                                {bankBalance > 0 && <span className="text-indigo-600 dark:text-indigo-400">Banco {formatMoney(bankBalance)}</span>}
-                                {cashBalance > 0 && <span className="text-emerald-600 dark:text-emerald-400">Efectivo {formatMoney(cashBalance)}</span>}
-                                {walletBalance > 0 && <span className="text-zinc-600 dark:text-zinc-400">Billetera {formatMoney(walletBalance)}</span>}
-                            </div>
-                        </div>
+                    {/* KPI CARDS — 2×2 en móvil (las dos de saldo a lo ancho),
+                        4 columnas en escritorio. Las cifras se calculan arriba;
+                        KpiCard solo las presenta. */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+                        <KpiCard
+                            hero
+                            className="col-span-2 lg:col-span-1"
+                            label="Dinero disponible"
+                            value={formatMoney(balance)}
+                            valueClassName={balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-600 dark:text-red-400'}
+                            icon={<WalletIcon className="w-4 h-4" />}
+                        >
+                            {bankBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Banco <span className="blur-sensitive">{formatMoney(bankBalance)}</span></span>}
+                            {cashBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Efectivo <span className="blur-sensitive">{formatMoney(cashBalance)}</span></span>}
+                            {walletBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Billetera <span className="blur-sensitive">{formatMoney(walletBalance)}</span></span>}
+                        </KpiCard>
 
-                        {/* 2. Net Worth */}
-                        <div className="bg-surface dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <TrendingUpIcon className={`w-20 h-20 ${netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`} />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Patrimonio Neto</p>
-                            <p className={`font-accent text-3xl md:text-4xl tabular-nums relative z-10 blur-sensitive ${netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
-                                {formatMoney(netWorth)}
-                            </p>
-                            <div className="mt-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
-                                <span className="text-emerald-600 dark:text-emerald-400">Ingresos {formatMoney(totalMonthlyIncome)}</span>
-                                <span className="text-zinc-300 dark:text-zinc-600">vs</span>
-                                <span className="text-red-400">Gastos {formatMoney(totalExpenses)}</span>
-                                <span className="text-zinc-300 dark:text-zinc-600">vs</span>
-                                <span className="text-amber-400">Deudas {formatMoney(totalCreditDebt)}</span>
-                            </div>
-                        </div>
+                        <KpiCard
+                            hero
+                            className="col-span-2 lg:col-span-1"
+                            label="Patrimonio neto"
+                            value={formatMoney(netWorth)}
+                            valueClassName={netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
+                            icon={<TrendingUpIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Cuentas y metas menos deudas</span>
+                        </KpiCard>
 
-                        {/* 3. Monthly Income (Filtered) */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <DollarSignIcon className="w-20 h-20 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Ingresos (Mes)</p>
-                            <p className="font-accent text-3xl md:text-4xl tabular-nums text-emerald-600 dark:text-emerald-400 relative z-10 blur-sensitive">
-                                +{formatMoney(totalMonthlyIncome)}
-                            </p>
-                        </div>
+                        <KpiCard
+                            label="Ingresos del mes"
+                            value={`+${formatMoney(totalMonthlyIncome)}`}
+                            valueClassName="text-emerald-600 dark:text-emerald-400"
+                            icon={<DollarSignIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Gastos <span className="text-red-600 dark:text-red-400 blur-sensitive">{formatMoney(totalExpenses)}</span></span>
+                        </KpiCard>
 
-                        {/* 4. Total Debt */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <TrendingUpIcon className="w-20 h-20 text-red-500" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Deuda Total</p>
-                            <p className="font-accent text-3xl md:text-4xl tabular-nums text-red-500 relative z-10 blur-sensitive">
-                                -{formatMoney(totalCreditDebt)}
-                            </p>
-                        </div>
+                        <KpiCard
+                            label="Deuda total"
+                            value={`-${formatMoney(totalCreditDebt)}`}
+                            valueClassName="text-red-600 dark:text-red-400"
+                            icon={<CardIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Tarjetas y préstamos</span>
+                        </KpiCard>
                     </div>
 
-                    {/* TABS NAVIGATION */}
-                    <div className="bg-surface dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 backdrop-blur-xl relative md:sticky md:top-6 z-40 mb-8 md:mb-0 shadow-xl shadow-zinc-200/50 dark:shadow-none mx-auto max-w-5xl">
-                        <div className="grid grid-cols-3 md:flex md:justify-between gap-1">
-                            {/* Accounts */}
-                            <button onClick={() => updateTab('accounts')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'accounts' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <Landmark className="lucide-animated" size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Cuentas</span>
-                            </button>
-                            {/* Incomes */}
-                            <button onClick={() => updateTab('incomes')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'incomes' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <DollarSignIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Ingresos</span>
-                            </button>
-                            {/* Expenses */}
-                            <button onClick={() => updateTab('expenses')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'expenses' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <TrendingUpIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Gastos</span>
-                            </button>
-                            {/* Goals */}
-                            <button onClick={() => updateTab('goals')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'goals' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <Target className="lucide-animated" size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Metas</span>
-                            </button>
-                            {/* Debts */}
-                            <button onClick={() => updateTab('debts')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'debts' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <CardIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Deudas</span>
-                            </button>
-                            {/* Budgets + Insights fusionados (pedido del usuario: se
-                                percibían como pestañas redundantes). Análisis vive
-                                ahora como una sub-pestaña dentro de este tab. */}
-                            <button onClick={() => updateTab('budgets')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'budgets' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <TrendingUpIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Panorama</span>
-                            </button>
-                        </div>
-                    </div>
+                    {/* TABS NAVIGATION — barra inferior fija en móvil (al alcance
+                        del pulgar, sin tener que volver arriba), píldora fija
+                        arriba en escritorio. */}
+                    <nav
+                        aria-label="Secciones"
+                        className="fixed inset-x-0 bottom-0 z-40 max-md:mb-0! border-t border-zinc-200 dark:border-zinc-800 bg-surface/95 dark:bg-zinc-900/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:sticky md:top-4 md:bottom-auto md:inset-x-auto md:mx-auto md:max-w-5xl md:rounded-2xl md:border md:p-1.5 md:shadow-lg md:shadow-zinc-900/5"
+                    >
+                        <ul className="grid grid-cols-6 md:flex md:gap-1">
+                            {DASHBOARD_TABS.map(({ id, label, Icon }) => {
+                                const activo = activeTab === id;
+                                return (
+                                    <li key={id} className="md:flex-1">
+                                        <button
+                                            onClick={() => updateTab(id)}
+                                            aria-current={activo ? 'page' : undefined}
+                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-indigo-600 md:dark:text-white md:shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
+                                        >
+                                            <span className={`inline-flex items-center justify-center h-7 w-12 md:w-auto md:h-auto rounded-full transition-colors ${activo ? 'bg-indigo-600/12 dark:bg-indigo-400/15 md:bg-transparent md:dark:bg-transparent' : ''}`}>
+                                                <Icon size={18} />
+                                            </span>
+                                            <span className={`text-[10px] md:text-sm tracking-tight ${activo ? 'font-bold' : 'font-semibold'}`}>{label}</span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </nav>
 
                     {/* TABS CONTENT */}
                     <div className="min-h-[500px]">

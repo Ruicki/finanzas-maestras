@@ -71,7 +71,7 @@ export default async function Home() {
   return (
     <>
       {aplicarTema && <script dangerouslySetInnerHTML={{ __html: aplicarTema }} />}
-    <main className="flex min-h-screen flex-col items-center py-6 md:py-12 px-2 md:px-4">
+    <main className="flex min-h-screen flex-col items-center md:py-4 md:px-4">
       <BudgetDashboard
         initialProfile={profile as unknown as ProfileWithData}
         isImpersonating={isImpersonating}

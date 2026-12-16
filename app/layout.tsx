@@ -88,7 +88,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <ColorThemeProvider>
-            <Toaster richColors />
+            <Toaster richColors mobileOffset={{ bottom: 88 }} />
             <ServiceWorkerRegister />
             {children}
           </ColorThemeProvider>
