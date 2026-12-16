@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoNoNegativo, assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import {logger, reportError } from '@/lib/logger';
@@ -21,7 +22,7 @@ export async function createAccount(
     isDefault: boolean = false,
 ) {
     await requireOwnership(profileId);
-    if (balance < 0) throw new Error('El saldo no puede ser negativo');
+    assertMontoNoNegativo(balance, 'El saldo no puede ser negativo');
     const account = await prisma.account.create({
         data: { name, type, balance, profileId, lockDate, purpose, symbol: symbol || null, isDefault },
     });
@@ -33,8 +34,7 @@ export async function updateAccount(
     id: number,
     data: { name?: string; type?: string; balance?: number; lockDate?: Date | null; purpose?: string; symbol?: string | null },
 ) {
-    if (data.balance !== undefined && data.balance < 0)
-        throw new Error('El saldo no puede ser negativo');
+    if (data.balance !== undefined) assertMontoNoNegativo(data.balance, 'El saldo no puede ser negativo');
     const account = await prisma.account.findUnique({ where: { id } });
     if (!account) throw new Error('Cuenta no encontrada');
     await requireOwnership(account.profileId);
@@ -60,7 +60,7 @@ export async function adjustAccountBalance(
     newBalance: number,
     reason: string,
 ) {
-    if (newBalance < 0) throw new Error('El saldo no puede ser negativo');
+    assertMontoNoNegativo(newBalance, 'El saldo no puede ser negativo');
 
     await prisma.$transaction(async (tx) => {
         const account = await tx.account.findUnique({ where: { id: accountId } });
@@ -260,8 +260,7 @@ export async function createTransfer(
 ) {
     if (sourceAccountId === destinationAccountId)
         throw new Error('No puedes transferir a la misma cuenta');
-    if (amount <= 0)
-        throw new Error('El monto debe ser mayor a cero');
+    assertMontoPositivo(amount);
 
     const sourceAccount = await prisma.account.findUnique({
         where: { id: sourceAccountId },

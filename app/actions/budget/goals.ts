@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoPositivo } from '@/lib/montos';
 import { Goal } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
@@ -255,7 +256,7 @@ export async function handleGoalTransaction(
     const goal = await prisma.goal.findUnique({ where: { id: goalId } });
     if (!goal) throw new Error('Meta no encontrada');
     await requireOwnership(goal.profileId);
-    if (amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    assertMontoPositivo(amount);
 
     const updatedGoal = await prisma.$transaction(async (tx) => {
         if (type === 'DEPOSIT') {

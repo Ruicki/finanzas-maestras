@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
@@ -21,7 +22,7 @@ export interface CreateIncomeInput {
 
 export async function createIncome(data: CreateIncomeInput) {
     await requireOwnership(data.profileId);
-    if (data.amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    assertMontoPositivo(data.amount);
 
     if (data.accountId) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });

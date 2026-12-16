@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from "@/lib/prisma";
+import { assertMontoPositivo } from '@/lib/montos';
 import { Account } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { toNum, toNumOrNull } from './budget/serializers';
@@ -126,7 +127,7 @@ export async function deleteLoan(id: number) {
 }
 
 export async function payLoan(loanId: number, amount: number, sourceAccountId?: number | null) {
-    if (amount <= 0) throw new Error("El monto debe ser positivo");
+    assertMontoPositivo(amount, "El monto debe ser positivo");
 
     const loan = await prisma.loan.findUnique({ where: { id: loanId } });
     if (!loan) throw new Error("Préstamo no encontrado");

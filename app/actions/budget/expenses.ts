@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoPositivo } from '@/lib/montos';
 import { Account } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
@@ -106,6 +107,8 @@ export interface CreateExpenseInput {
 
 export async function createExpense(data: CreateExpenseInput) {
     await requireOwnership(data.profileId);
+    // Antes sin comprobación: un monto negativo sumaba dinero a la cuenta.
+    assertMontoPositivo(data.amount);
     const isProjected = data.isProjected ?? false;
     // La plantilla de una suscripción/gasto recurrente es solo una definición
     // ("esto se cobra el día X de cada ciclo"): no es ella misma un cobro, así
@@ -192,6 +195,7 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
     const oldExpense = await prisma.expense.findUnique({ where: { id } });
     if (!oldExpense) throw new Error('Gasto no encontrado');
     await requireOwnership(oldExpense.profileId);
+    if (data.amount !== undefined) assertMontoPositivo(data.amount);
 
     const newAmount = data.amount !== undefined ? data.amount : Number(oldExpense.amount);
     const newAccountId = data.accountId !== undefined ? data.accountId : oldExpense.accountId;

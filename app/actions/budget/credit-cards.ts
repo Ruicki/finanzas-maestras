@@ -1,6 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { serializeCreditCard, toNum } from './serializers';
 import {logger, reportError } from '@/lib/logger';
@@ -102,7 +103,7 @@ export async function deleteCreditCard(id: number) {
 }
 
 export async function payCreditCard(cardId: number, amount: number, accountId: number) {
-    if (amount <= 0) throw new Error('Monto debe ser positivo');
+    assertMontoPositivo(amount, 'Monto debe ser positivo');
 
     const account = await prisma.account.findUnique({ where: { id: accountId } });
     if (!account) throw new Error('Cuenta no encontrada');
