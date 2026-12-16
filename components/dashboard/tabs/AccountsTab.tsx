@@ -7,8 +7,11 @@ type Account = ProfileWithData['accounts'][number];
 import { deleteAccount } from '@/app/actions/budget';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { PlusIcon, WalletIcon, PiggyBankIcon, BanknoteIcon, EyeIcon, PencilIcon, Trash2Icon, LockIcon } from '@animateicons/react/lucide';
-import { ArrowLeftRightIcon, MessageCircleMoreIcon } from '@animateicons/react/lucide';
-import { Landmark } from 'lucide-react';
+import { ArrowLeftRightIcon } from '@animateicons/react/lucide';
+import { Landmark, MoreHorizontal } from 'lucide-react';
+import EmptyState from '@/components/shared/EmptyState';
+import { btnPrimary, btnSecondary, sectionTitle } from '@/components/ui/styles';
+import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import AccountWizard from '@/components/accounts/AccountWizard';
 import TransferModal from '@/components/accounts/TransferModal';
@@ -42,32 +45,41 @@ function AccountMenu({
         function handleClick(e: MouseEvent) {
             if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
         }
+        function handleKey(e: KeyboardEvent) {
+            if (e.key === 'Escape') setOpen(false);
+        }
         document.addEventListener('mousedown', handleClick);
-        return () => document.removeEventListener('mousedown', handleClick);
+        document.addEventListener('keydown', handleKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('keydown', handleKey);
+        };
     }, []);
 
     return (
-        <div ref={ref} className="relative" onClick={e => e.stopPropagation()}>
+        <div ref={ref} className="relative z-20" onClick={e => e.stopPropagation()}>
             <button
                 onClick={() => setOpen(o => !o)}
-                className="p-2 rounded-xl bg-white/15 hover:bg-white/30 text-white transition-all backdrop-blur-md"
-                title="Opciones"
+                className="inline-flex items-center justify-center size-11 rounded-2xl bg-black/5 dark:bg-white/15 hover:bg-black/10 dark:hover:bg-white/25 transition-colors"
+                aria-label={`Opciones de ${account.name}`}
+                aria-haspopup="menu"
+                aria-expanded={open}
             >
-                <MessageCircleMoreIcon className="w-5 h-5" />
+                <MoreHorizontal className="w-5 h-5" />
             </button>
 
             {open && (
-                <div className="absolute right-0 top-10 z-50 w-44 bg-surface dark:bg-zinc-800 rounded-2xl shadow-2xl border border-zinc-100 dark:border-zinc-700 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div role="menu" className="absolute right-0 top-12 z-50 w-48 bg-surface dark:bg-zinc-800 rounded-2xl shadow-2xl border border-zinc-100 dark:border-zinc-700 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                     <button
                         onClick={() => { setOpen(false); onView(); }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                        role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
                     >
                         <EyeIcon className="w-4 h-4 text-indigo-500" />
                         Ver movimientos
                     </button>
                     <button
                         onClick={() => { setOpen(false); onEdit(); }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                        role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
                     >
                         <PencilIcon className="w-4 h-4 text-amber-500" />
                         Editar cuenta
@@ -77,7 +89,7 @@ function AccountMenu({
                             <div className="h-px bg-zinc-100 dark:bg-zinc-700 mx-3" />
                             <button
                                 onClick={() => { setOpen(false); onDelete(); }}
-                                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                             >
                                 <Trash2Icon className="w-4 h-4" />
                                 Eliminar
@@ -122,11 +134,11 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
 
     const getIcon = (type: string) => {
         switch (type) {
-            case 'BANK':    return <Landmark className="w-6 h-6 lucide-animated" />;
-            case 'CASH':    return <BanknoteIcon className="w-6 h-6" />;
-            case 'SAVINGS': return <PiggyBankIcon className="w-6 h-6" />;
-            case 'WALLET':  return <WalletIcon className="w-6 h-6" />;
-            default:        return <WalletIcon className="w-6 h-6" />;
+            case 'BANK':    return <Landmark className="w-5 h-5" />;
+            case 'CASH':    return <BanknoteIcon className="w-5 h-5" />;
+            case 'SAVINGS': return <PiggyBankIcon className="w-5 h-5" />;
+            case 'WALLET':  return <WalletIcon className="w-5 h-5" />;
+            default:        return <WalletIcon className="w-5 h-5" />;
         }
     };
 
@@ -151,10 +163,9 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
     const renderAccountCard = (acc: Account) => (
         <div
             key={acc.id}
-            onClick={() => openModal(acc, 'movements')}
             className={`
-                relative group overflow-hidden rounded-[2.5rem] p-8 shadow-lg
-                hover:shadow-2xl transition-all duration-300 cursor-pointer hover:-translate-y-1
+                relative group rounded-3xl p-5 md:p-6 shadow-sm
+                hover:shadow-lg transition-[box-shadow,transform] duration-200 md:hover:-translate-y-0.5
                 ${acc.type === 'BANK'
                     ? 'bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-600 dark:to-blue-800 text-blue-800 dark:text-white'
                     : ''}
@@ -171,35 +182,49 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
                     ? 'bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white' : ''}
             `}
         >
-            {/* Decoración de fondo */}
-            <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white/20 dark:bg-white/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 -ml-10 -mb-10 w-40 h-40 bg-black/5 dark:bg-black/10 rounded-full blur-3xl pointer-events-none" />
+            {/* Toda la tarjeta abre los movimientos: es un botón real que la
+                cubre (teclado y lector de pantalla incluidos); el menú queda
+                por encima con su propio botón. */}
+            <button
+                type="button"
+                onClick={() => openModal(acc, 'movements')}
+                aria-label={`Ver movimientos de ${acc.name}`}
+                className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-offset-[-4px]"
+            />
 
-            <div className="relative z-10 flex flex-col justify-between h-full min-h-[160px]">
-                {/* Fila superior: ícono + menú */}
-                <div className="flex justify-between items-start">
-                    <div className="p-3 rounded-2xl bg-black/10 dark:bg-white/20 backdrop-blur-md">
+            {/* Decoración de fondo */}
+            <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+                <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white/20 dark:bg-white/10 rounded-full blur-3xl" />
+            </div>
+
+            <div className="relative flex flex-col gap-4 pointer-events-none">
+                {/* Fila superior: ícono + tipo/nombre + menú */}
+                <div className="flex items-center gap-3">
+                    <div aria-hidden="true" className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl bg-black/10 dark:bg-white/20">
                         {getIcon(acc.type)}
                     </div>
-                    <AccountMenu
-                        account={acc}
-                        onView={() => openModal(acc, 'movements')}
-                        onEdit={() => openModal(acc, 'settings')}
-                        onDelete={() => handleDelete(acc.id)}
-                    />
+                    <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+                            {getTypeName(acc.type)}
+                        </p>
+                        <h4 className="text-base md:text-lg font-bold truncate leading-tight">{acc.name}</h4>
+                    </div>
+                    <div className="pointer-events-auto">
+                        <AccountMenu
+                            account={acc}
+                            onView={() => openModal(acc, 'movements')}
+                            onEdit={() => openModal(acc, 'settings')}
+                            onDelete={() => handleDelete(acc.id)}
+                        />
+                    </div>
                 </div>
 
-                {/* Contenido */}
-                <div className="mt-6">
-                    <p className="text-xs font-bold uppercase tracking-widest opacity-70 mb-1">
-                        {getTypeName(acc.type)}
-                    </p>
-                    <h3 className="text-xl font-bold truncate mb-2">{acc.name}</h3>
-                    <p className="text-3xl font-black tracking-tight">
+                <div>
+                    <p className="text-[1.75rem] md:text-3xl font-black tracking-tight tabular-nums leading-none blur-sensitive">
                         {acc.symbol || '$'}{acc.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </p>
                     {acc.lockDate && new Date(acc.lockDate) > new Date() && (
-                        <p className="text-xs mt-2 opacity-70 flex items-center gap-1.5">
+                        <p className="text-xs mt-2 opacity-80 flex items-center gap-1.5">
                             <LockIcon size={12} />
                             Bloqueado hasta {formatEnTimezonaDeNegocio(acc.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
@@ -210,34 +235,30 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
     );
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 pt-6">
+        <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500 md:pt-2">
 
             {/* ── Encabezado ── */}
-            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h2 className="font-title text-2xl font-semibold dark:text-white">Cuentas y Efectivo</h2>
-                    <p className="text-zinc-500 dark:text-zinc-400">
-                        Total disponible:
-                        <span className="ml-2 font-bold text-emerald-600 dark:text-emerald-400 text-xl">
-                            ${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    <h2 className={sectionTitle}>Cuentas y efectivo</h2>
+                    {/* "Total en cuentas" incluye los ahorros; el KPI "Dinero
+                        disponible" de arriba no. Antes los dos se llamaban
+                        "disponible" con cifras distintas. */}
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                        Total en cuentas
+                        <span className="ml-2 font-bold text-base text-emerald-600 dark:text-emerald-400 tabular-nums blur-sensitive">
+                            {formatMoney(totalBalance)}
                         </span>
                     </p>
                 </div>
-                <div className="flex gap-2">
-                    <button
-                        onClick={() => setIsTransferring(true)}
-                        className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-4 py-2 rounded-xl font-bold hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all border border-zinc-200 dark:border-zinc-700"
-                    >
+                <div className="grid grid-cols-2 sm:flex gap-2">
+                    <button onClick={() => setIsTransferring(true)} className={btnSecondary}>
                         <ArrowLeftRightIcon className="w-4 h-4" />
-                        <span className="hidden sm:inline">Transferir</span>
+                        Transferir
                     </button>
-                    <button
-                        onClick={() => setIsCreating(true)}
-                        className="flex items-center gap-2 bg-indigo-600 dark:bg-white text-white dark:text-black px-4 py-2 rounded-xl font-bold hover:opacity-80 transition-all"
-                    >
+                    <button onClick={() => setIsCreating(true)} className={btnPrimary}>
                         <PlusIcon className="w-4 h-4" />
-                        <span className="hidden sm:inline">Nueva Cuenta</span>
-                        <span className="sm:hidden">Nueva</span>
+                        Nueva cuenta
                     </button>
                 </div>
             </div>
@@ -270,51 +291,43 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
 
             {/* ── Sección: Cuentas (SPENDING) ── */}
             {spendingAccounts.length > 0 && (
-                <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-bold text-zinc-700 dark:text-zinc-200">Cuentas</h3>
-                        <span className="text-sm font-bold text-zinc-400">
-                            ${totalSpending.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <section className="space-y-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="text-base font-bold text-zinc-700 dark:text-zinc-200">Cuentas</h3>
+                        <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400 tabular-nums blur-sensitive">
+                            {formatMoney(totalSpending)}
                         </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-5">
                         {spendingAccounts.map(renderAccountCard)}
                     </div>
-                </div>
+                </section>
             )}
 
             {/* ── Sección: Ahorros (SAVINGS) ── */}
             {savingsAccounts.length > 0 && (
-                <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-bold text-zinc-700 dark:text-zinc-200">Ahorros</h3>
-                        <span className="text-sm font-bold text-zinc-400">
-                            ${totalSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <section className="space-y-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="text-base font-bold text-zinc-700 dark:text-zinc-200">Ahorros</h3>
+                        <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400 tabular-nums blur-sensitive">
+                            {formatMoney(totalSavings)}
                         </span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-5">
                         {savingsAccounts.map(renderAccountCard)}
                     </div>
-                </div>
+                </section>
             )}
 
             {/* Estado vacío */}
             {accounts.length === 0 && !isCreating && (
-                <div className="col-span-full py-24 text-center border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-[3rem] bg-zinc-50/50 dark:bg-zinc-900/50">
-                    <div className="w-20 h-20 bg-surface dark:bg-zinc-800 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-                        <Landmark className="w-10 h-10 text-zinc-300 lucide-animated" />
-                    </div>
-                    <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">Sin cuentas activas</h3>
-                    <p className="text-zinc-500 max-w-sm mx-auto mb-6">
-                        Agrega tu primera cuenta bancaria o de efectivo para empezar a llevar el control.
-                    </p>
-                    <button
-                        onClick={() => setIsCreating(true)}
-                        className="px-8 py-3 bg-indigo-600 dark:bg-white text-white dark:text-black rounded-xl font-bold hover:scale-105 transition-transform"
-                    >
-                        Crear Cuenta
-                    </button>
-                </div>
+                <EmptyState
+                    icon={<Landmark className="w-8 h-8" />}
+                    title="Sin cuentas activas"
+                    description="Agrega tu primera cuenta bancaria o de efectivo para empezar a llevar el control."
+                    actionLabel="Crear cuenta"
+                    onAction={() => setIsCreating(true)}
+                />
             )}
         </div>
     );
