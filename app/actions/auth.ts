@@ -10,7 +10,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { signSession, verifySession, requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { validate, authSchema } from '@/lib/validators/schemas';
+import { validate, authSchema, claimSchema } from '@/lib/validators/schemas';
 import { z } from 'zod';
 
 const SESSION_COOKIE = 'auth_session';
@@ -208,6 +208,9 @@ export async function claimProfile(formData: FormData) {
     if (!rawCode || !email || !password) {
         return { error: 'Todos los campos son obligatorios' };
     }
+
+    const datosValidos = validate(claimSchema, { email, password });
+    if (!datosValidos.success) return { error: datosValidos.error };
 
     const rateLimit = await checkRateLimit(`claim:${email}`);
     if (!rateLimit.allowed) {

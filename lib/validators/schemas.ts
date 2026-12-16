@@ -89,6 +89,14 @@ export const authSchema = z.object({
     name: z.string().min(1, 'Nombre requerido').max(100).optional(),
 });
 
+/**
+ * Canje de código de acceso (estrenar perfil o recuperar el acceso). Antes
+ * no validaba nada: se podía fijar "a" como contraseña o un correo mal
+ * escrito, saltándose la política que sí exigen el registro y el cambio de
+ * contraseña desde Ajustes.
+ */
+export const claimSchema = authSchema.pick({ email: true, password: true });
+
 export const loginSchema = z.object({
     email: z.string().email('Correo inválido'),
     password: z.string().min(1, 'Contraseña requerida'),
