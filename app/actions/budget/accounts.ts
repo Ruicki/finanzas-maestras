@@ -131,7 +131,7 @@ export async function deleteAccount(id: number): Promise<void> {
         const nombres = paidExpenses.slice(0, 5).map((e) => e.name).join(', ');
         const resto = paidExpenses.length > 5 ? ' y otros' : '';
         throw new ErrorDeUsuario(
-            `No se puede eliminar esta cuenta: tiene gastos ya pagados (${nombres}${resto}). Reasignalos a otra cuenta o borralos primero, para no perder el registro de ese dinero.`,
+            `No se puede eliminar esta cuenta: tiene gastos ya pagados (${nombres}${resto}). Reasígnalos a otra cuenta o bórralos primero, para no perder el registro de ese dinero.`,
         );
     }
 
