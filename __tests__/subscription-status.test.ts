@@ -79,3 +79,12 @@ describe('"hoy" es el de Panama', () => {
         expect(getSubscriptionStatus(internet)).toBe('PENDING');
     });
 });
+
+describe('mes de creación en Panamá', () => {
+    it('una trimestral creada el 31 de enero a las 21:00 de Panamá cobra en abril, no en mayo', () => {
+        // 21:00 del 31 de enero en Panamá son las 02:00 UTC del 1 de febrero.
+        const trimestral = { dueDate: 15, recurrenceType: 'QUARTERLY', createdAt: '2026-02-01T02:00:00Z' };
+        expect(getMostRecentDueDate(trimestral, d(2026, 4, 20))).toEqual(d(2026, 4, 15));
+        expect(getMostRecentDueDate(trimestral, d(2026, 5, 20))).toEqual(d(2026, 4, 15));
+    });
+});

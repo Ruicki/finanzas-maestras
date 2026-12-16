@@ -6,7 +6,7 @@
  * en enero lo de diciembre no paga enero, y pagar dos dias antes del cobro si
  * paga ese cobro. `graceDays` es la prorroga antes de considerarlo vencido.
  */
-import { clampDayToMonth, businessToday } from './dates';
+import { clampDayToMonth, businessMonthKey, businessToday } from './dates';
 
 export type SubscriptionStatus = 'PAID' | 'PENDING' | 'OVERDUE';
 
@@ -36,6 +36,18 @@ function monthIndex(date: Date): number {
     return date.getFullYear() * 12 + date.getMonth();
 }
 
+/**
+ * Mes de creación en el calendario de Panamá. `createdAt` es un instante real
+ * (no una fecha anclada al mediodía), así que con `getMonth()` una suscripción
+ * creada el 31 de enero a las 21:00 de Panamá figuraba como de febrero en el
+ * cron (que corre en UTC): una trimestral cobraba en may/ago/nov en vez de
+ * abr/jul/oct.
+ */
+function monthIndexDeNegocio(fecha: DateLike): number {
+    const [year, month] = businessMonthKey(fecha).split('-').map(Number);
+    return year * 12 + (month - 1);
+}
+
 function daysBetween(from: Date, to: Date): number {
     return Math.round((atMidnight(to).getTime() - atMidnight(from).getTime()) / DAY_MS);
 }
@@ -50,7 +62,7 @@ function occurrenceInMonth(sub: SubscriptionLike, index: number): Date {
 function hasCharge(sub: SubscriptionLike, index: number): boolean {
     const interval = INTERVALS[sub.recurrenceType || 'MONTHLY'] ?? 1;
     if (interval === 1 || !sub.createdAt) return true;
-    return (((index - monthIndex(new Date(sub.createdAt))) % interval) + interval) % interval === 0;
+    return (((index - monthIndexDeNegocio(sub.createdAt)) % interval) + interval) % interval === 0;
 }
 
 /** Ultimo cobro que cae en `date` o antes. */
@@ -94,7 +106,7 @@ export function getCurrentCycle(sub: SubscriptionLike, today: Date = businessTod
     const previous = getMostRecentDueDate(sub, today);
     const next = getNextDueDate(sub, today);
     // Los cobros de meses anteriores a la creacion no se deben.
-    const owed = !sub.createdAt || monthIndex(previous) >= monthIndex(new Date(sub.createdAt));
+    const owed = !sub.createdAt || monthIndex(previous) >= monthIndexDeNegocio(sub.createdAt);
     if (!owed) return next;
     const nextIsClose = daysBetween(today, next) <= EARLY_PAYMENT_DAYS;
     return nextIsClose && isCyclePaid(sub, previous) ? next : previous;
