@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoPositivo } from '@/lib/montos';
+import { assertEnteroOpcionalEnRango, assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
@@ -26,6 +26,7 @@ export async function createIncome(data: CreateIncomeInput) {
     assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     await requireOwnership(data.profileId);
     assertMontoPositivo(data.amount);
+    assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
@@ -65,6 +66,7 @@ export async function updateIncome(id: number, data: Partial<CreateIncomeInput>)
     if (!oldIncome) throw new ErrorDeUsuario('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);
     if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId !== undefined && data.accountId !== null) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
