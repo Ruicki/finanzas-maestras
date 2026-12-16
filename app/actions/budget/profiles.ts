@@ -3,7 +3,7 @@
 import { prisma } from '@/lib/prisma';
 import { reportError } from '@/lib/logger';
 import { revalidatePath } from 'next/cache';
-import { logAction } from '../audit';
+import { registrarAuditoria } from '@/lib/auditoria';
 import { toNum, toNumOrNull, serializeCreditCard } from './serializers';
 import { requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { COLOR_THEME_IDS, type ColorThemeId } from '@/lib/color-themes';
@@ -170,7 +170,7 @@ export async function createProfile(name: string) {
     const profile = await prisma.profile.create({
         data: { name, ...datosInicialesDelPerfil },
     });
-    await logAction('CREATE_PROFILE', `Nombre: ${name}`, profile.id);
+    await registrarAuditoria('CREATE_PROFILE', `Nombre: ${name}`, profile.id);
     revalidatePath('/');
 }
 
@@ -233,7 +233,7 @@ export async function deleteProfile(id: number) {
 
         await tx.profile.delete({ where: { id } });
     });
-    await logAction('DELETE_PROFILE', `Perfil ID: ${id} eliminado`, id);
+    await registrarAuditoria('DELETE_PROFILE', `Perfil ID: ${id} eliminado`, id);
     revalidatePath('/');
 }
 

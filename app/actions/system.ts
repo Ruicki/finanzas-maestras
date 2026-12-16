@@ -2,7 +2,7 @@
 
 import { getSession } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
-import { logAction } from "./audit";
+import { registrarAuditoria } from '@/lib/auditoria';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 /**
@@ -56,7 +56,7 @@ export async function exportDatabase() {
         }
     };
 
-    await logAction('SYSTEM_BACKUP', 'Compilación completa de base de datos exportada', session);
+    await registrarAuditoria('SYSTEM_BACKUP', 'Compilación completa de base de datos exportada', session);
 
     return JSON.stringify(data, null, 2);
 }
@@ -77,6 +77,6 @@ export async function toggleMaintenanceMode(enabled: boolean) {
     // NOTA: esta funcion todavia NO bloquea el acceso de verdad. No existe un modelo
     // Config ni un chequeo en el middleware que lea este estado -- solo se guarda en el
     // AuditLog. El boton "Modo Mantenimiento" del panel admin hoy es cosmetico.
-    await logAction('SYSTEM_MAINTENANCE', `Modo mantenimiento ${enabled ? 'ACTIVADO' : 'DESACTIVADO'} (no aplicado aun, ver TODO)`, session);
+    await registrarAuditoria('SYSTEM_MAINTENANCE', `Modo mantenimiento ${enabled ? 'ACTIVADO' : 'DESACTIVADO'} (no aplicado aun, ver TODO)`, session);
     return { success: true, mode: enabled };
 }

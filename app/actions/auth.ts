@@ -320,8 +320,8 @@ export async function startImpersonation(targetId: number) {
 
     revalidatePath('/');
     // Dynamic import to break circular dependency auth ↔ audit
-    const { logAction } = await import('./audit');
-    await logAction('IMPERSONATE_START', `Impersonación iniciada para ID: ${targetId}`, targetId);
+    const { registrarAuditoria } = await import('@/lib/auditoria');
+    await registrarAuditoria('IMPERSONATE_START', `Impersonación iniciada para ID: ${targetId}`, targetId);
     return { success: true };
 }
 
