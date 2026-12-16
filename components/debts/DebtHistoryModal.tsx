@@ -105,8 +105,9 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                                             <button
                                                 onClick={() => handleEliminar(pago.id)}
                                                 disabled={eliminandoId !== null}
-                                                className="p-1.5 text-zinc-600 dark:text-zinc-300 hover:text-red-500 rounded-lg transition-colors disabled:opacity-50"
+                                                className="inline-flex items-center justify-center size-11 -my-2 text-zinc-600 dark:text-zinc-300 hover:text-red-500 rounded-lg transition-colors disabled:opacity-50"
                                                 title="Corregir (eliminar este pago)"
+                                                aria-label="Corregir: eliminar este pago"
                                             >
                                                 <Trash2Icon size={14} />
                                             </button>

@@ -295,8 +295,8 @@ export default function DebtWizard({
                                         <div className="flex items-center justify-between ml-1 mb-1">
                                             <label className="text-xs font-bold text-zinc-500 uppercase">Tasa</label>
                                             <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
-                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
+                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                             </div>
                                         </div>
                                         <div className="relative">
@@ -363,8 +363,8 @@ export default function DebtWizard({
                                             <div className="flex items-center justify-between ml-1 mb-1">
                                                 <label className="text-xs font-bold text-zinc-500 uppercase">Tasa Aprox.</label>
                                                 <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
-                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
+                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                                 </div>
                                             </div>
                                             <div className="relative">

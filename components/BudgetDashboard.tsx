@@ -251,7 +251,8 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                                 toast.success("Volviendo a tu perfil...");
                                 router.refresh();
                             }}
-                            className="bg-white text-indigo-600 px-3 py-1 rounded-full text-xs font-black hover:bg-indigo-50 transition-colors"
+                            className="min-h-9 bg-white text-indigo-600 px-4 rounded-full text-xs font-black hover:bg-indigo-50 transition-colors"
+                            aria-label="Salir de la vista de este perfil"
                         >
                             SALIR
                         </button>

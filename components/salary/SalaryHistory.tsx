@@ -232,7 +232,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                     <button
                         onClick={prevPage}
                         disabled={currentPage === 1}
-                        className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+                        className="min-h-11 px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold disabled:opacity-30 disabled:hover:bg-transparent transition-all"
                     >
                         &larr; Anterior
                     </button>
@@ -242,7 +242,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                     <button
                         onClick={nextPage}
                         disabled={currentPage === totalPages}
-                        className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+                        className="min-h-11 px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold disabled:opacity-30 disabled:hover:bg-transparent transition-all"
                     >
                         Siguiente &rarr;
                     </button>
