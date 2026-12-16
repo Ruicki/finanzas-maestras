@@ -159,7 +159,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                             />
                         </div>
                         {sourceAccount && amount && numAmount > Number(sourceAccount.balance) && (
-                            <p className="text-red-500 text-sm font-bold mt-2 flex items-center gap-1">
+                            <p className="text-red-700 dark:text-red-400 text-sm font-bold mt-2 flex items-center gap-1">
                                 Fondos insuficientes (disponible: {formatMontoConSimbolo(Number(sourceAccount.balance), sourceAccount.symbol)})
                             </p>
                         )}
@@ -189,7 +189,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                             {numAmount > 0 && numRate > 0 && (
                                 <div className="bg-white dark:bg-zinc-800 rounded-xl p-3 flex items-center justify-between">
                                     <span className="text-xs font-bold text-zinc-500">Recibirás</span>
-                                    <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                                    <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
                                         {destAccount?.symbol || '$'} {destAmount.toFixed(6)}
                                     </span>
                                 </div>

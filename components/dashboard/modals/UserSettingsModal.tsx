@@ -279,7 +279,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                             className={input}
                         />
                         {passwords.confirm.length > 0 && passwords.confirm !== passwords.new && (
-                            <p className="mt-1.5 ml-1 text-xs font-medium text-red-600 dark:text-red-400">No coincide con la nueva contraseña.</p>
+                            <p className="mt-1.5 ml-1 text-xs font-medium text-red-700 dark:text-red-400">No coincide con la nueva contraseña.</p>
                         )}
                     </div>
                 </section>
@@ -302,7 +302,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                 </section>
 
                 <section aria-labelledby="ajustes-peligro" className="space-y-3 border-t border-red-100 dark:border-red-900/30 pt-5">
-                    <h3 id="ajustes-peligro" className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Zona de peligro</h3>
+                    <h3 id="ajustes-peligro" className="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-400">Zona de peligro</h3>
                     <div className="rounded-2xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-900/10 p-4">
                         <p className="font-bold text-zinc-900 dark:text-red-200">Borrar todos mis datos</p>
                         <p className="text-xs text-zinc-600 dark:text-red-300/80 mt-1 mb-4">

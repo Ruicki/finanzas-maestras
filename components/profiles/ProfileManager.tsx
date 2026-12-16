@@ -154,7 +154,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 bg="bg-blue-50 dark:bg-blue-900/10"
                             />
                             <StatCard
-                                icon={<DollarSignIcon size={18} className="text-emerald-500" />}
+                                icon={<DollarSignIcon size={18} className="text-emerald-700 dark:text-emerald-400" />}
                                 label="Dinero Total"
                                 value={`$${stats.money.toLocaleString()}`}
                                 bg="bg-emerald-50 dark:bg-emerald-900/10"
@@ -243,7 +243,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                 )}
                                             </div>
                                             <p className="text-sm text-zinc-500 font-medium mt-1">
-                                                {profile.email || <span className="text-amber-500 italic flex items-center gap-1"><TriangleAlertIcon size={12} /> Sin correo vinculado</span>}
+                                                {profile.email || <span className="text-amber-700 dark:text-amber-400 italic flex items-center gap-1"><TriangleAlertIcon size={12} /> Sin correo vinculado</span>}
                                             </p>
                                         </div>
                                     </div>
@@ -308,7 +308,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                         toast.error('error' in res ? res.error : 'Error generando código');
                                                     }
                                                 }}
-                                                className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-500 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-amber-100 dark:border-amber-500/20"
+                                                className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-amber-100 dark:border-amber-500/20"
                                             >
                                                 <KeyRoundIcon size={14} />
                                                 <span>Código</span>
@@ -337,7 +337,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                         {Number(profile.id) !== currentIdNum && (
                                             <button
                                                 onClick={() => handleDelete(profile.id)}
-                                                className="flex items-center gap-2 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 text-red-600 dark:text-red-500 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-red-100 dark:border-red-500/20"
+                                                className="flex items-center gap-2 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-red-100 dark:border-red-500/20"
                                             >
                                                 <Trash2Icon size={14} />
                                                 <span>Eliminar</span>

@@ -137,11 +137,11 @@ export default function AccountHistoryModal({
 
     const getIcon = (type: string) => {
         switch (type) {
-            case 'INCOME':       return <ArrowDownLeftIcon className="w-5 h-5 text-emerald-500" />;
-            case 'EXPENSE':      return <ArrowUpRightIcon className="w-5 h-5 text-red-500" />;
-            case 'TRANSFER_IN':  return <ArrowLeftRightIcon className="w-5 h-5 text-emerald-500" />;
-            case 'TRANSFER_OUT': return <ArrowLeftRightIcon className="w-5 h-5 text-red-500" />;
-            case 'SALARY':       return <DollarSignIcon className="w-5 h-5 text-emerald-500" />;
+            case 'INCOME':       return <ArrowDownLeftIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
+            case 'EXPENSE':      return <ArrowUpRightIcon className="w-5 h-5 text-red-700 dark:text-red-400" />;
+            case 'TRANSFER_IN':  return <ArrowLeftRightIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
+            case 'TRANSFER_OUT': return <ArrowLeftRightIcon className="w-5 h-5 text-red-700 dark:text-red-400" />;
+            case 'SALARY':       return <DollarSignIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
             default:             return <RefreshCwIcon className="w-5 h-5 text-zinc-400" />;
         }
     };
@@ -328,8 +328,8 @@ export default function AccountHistoryModal({
                                                 </div>
                                                 <span className={`font-bold tabular-nums text-sm shrink-0 ml-4 ${
                                                     isIncome(tx.type)
-                                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                                        : 'text-red-500 dark:text-red-400'
+                                                        ? 'text-emerald-700 dark:text-emerald-400'
+                                                        : 'text-red-700 dark:text-red-400'
                                                 }`}>
                                                     {isIncome(tx.type) ? '+' : '-'}{formatMoney(tx.amount)}
                                                 </span>
@@ -359,7 +359,7 @@ export default function AccountHistoryModal({
                                     placeholder="Ej: Banco General"
                                 />
                                 {account.isDefault && (
-                                    <p className="text-xs text-amber-500">
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">
                                         El nombre de la cuenta de efectivo no se puede cambiar.
                                     </p>
                                 )}
@@ -393,7 +393,7 @@ export default function AccountHistoryModal({
                                     const isUp = diff > 0;
                                     return (
                                         <div className={`flex items-center gap-1.5 text-xs font-bold mt-1.5 ${
-                                            isUp ? 'text-emerald-600' : 'text-red-500'
+                                            isUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
                                         }`}>
                                             {isUp ? <TrendingUpIcon className="w-3.5 h-3.5" /> : <TrendingDownIcon className="w-3.5 h-3.5" />}
                                             <span>{isUp ? '+' : ''}{diff.toFixed(2)}</span>

@@ -139,7 +139,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                     placeholder={type === 'BANK' ? 'Ej: Banco General' : type === 'WALLET' ? 'Ej: Binance' : 'Nombre...'}
                                     autoFocus
                                 />
-                                {type === 'CASH' && <p className="text-xs text-amber-500">El nombre es fijo para cuentas de efectivo.</p>}
+                                {type === 'CASH' && <p className="text-xs text-amber-700 dark:text-amber-400">El nombre es fijo para cuentas de efectivo.</p>}
                             </div>
 
                             {type === 'WALLET' && (

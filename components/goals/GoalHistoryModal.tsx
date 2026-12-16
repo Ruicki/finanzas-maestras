@@ -44,7 +44,7 @@ export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, on
                             {movimientos.map(tx => (
                                 <div key={tx.id} className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl">
                                     <div className="flex items-center gap-3">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ${tx.type === 'DEPOSIT' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600' : 'bg-red-100 dark:bg-red-500/20 text-red-600'}`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ${tx.type === 'DEPOSIT' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'}`}>
                                             {tx.type === 'DEPOSIT' ? '+' : '-'}
                                         </div>
                                         <div>
@@ -56,7 +56,7 @@ export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, on
                                             </p>
                                         </div>
                                     </div>
-                                    <span className={`font-black text-sm ${tx.type === 'DEPOSIT' ? 'text-emerald-500' : 'text-red-500'}`}>
+                                    <span className={`font-black text-sm ${tx.type === 'DEPOSIT' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                                         {tx.type === 'DEPOSIT' ? '+' : '-'}{formatMoney(tx.amount)}
                                     </span>
                                 </div>

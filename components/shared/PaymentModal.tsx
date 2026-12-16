@@ -125,7 +125,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                                     : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300'
                             }`}
                         >
-                            <p className="text-[10px] font-bold text-emerald-500 uppercase">Total</p>
+                            <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Total</p>
                             <p className="text-sm font-black text-zinc-900 dark:text-white mt-0.5">{formatMoney(card.balance)}</p>
                         </button>
                         <button
@@ -170,7 +170,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                             ))}
                         </select>
                         {selectedAccount && !hasEnoughFunds && (
-                            <p className="text-xs text-red-500 mt-1">Fondos insuficientes</p>
+                            <p className="text-xs text-red-700 dark:text-red-400 mt-1">Fondos insuficientes</p>
                         )}
                     </div>
 

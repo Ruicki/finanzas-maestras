@@ -307,7 +307,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                             {/* Ausencias (solo si > 0) */}
                             {result.absentDays > 0 && (
-                                <div className="flex justify-between text-red-500 dark:text-red-400 pl-4">
+                                <div className="flex justify-between text-red-700 dark:text-red-400 pl-4">
                                     <span>- Ausencias ({result.absentDays} día{result.absentDays > 1 ? 's' : ''})</span>
                                     <span>-{formatMoney(result.gross - result.grossAfterAbsence)}</span>
                                 </div>
@@ -324,13 +324,13 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
 
                             {/* Seguro Social */}
-                            <div className="flex justify-between text-red-600 dark:text-red-400">
+                            <div className="flex justify-between text-red-700 dark:text-red-400">
                                 <span>Seguro Social (9.75%)</span>
                                 <span>-{formatMoney(result.socialSec)}</span>
                             </div>
 
                             {/* Seguro Educativo */}
-                            <div className="flex justify-between text-red-600 dark:text-red-400">
+                            <div className="flex justify-between text-red-700 dark:text-red-400">
                                 <span>Seguro Educativo (1.25%)</span>
                                 <span>-{formatMoney(result.eduIns)}</span>
                             </div>
@@ -370,7 +370,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                                 <span>× Tasa {(result.isrRateUsed * 100).toFixed(0)}%</span>
                                                 <span>{formatMoney(result.annualISRTax)}/año</span>
                                             </div>
-                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-red-600 dark:text-red-400">
+                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-red-700 dark:text-red-400">
                                                 <span>= ISR mensual</span>
                                                 <span>{formatMoney(result.incomeTax)}</span>
                                             </div>
@@ -383,7 +383,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                             {/* Bonos */}
                             {result.bonus > 0 && (
-                                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                                     <span>+ Bonos</span>
                                     <span>+{formatMoney(result.bonus)}</span>
                                 </div>
@@ -394,7 +394,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                 <div className="relative">
                                     <button
                                         onClick={() => setTooltip(tooltip === 'decimo' ? null : 'decimo')}
-                                        className="w-full flex justify-between text-yellow-600 dark:text-yellow-400 font-bold hover:bg-yellow-500/5 rounded-lg px-1 -mx-1 py-1 transition-colors text-left"
+                                        className="w-full flex justify-between text-amber-700 dark:text-amber-400 font-bold hover:bg-yellow-500/5 rounded-lg px-1 -mx-1 py-1 transition-colors text-left"
                                     >
                                         <span className="flex items-center gap-1.5">
                                             + Décimo Tercer Mes 🎁
@@ -412,7 +412,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                                 <span>- Seguro Social (7.25%)</span>
                                                 <span>-{formatMoney(result.decimoGross * 0.0725)}</span>
                                             </div>
-                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-yellow-600 dark:text-yellow-400">
+                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-amber-700 dark:text-amber-400">
                                                 <span>= Décimo neto</span>
                                                 <span>{formatMoney(result.decimo)}</span>
                                             </div>

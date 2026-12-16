@@ -100,7 +100,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                                 />
                                 <Punto
                                     icon={<TrendingUp size={18} />}
-                                    color="text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30"
+                                    color="text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30"
                                     titulo="Tus ingresos"
                                     texto="Con qué cuentas cada mes, para saber cuánto te queda libre."
                                 />
@@ -150,7 +150,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                             <div className="space-y-2 md:space-y-3 mb-2 md:mb-4">
                                 <Punto
                                     icon={<TrendingUp size={18} />}
-                                    color="text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30"
+                                    color="text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30"
                                     titulo="Salario"
                                     texto="Calcula solo las deducciones de ley y el décimo."
                                 />

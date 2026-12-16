@@ -107,7 +107,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                 }`}
                             >
                                 <div className="flex items-center gap-4 w-full md:w-auto">
-                                    <div aria-hidden="true" className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'}`}>
+                                    <div aria-hidden="true" className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'}`}>
                                         <CategoryIcon iconName={item.type === 'SALARY' ? 'Building' : item.icon || 'Wallet'} size={24} />
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                 </div>
 
                                 <div className="flex items-center justify-end w-full md:w-auto gap-2 md:gap-4">
-                                    <span className={`block text-xl font-black tabular-nums blur-sensitive ${isSalary ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-700 dark:text-cyan-400'}`}>
+                                    <span className={`block text-xl font-black tabular-nums blur-sensitive ${isSalary ? 'text-emerald-700 dark:text-emerald-400' : 'text-cyan-700 dark:text-cyan-400'}`}>
                                         {isSalary ? formatMoney(Number(item.netVal)) : formatMoney(Number(item.amount))}
                                     </span>
 
@@ -170,7 +170,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
 
                                     {/* Ausencias */}
                                     {item.absentDays > 0 && (
-                                        <div className="flex justify-between text-red-500 dark:text-red-400 pl-4">
+                                        <div className="flex justify-between text-red-700 dark:text-red-400 pl-4">
                                             <span>- Ausencias ({item.absentDays} día{item.absentDays > 1 ? 's' : ''})</span>
                                             <span>-{formatMoney(Number(item.grossVal) - (Number(item.netVal) - Number(item.bonus) + Number(item.taxes)))}</span>
                                         </div>
@@ -179,13 +179,13 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
 
                                     {/* Seguro Social */}
-                                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                                    <div className="flex justify-between text-red-700 dark:text-red-400">
                                         <span>Seguro Social (9.75%)</span>
                                         <span>-{formatMoney(Number(item.socialSec))}</span>
                                     </div>
 
                                     {/* Seguro Educativo */}
-                                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                                    <div className="flex justify-between text-red-700 dark:text-red-400">
                                         <span>Seguro Educativo (1.25%)</span>
                                         <span>-{formatMoney(Number(item.eduIns))}</span>
                                     </div>
@@ -206,7 +206,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
 
                                     {/* Bonos */}
                                     {Number(item.bonus) > 0 && (
-                                        <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                        <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                                             <span>+ Bonos</span>
                                             <span>+{formatMoney(Number(item.bonus))}</span>
                                         </div>

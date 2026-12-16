@@ -186,7 +186,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     onClick={() => handleTypeSelect('SALARY')}
                     className="p-6 rounded-3xl border-2 border-zinc-100 dark:border-zinc-800 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-all group flex flex-col items-center gap-4"
                 >
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Building2 className="w-8 h-8 lucide-animated" />
                     </div>
                     <div className="text-center">
@@ -212,7 +212,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     onClick={() => handleTypeSelect('CASH')}
                     className="p-6 rounded-3xl border-2 border-zinc-100 dark:border-zinc-800 hover:border-amber-500 dark:hover:border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/10 transition-all group flex flex-col items-center gap-4"
                 >
-                    <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                         <WalletIcon className="w-8 h-8" />
                     </div>
                     <div className="text-center">
@@ -283,7 +283,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                         {type === 'SALARY' && !isEditing && (
                             <div className="bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/30 p-4 rounded-2xl flex items-start gap-3">
-                                <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-full text-emerald-700 dark:text-emerald-400 shrink-0">
                                     <DollarSignIcon className="w-5 h-5" />
                                 </div>
                                 <div className="text-sm text-emerald-800 dark:text-emerald-200">

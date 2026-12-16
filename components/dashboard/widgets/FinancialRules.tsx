@@ -80,7 +80,7 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
         <div className="bg-surface dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col">
             <div className="flex justify-between items-start mb-4">
                 <h3 className="font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-2">
-                    <ShieldCheckIcon size={18} className="text-emerald-500" />
+                    <ShieldCheckIcon size={18} className="text-emerald-700 dark:text-emerald-400" />
                     Fondo Emergencia
                 </h3>
                 <div className="text-[10px] font-bold px-2 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg text-zinc-500">
@@ -116,7 +116,7 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
                 ) : monthsCovered < 6 ? (
                     <div className="bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-200 dark:border-emerald-500/20 rounded-xl p-3">
                         <div className="flex items-start gap-2">
-                            <Target size={14} className="lucide-animated text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+                            <Target size={14} className="lucide-animated text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
                             <div className="text-xs text-emerald-700 dark:text-emerald-300">
                                 <p className="font-bold mb-1">
                                     {monthsMissing > 0 ? `Te faltan ${monthsMissing.toFixed(1)} meses` : '¡Meta alcanzada!'}
@@ -237,7 +237,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
     // ingreso del mes. Umbrales estándar de la industria crediticia (DTI).
     const dtiRatio = (debtsPayment / income) * 100;
     const dtiStatus = dtiRatio <= 36 ? 'healthy' : dtiRatio <= 50 ? 'warning' : 'critical';
-    const dtiColor = dtiStatus === 'healthy' ? 'text-emerald-500' : dtiStatus === 'warning' ? 'text-amber-500' : 'text-red-500';
+    const dtiColor = dtiStatus === 'healthy' ? 'text-emerald-700 dark:text-emerald-400' : dtiStatus === 'warning' ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400';
     const dtiBg = dtiStatus === 'healthy' ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20' : dtiStatus === 'warning' ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/20' : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20';
 
     // Health Score — cuatro factores, documentados uno por uno en la tarjeta
@@ -290,7 +290,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                             tenés guardado de meses anteriores (mismo dato que Fondo de
                             Emergencia: totalCash + totalSavings). */}
                         <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Ahorro este mes</p>
-                        <p className={`text-2xl font-black ${savings >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>{formatMoney(savings)}</p>
+                        <p className={`text-2xl font-black ${savings >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{formatMoney(savings)}</p>
                         <p className="text-[10px] text-zinc-400">{savingsPct.toFixed(0)}% del ingreso · acumulado hasta hoy: {formatMoney(liquidFunds)}</p>
                     </div>
                 </div>
@@ -304,7 +304,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                     usuario). */}
                 <div className="bg-surface dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col items-center text-center">
                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">Score Financiero</p>
-                    <div className={`text-5xl font-black mb-1 ${score >= 80 ? 'text-emerald-500' : score >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+                    <div className={`text-5xl font-black mb-1 ${score >= 80 ? 'text-emerald-700 dark:text-emerald-400' : score >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'}`}>
                         {score}
                     </div>
                     <p className="text-xs text-zinc-400">/100</p>
@@ -321,7 +321,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                         ].map((factor) => (
                             <div key={factor.label} className="flex items-start gap-2">
                                 {factor.ok
-                                    ? <Check size={14} className="text-emerald-500 mt-0.5 shrink-0" />
+                                    ? <Check size={14} className="text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
                                     : <X size={14} className="text-red-400 mt-0.5 shrink-0" />}
                                 <span className={`text-[11px] leading-tight ${factor.ok ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-600 dark:text-zinc-300 font-medium'}`}>
                                     {factor.label}

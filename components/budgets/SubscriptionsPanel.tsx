@@ -69,7 +69,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
 
                     <div className="rounded-3xl bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 md:p-5 shadow-sm">
                         <div className="flex items-center gap-2 mb-2 text-zinc-600 dark:text-zinc-300">
-                            <TrendingDownIcon size={16} className="text-red-500" />
+                            <TrendingDownIcon size={16} className="text-red-700 dark:text-red-400" />
                             <p className="text-[11px] font-bold uppercase tracking-wider">Costo anual</p>
                         </div>
                         <p className="text-2xl md:text-3xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(costeAnual)}</p>
@@ -91,7 +91,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
 
                     <div className="rounded-3xl bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 md:p-5 shadow-sm">
                         <div className="flex items-center gap-2 mb-2 text-zinc-600 dark:text-zinc-300">
-                            <ClockIcon size={16} className="text-amber-500" />
+                            <ClockIcon size={16} className="text-amber-700 dark:text-amber-400" />
                             <p className="text-[11px] font-bold uppercase tracking-wider">Falta este mes</p>
                         </div>
                         <p className="text-2xl md:text-3xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(pendienteEsteMes)}</p>
@@ -167,7 +167,7 @@ export default function SubscriptionsPanel({ suscripciones, totalIngresos, onNue
                                         </div>
                                     </div>
                                     {hasFailedCharge(exp) && (
-                                        <p role="alert" className="mt-2 text-xs font-bold text-red-600 dark:text-red-400">
+                                        <p role="alert" className="mt-2 text-xs font-bold text-red-700 dark:text-red-400">
                                             No se pudo cobrar. Revisa la cuenta: se reintenta cada día.
                                         </p>
                                     )}

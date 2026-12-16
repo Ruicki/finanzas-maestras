@@ -75,10 +75,10 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <TrendingDownIcon size={14} className="text-red-500" />
+                        <TrendingDownIcon size={14} className="text-red-700 dark:text-red-400" />
                         <span className="text-[10px] font-bold text-zinc-400 uppercase">Deuda Total</span>
                     </div>
-                    <p className="text-xl font-black text-red-500">{formatMoney(totalDebt)}</p>
+                    <p className="text-xl font-black text-red-700 dark:text-red-400">{formatMoney(totalDebt)}</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
@@ -89,10 +89,10 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <BadgePercentIcon size={14} className="text-amber-500" />
+                        <BadgePercentIcon size={14} className="text-amber-700 dark:text-amber-400" />
                         <span className="text-[10px] font-bold text-zinc-400 uppercase">Utilización</span>
                     </div>
-                    <p className={`text-xl font-black ${avgUtilization > 75 ? 'text-red-500' : avgUtilization > 30 ? 'text-amber-500' : 'text-emerald-500'}`}>{avgUtilization.toFixed(0)}%</p>
+                    <p className={`text-xl font-black ${avgUtilization > 75 ? 'text-red-700 dark:text-red-400' : avgUtilization > 30 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{avgUtilization.toFixed(0)}%</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">

@@ -30,7 +30,7 @@ export default function ProfileSelector({ profiles, onSelect }: ProfileSelectorP
                         </span>
                         {/* Insignia de Admin */}
                         {profile.role === 'ADMIN' && (
-                            <span className="bg-amber-500/20 text-amber-500 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/50 mt-1">
+                            <span className="bg-amber-500/20 text-amber-700 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/50 mt-1">
                                 ADMIN
                             </span>
                         )}

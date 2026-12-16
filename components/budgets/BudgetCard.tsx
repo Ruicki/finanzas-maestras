@@ -149,7 +149,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                                         {limit > 0 ? formatMoney(effectiveLimit) : 'Sin límite'}
                                     </p>
                                     {rollover > 0 && (
-                                        <p className="text-[10px] font-bold text-emerald-500 mt-0.5">
+                                        <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
                                             +{formatMoney(rollover)} del mes anterior
                                         </p>
                                     )}
@@ -160,7 +160,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                         {!isEditing && (
                             <div className="text-right shrink-0 ml-2">
                                 {effectiveLimit > 0 && (
-                                    <p className={`text-xs font-bold ${isOverLimit ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                                    <p className={`text-xs font-bold ${isOverLimit ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                         {isOverLimit ? `Excedido ${formatMoney(total - effectiveLimit)}` : `Quedan ${formatMoney(remaining)}`}
                                     </p>
                                 )}

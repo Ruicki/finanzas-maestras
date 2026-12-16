@@ -81,7 +81,7 @@ function AccountMenu({
                         onClick={() => { setOpen(false); onEdit(); }}
                         role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
                     >
-                        <PencilIcon className="w-4 h-4 text-amber-500" />
+                        <PencilIcon className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                         Editar cuenta
                     </button>
                     {!account.isDefault && (
@@ -89,7 +89,7 @@ function AccountMenu({
                             <div className="h-px bg-zinc-100 dark:bg-zinc-700 mx-3" />
                             <button
                                 onClick={() => { setOpen(false); onDelete(); }}
-                                role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                role="menuitem" className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-sm font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                             >
                                 <Trash2Icon className="w-4 h-4" />
                                 Eliminar

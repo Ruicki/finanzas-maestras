@@ -440,7 +440,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             {prestamosPagados.length > 0 && (
                 <div className="space-y-3">
                     <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-500 flex items-center gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-500" /> Préstamos pagados
+                        <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400" /> Préstamos pagados
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {prestamosPagados.map(loan => (

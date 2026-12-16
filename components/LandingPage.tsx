@@ -84,8 +84,8 @@ export default function LandingPage() {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                             <MiniKpi etiqueta="Disponible" valor="$2,635" clase="text-indigo-600 dark:text-indigo-300" />
-                            <MiniKpi etiqueta="Ingresos" valor="+$2,260" clase="text-emerald-600 dark:text-emerald-400" />
-                            <MiniKpi etiqueta="Gastos" valor="-$1,182" clase="text-red-600 dark:text-red-400" />
+                            <MiniKpi etiqueta="Ingresos" valor="+$2,260" clase="text-emerald-700 dark:text-emerald-400" />
+                            <MiniKpi etiqueta="Gastos" valor="-$1,182" clase="text-red-700 dark:text-red-400" />
                             <MiniKpi etiqueta="Ahorro" valor="48%" clase="text-zinc-900 dark:text-white" />
                         </div>
                         <div className="mt-4 sm:mt-6 space-y-3">
@@ -117,7 +117,7 @@ export default function LandingPage() {
                             desc="Define objetivos, asigna fondos y celebra cada vez que rompes la alcancía."
                         />
                         <FeatureCard
-                            icon={<BarChart3 className="w-8 h-8 text-emerald-500" />}
+                            icon={<BarChart3 className="w-8 h-8 text-emerald-700 dark:text-emerald-400" />}
                             title="Reportes Inteligentes"
                             desc="Entiende tus hábitos de consumo y optimiza tu presupuesto mes a mes."
                         />

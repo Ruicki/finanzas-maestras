@@ -239,7 +239,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                         <InfoIcon size={13} className="text-zinc-400 cursor-help" />
                                     </span>
                                 </div>
-                                <h3 className={`text-4xl md:text-5xl font-black ${margen >= 0 ? 'text-zinc-900 dark:text-white' : 'text-red-500'}`}>
+                                <h3 className={`text-4xl md:text-5xl font-black ${margen >= 0 ? 'text-zinc-900 dark:text-white' : 'text-red-700 dark:text-red-400'}`}>
                                     {margen >= 0 ? '+' : '-'}{formatMoney(Math.abs(margen))}
                                 </h3>
                                 <p className="text-zinc-400 mt-2 font-medium">
@@ -262,7 +262,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-zinc-500 font-medium">Tus {topGastos.length} gastos más grandes</span>
-                                    <span className="font-bold text-red-500 tabular-nums">-{formatMoney(topGastosTotal)}</span>
+                                    <span className="font-bold text-red-700 dark:text-red-400 tabular-nums">-{formatMoney(topGastosTotal)}</span>
                                 </div>
 
                                 <div className="h-4 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-2">

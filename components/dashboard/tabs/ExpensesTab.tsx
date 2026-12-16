@@ -197,7 +197,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
 
             {projectedExpenses.length > 0 && (
                 <div className="flex items-center gap-3 md:gap-4 rounded-3xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 px-4 md:px-6 py-4">
-                    <ClockIcon className="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <ClockIcon className="w-6 h-6 text-amber-700 dark:text-amber-400 shrink-0" />
                     <div className="flex-1">
                         <p className="font-bold text-sm text-amber-800 dark:text-amber-300">
                             Tienes {projectedExpenses.length} gasto{projectedExpenses.length === 1 ? '' : 's'} proyectado{projectedExpenses.length === 1 ? '' : 's'} (aún no confirmado{projectedExpenses.length === 1 ? '' : 's'})
@@ -348,7 +348,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                                                         </div>
                                                     </div>
                                                     <div className="text-right shrink-0">
-                                                        <p className={`font-black tabular-nums blur-sensitive ${exp.isProjected ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-900 dark:text-white'}`}>-{formatMoney(exp.amount)}</p>
+                                                        <p className={`font-black tabular-nums blur-sensitive ${exp.isProjected ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-900 dark:text-white'}`}>-{formatMoney(exp.amount)}</p>
                                                         <div className="flex items-center justify-end gap-1 text-[11px] md:text-xs font-medium text-zinc-600 dark:text-zinc-300 mt-1">
                                                             {exp.linkedCardId ? <CardIcon size={10} /> : <WalletIcon size={10} />}
                                                             <span className="truncate max-w-[80px]">
@@ -390,7 +390,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                                                 <button
                                                     onClick={() => handleDelete(exp.id)}
                                                     disabled={processingIds.has(exp.id)}
-                                                    className="shrink-0 inline-flex items-center justify-center size-11 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl hover:bg-red-600 hover:text-white transition-colors md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 disabled:opacity-50 disabled:pointer-events-none"
+                                                    className="shrink-0 inline-flex items-center justify-center size-11 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-xl hover:bg-red-600 hover:text-white transition-colors md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 disabled:opacity-50 disabled:pointer-events-none"
                                                     title="Eliminar"
                                                     aria-label={`Eliminar ${exp.name}`}
                                                 >
