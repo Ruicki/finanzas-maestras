@@ -316,7 +316,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                     <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
                                     <input aria-label="Descripción"
                                         type="text"
-                                        value={description}
+                                        value={description} maxLength={200}
                                         onChange={e => setDescription(e.target.value)}
                                         className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-zinc-200 dark:ring-zinc-700 transition-all"
                                         placeholder={type === 'SALARY' ? "Nombre Empresa" : "Ej: Venta Garage"}

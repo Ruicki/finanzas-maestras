@@ -78,7 +78,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Nombre</label>
-                            <input aria-label="Nombre" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 focus:bg-white dark:focus:bg-zinc-950 rounded-2xl px-5 py-3 font-bold text-lg outline-none transition-all mt-1" placeholder="Ej: Auto Nuevo" />
+                            <input aria-label="Nombre" value={form.name} maxLength={100} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 focus:bg-white dark:focus:bg-zinc-950 rounded-2xl px-5 py-3 font-bold text-lg outline-none transition-all mt-1" placeholder="Ej: Auto Nuevo" />
                         </div>
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Monto Objetivo</label>
@@ -108,7 +108,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
 
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase ml-2">Notas</label>
-                        <textarea aria-label="Notas" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 rounded-2xl px-5 py-3 font-bold text-sm outline-none transition-all mt-1 resize-none" rows={2} placeholder="¿Para qué es esta meta?" />
+                        <textarea aria-label="Notas" value={form.notes} maxLength={500} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full bg-zinc-50 dark:bg-zinc-900 border-transparent focus:border-pink-500 rounded-2xl px-5 py-3 font-bold text-sm outline-none transition-all mt-1 resize-none" rows={2} placeholder="¿Para qué es esta meta?" />
                     </div>
 
                     {form.targetAmount && form.deadline && recomendado && (

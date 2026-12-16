@@ -263,7 +263,7 @@ export default function ExpenseWizard({
                         <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
                         <input aria-label="Descripción"
                             type="text"
-                            value={name}
+                            value={name} maxLength={200}
                             onChange={e => { setName(e.target.value); setShowSuggestions(true); }}
                             onFocus={() => setShowSuggestions(true)}
                             onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}

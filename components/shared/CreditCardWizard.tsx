@@ -163,7 +163,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Nombre (opcional)</label>
                             <input aria-label="Nombre (opcional)"
                                 type="text"
-                                value={name}
+                                value={name} maxLength={100}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder={bank ? BANK_PRESETS[bank]?.label : 'Mi Tarjeta'}
                                 className="w-full bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 font-bold text-zinc-900 dark:text-white outline-none focus:border-zinc-400 dark:focus:border-zinc-500 placeholder:text-zinc-400"

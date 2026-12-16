@@ -214,7 +214,7 @@ export default function DebtWizard({
                 {tipo === 'CARD' ? (
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="text" aria-label="Nombre de la tarjeta" placeholder="Nombre (Ej: Visa)" value={cardForm.name} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
+                            <input type="text" aria-label="Nombre de la tarjeta" placeholder="Nombre (Ej: Visa)" value={cardForm.name} maxLength={100} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                 <SmartMoneyInput aria-label="Límite de la tarjeta"
@@ -265,7 +265,7 @@ export default function DebtWizard({
                                     type="text"
                                     aria-label={modoPrestamo === 'BANK' ? "Institución financiera" : "Nombre del prestamista"}
                                     placeholder={modoPrestamo === 'BANK' ? "Ej: Banco General" : "Ej: Mamá, Tío Juan"}
-                                    value={loanForm.name}
+                                    value={loanForm.name} maxLength={100}
                                     onChange={e => setLoanForm({ ...loanForm, name: e.target.value, lender: e.target.value })}
                                     className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-indigo-500/20"
                                 />
