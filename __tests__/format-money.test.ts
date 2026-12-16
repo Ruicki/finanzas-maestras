@@ -44,3 +44,21 @@ describe('toMoney', () => {
         expect(toMoney(10 / 3)).toBe(3.33);
     });
 });
+
+import { formatMontoConSimbolo } from '@/lib/utils';
+
+describe('formatMontoConSimbolo', () => {
+    it('pone separador de miles y el símbolo de la cuenta', () => {
+        expect(formatMontoConSimbolo(12345.6, '$')).toBe('$ 12,345.60');
+        expect(formatMontoConSimbolo(980, '€')).toBe('€ 980.00');
+    });
+
+    it('usa $ si la cuenta no tiene símbolo', () => {
+        expect(formatMontoConSimbolo(5, null)).toBe('$ 5.00');
+    });
+
+    it('no muestra -0.00 ni NaN', () => {
+        expect(formatMontoConSimbolo(-0.001, '$')).toBe('$ 0.00');
+        expect(formatMontoConSimbolo(NaN, '$')).toBe('—');
+    });
+});

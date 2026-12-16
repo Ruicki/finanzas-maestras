@@ -29,3 +29,18 @@ export const formatMoney = (amount: number) => {
 };
 
 export const formatCurrency = formatMoney;
+
+const FORMATO_NUMERO_2 = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
+
+/**
+ * Un monto en cualquier moneda, con su símbolo: "$ 12,345.60", "€ 980.00".
+ * Para cuentas que pueden no estar en USD (formatMoney siempre pone "$").
+ */
+export const formatMontoConSimbolo = (monto: number, simbolo?: string | null) => {
+    const n = Number(monto);
+    if (!Number.isFinite(n)) return '—';
+    return `${simbolo || '$'} ${FORMATO_NUMERO_2.format(Math.abs(n) < 0.005 ? 0 : n)}`;
+};

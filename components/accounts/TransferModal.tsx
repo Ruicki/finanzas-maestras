@@ -9,6 +9,7 @@ import { useScrollLock } from '@/hooks/useScrollLock';
 import { ChevronRight, ArrowDown, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
+import { formatMontoConSimbolo } from '@/lib/utils';
 
 type Account = ProfileWithData['accounts'][number];
 
@@ -110,7 +111,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                 <option value="" disabled>Seleccionar cuenta...</option>
                                 {accounts.map(acc => (
                                     <option key={acc.id} value={acc.id}>
-                                        {acc.name} ({acc.symbol || '$'} {Number(acc.balance).toFixed(2)})
+                                        {acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})
                                     </option>
                                 ))}
                             </select>
@@ -136,7 +137,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                 <option value="" disabled>Seleccionar cuenta...</option>
                                 {accounts.filter(a => a.id !== sourceId).map(acc => (
                                     <option key={acc.id} value={acc.id}>
-                                        {acc.name} ({acc.symbol || '$'} {Number(acc.balance).toFixed(2)})
+                                        {acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})
                                     </option>
                                 ))}
                             </select>
@@ -159,7 +160,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                         </div>
                         {sourceAccount && amount && numAmount > Number(sourceAccount.balance) && (
                             <p className="text-red-500 text-sm font-bold mt-2 flex items-center gap-1">
-                                Fondos insuficientes (Disp: {sourceAccount.symbol || '$'} {Number(sourceAccount.balance).toFixed(2)})
+                                Fondos insuficientes (disponible: {formatMontoConSimbolo(Number(sourceAccount.balance), sourceAccount.symbol)})
                             </p>
                         )}
                     </div>

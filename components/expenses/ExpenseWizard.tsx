@@ -13,7 +13,7 @@ import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { parseDateOnly, formatDateOnly } from '@/lib/dates';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatMontoConSimbolo } from '@/lib/utils';
 
 type Account = ProfileWithData['accounts'][number];
 type CreditCard = ProfileWithData['creditCards'][number];
@@ -320,7 +320,7 @@ export default function ExpenseWizard({
                                 >
                                     <option value="" disabled>Seleccionar Cuenta...</option>
                                     {accounts.filter(acc => acc.purpose !== 'SAVINGS').map(acc => (
-                                        <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance.toFixed(2)})</option>
+                                        <option key={acc.id} value={acc.id}>{acc.name} ({formatMontoConSimbolo(acc.balance, acc.symbol)})</option>
                                     ))}
                                 </select>
                             </div>
