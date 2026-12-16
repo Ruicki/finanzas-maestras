@@ -19,6 +19,25 @@ const SESSION_COOKIE = 'auth_session';
 const IMPERSONATE_COOKIE = 'impersonate_id';
 const BCRYPT_ROUNDS = 12;
 
+const SIETE_DIAS = 60 * 60 * 24 * 7;
+const UNA_HORA = 60 * 60;
+
+/**
+ * Las mismas opciones para las cookies de sesión y de suplantación (estaban
+ * copiadas cuatro veces). `sameSite: 'lax'` explícito: sin él, el valor por
+ * defecto depende del navegador; con `lax` la cookie no viaja en peticiones
+ * POST iniciadas desde otro sitio.
+ */
+function opcionesDeCookie(maxAge: number) {
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax' as const,
+        maxAge,
+        path: '/',
+    };
+}
+
 export async function login(formData: FormData) {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
@@ -52,12 +71,7 @@ export async function login(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7, // 7 días
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -110,12 +124,7 @@ export async function register(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7,
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -265,12 +274,7 @@ export async function claimProfile(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7,
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -311,12 +315,7 @@ export async function startImpersonation(targetId: number) {
         return { error: 'Solo los administradores pueden realizar esta acción' };
     }
 
-    cookieStore.set(IMPERSONATE_COOKIE, targetId.toString(), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 60 * 60,
-        path: '/',
-    });
+    cookieStore.set(IMPERSONATE_COOKIE, targetId.toString(), opcionesDeCookie(UNA_HORA));
 
     revalidatePath('/');
     // Dynamic import to break circular dependency auth ↔ audit
