@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { ProfileWithData } from '@/types';
 import { createCategory, deleteCategory, updateCategory } from '@/app/actions/categories';
 import { toast } from 'sonner';
-import { XIcon, PlusIcon, Trash2Icon, PencilIcon, CheckIcon } from '@animateicons/react/lucide';
-import { useScrollLock } from '@/hooks/useScrollLock';
+import { PlusIcon, Trash2Icon, PencilIcon, CheckIcon } from '@animateicons/react/lucide';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary, btnSecondary, fieldLabel, iconButton, input } from '@/components/ui/styles';
 import { CategoryIcon, AVAILABLE_ICONS } from './CategoryIcon';
 import { confirmDelete } from './DeleteConfirmation';
 
@@ -20,6 +21,14 @@ interface CategoryManagerProps {
     onUpdate: () => void;
 }
 
+function etiquetaTipo(tipo: string): string {
+    if (tipo === 'FIXED') return 'Fijo';
+    if (tipo === 'VARIABLE') return 'Variable';
+    if (tipo === 'LUXURY') return 'Lujo';
+    if (tipo === 'SAVING') return 'Ahorro';
+    return tipo;
+}
+
 const COLORS = [
     'text-blue-500', 'text-orange-500', 'text-zinc-500', 'text-pink-500',
     'text-yellow-500', 'text-red-500', 'text-indigo-500', 'text-cyan-500',
@@ -30,7 +39,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
     const [view, setView] = useState<'list' | 'form'>('list');
     const [editId, setEditId] = useState<number | null>(null);
 
-    useScrollLock(true);
+    // ModalShell bloquea el scroll del fondo mientras está montado.
 
     // Estado del Formulario
     const [newName, setNewName] = useState('');
@@ -86,149 +95,147 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
         }, '¿Eliminar categoría?', 'Los gastos asociados perderán su categoría.');
     }
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] animate-in zoom-in-95 duration-200">
+    const tituloCampo = fieldLabel;
 
-                {/* Encabezado */}
-                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900">
-                    <h3 className="text-xl font-black text-zinc-900 dark:text-white">
-                        {view === 'list' ? 'Gestionar Categorías' : editId ? 'Editar Categoría' : 'Nueva Categoría'}
-                    </h3>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <XIcon size={20} className="text-zinc-500" />
+    return (
+        <ModalShell
+            onClose={onClose}
+            title={view === 'list' ? 'Categorías' : editId ? 'Editar categoría' : 'Nueva categoría'}
+            subtitle={view === 'list' ? `${categories.length} ${categories.length === 1 ? 'categoría' : 'categorías'}` : undefined}
+            maxWidthClass="sm:max-w-2xl"
+            footer={view === 'form' ? (
+                <div className="flex gap-2">
+                    <button type="button" onClick={() => setView('list')} className={`${btnSecondary} flex-1`}>← Volver</button>
+                    <button type="button" onClick={handleSave} className={`${btnPrimary} flex-1`}>
+                        {editId ? 'Guardar' : 'Crear categoría'}
                     </button>
                 </div>
+            ) : undefined}
+        >
+            {view === 'list' ? (
+                <div className="space-y-3">
+                    <button type="button" onClick={openCreate} className={`${btnPrimary} w-full`}>
+                        <PlusIcon size={18} /> Nueva categoría
+                    </button>
 
-                {/* Contenido */}
-                <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-
-                    {view === 'list' ? (
-                        <div className="space-y-4">
-                            <button
-                                onClick={openCreate}
-                                className="w-full py-4 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-400 font-bold hover:border-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-all flex items-center justify-center gap-2"
-                            >
-                                <PlusIcon size={20} /> Crear Nueva Categoría
-                            </button>
-
-                            <div className="grid gap-3">
-                                {categories.map(cat => (
-                                    <div key={cat.id} className="flex items-center justify-between p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-100 dark:border-zinc-800">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${categoryChipClass(cat.color)}`}>
-                                                <CategoryIcon iconName={cat.icon} size={20} />
-                                            </div>
-                                            <div>
-                                                <p className="font-bold text-zinc-900 dark:text-white">{cat.name}</p>
-                                                <p className="text-xs font-bold text-zinc-400 uppercase">{cat.type === 'FIXED' ? 'Fijo' : cat.type === 'VARIABLE' ? 'Variable' : cat.type === 'LUXURY' ? 'Lujo' : cat.type === 'SAVING' ? 'Ahorro' : cat.type}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                            <button
-                                                onClick={() => openEdit(cat)}
-                                                className="p-2 text-zinc-300 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-all"
-                                                title="Editar"
-                                            >
-                                                <PencilIcon size={18} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(cat.id)}
-                                                className="p-2 text-zinc-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all"
-                                                title="Eliminar"
-                                            >
-                                                <Trash2Icon size={18} />
-                                            </button>
-                                        </div>
+                    {categories.length === 0 ? (
+                        <p className="text-center text-sm text-zinc-500 dark:text-zinc-400 py-8">
+                            Aún no tienes categorías. Crea la primera para ordenar tus gastos.
+                        </p>
+                    ) : (
+                        <ul className="space-y-2">
+                            {categories.map(cat => (
+                                <li key={cat.id} className="flex items-center gap-3 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-100 dark:border-zinc-800">
+                                    <div className={`size-10 shrink-0 rounded-xl flex items-center justify-center ${categoryChipClass(cat.color)}`} aria-hidden="true">
+                                        <CategoryIcon iconName={cat.icon} size={20} />
                                     </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-bold text-zinc-900 dark:text-white truncate">{cat.name}</p>
+                                        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{etiquetaTipo(cat.type)}</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => openEdit(cat)}
+                                        className={iconButton}
+                                        aria-label={`Editar ${cat.name}`}
+                                        title="Editar"
+                                    >
+                                        <PencilIcon size={18} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDelete(cat.id)}
+                                        className={`${iconButton} hover:bg-red-50! hover:text-red-600! dark:hover:bg-red-900/20! dark:hover:text-red-400!`}
+                                        aria-label={`Eliminar ${cat.name}`}
+                                        title="Eliminar"
+                                    >
+                                        <Trash2Icon size={18} />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-5">
+                        <div>
+                            <label htmlFor="categoria-nombre" className={tituloCampo}>Nombre</label>
+                            <input
+                                id="categoria-nombre"
+                                value={newName}
+                                onChange={e => setNewName(e.target.value)}
+                                className={input}
+                                placeholder="Ej: Gimnasio"
+                                maxLength={50}
+                                autoFocus
+                            />
+                        </div>
+
+                        <div>
+                            <p id="categoria-tipo" className={tituloCampo}>Tipo</p>
+                            <div role="group" aria-labelledby="categoria-tipo" className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-2xl">
+                                {['FIXED', 'VARIABLE', 'LUXURY'].map(t => (
+                                    <button
+                                        key={t}
+                                        type="button"
+                                        onClick={() => setNewType(t)}
+                                        aria-pressed={newType === t}
+                                        className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${newType === t ? 'bg-surface dark:bg-zinc-700 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'}`}
+                                    >
+                                        {etiquetaTipo(t)}
+                                    </button>
+                                ))}
+                            </div>
+                            <p className="mt-1.5 ml-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                {newType === 'FIXED' ? 'Gastos que se repiten igual cada mes (alquiler, internet).' : newType === 'VARIABLE' ? 'Necesarios pero cambian de un mes a otro (comida, transporte).' : 'Gustos y deseos que podrías recortar.'}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p id="categoria-color" className={tituloCampo}>Color</p>
+                            <div role="group" aria-labelledby="categoria-color" className="grid grid-cols-6 gap-2">
+                                {COLORS.map((c, i) => (
+                                    <button
+                                        key={c}
+                                        type="button"
+                                        onClick={() => setNewColor(c)}
+                                        aria-pressed={newColor === c}
+                                        // Cada tema reinterpreta estos tonos (en Bosque el "azul" se ve
+                                        // verde), así que nombrarlos por su tono engañaría.
+                                        aria-label={`Color ${i + 1} de ${COLORS.length}`}
+                                        className="size-11 rounded-full flex items-center justify-center"
+                                    >
+                                        <span className={`size-8 rounded-full flex items-center justify-center transition-transform ${categorySwatchClass(c)} ${newColor === c ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-zinc-500 scale-110' : ''}`}>
+                                            {newColor === c && <CheckIcon size={14} className="text-white" />}
+                                        </span>
+                                    </button>
                                 ))}
                             </div>
                         </div>
-                    ) : (
-                        <div className="space-y-6">
-                            {/* Formulario */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Columna Izquierda: Nombre, Tipo y Color */}
-                                <div className="space-y-6">
-                                    <div>
-                                        <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-2 block">Nombre</label>
-                                        <input
-                                            value={newName}
-                                            onChange={e => setNewName(e.target.value)}
-                                            className="w-full bg-zinc-100 dark:bg-zinc-800 p-4 rounded-2xl font-bold text-lg outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all"
-                                            placeholder="Ej: Gimnasio"
-                                            autoFocus
-                                        />
-                                    </div>
+                    </div>
 
-                                    <div>
-                                        <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-2 block">Tipo</label>
-                                        <div className="flex bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
-                                            {['FIXED', 'VARIABLE', 'LUXURY'].map(t => (
-                                                <button
-                                                    key={t}
-                                                    onClick={() => setNewType(t)}
-                                                    className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${newType === t ? 'bg-white dark:bg-zinc-700 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-400'}`}
-                                                >
-                                                    {t === 'FIXED' ? 'Fijo' : t === 'VARIABLE' ? 'Variable' : 'Lujo'}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-2 block">Color</label>
-                                        <div className="flex flex-wrap gap-3">
-                                            {COLORS.map(c => (
-                                                <button
-                                                    key={c}
-                                                    onClick={() => setNewColor(c)}
-                                                    className={`w-8 h-8 rounded-full transition-transform hover:scale-110 ${categorySwatchClass(c)} ${newColor === c ? 'ring-2 ring-offset-2 ring-zinc-400 scale-110' : ''}`}
-                                                >
-                                                    {newColor === c && <CheckIcon size={14} className="text-white mx-auto" />}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Columna Derecha: Selector de Iconos */}
-                                <div>
-                                    <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-2 block">Icono</label>
-                                    <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-3xl border border-zinc-100 dark:border-zinc-800 h-[320px] overflow-y-auto scrollbar-thin">
-                                        <div className="grid grid-cols-4 gap-3">
-                                            {AVAILABLE_ICONS.map(icon => (
-                                                <button
-                                                    key={icon}
-                                                    onClick={() => setNewIcon(icon)}
-                                                    className={`aspect-square rounded-2xl flex items-center justify-center transition-all ${newIcon === icon ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-105' : 'bg-white dark:bg-zinc-800 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700'}`}
-                                                >
-                                                    <CategoryIcon iconName={icon} size={24} />
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="flex gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800 mt-6">
-                                <button
-                                    onClick={() => setView('list')}
-                                    className="flex-1 py-4 rounded-xl font-bold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    onClick={handleSave}
-                                    className="flex-1 py-4 rounded-xl font-bold bg-indigo-600 dark:bg-white text-white dark:text-black hover:scale-105 active:scale-95 transition-all shadow-lg"
-                                >
-                                    {editId ? 'Actualizar' : 'Guardar Categoría'}
-                                </button>
+                    <div>
+                        <p id="categoria-icono" className={tituloCampo}>Icono</p>
+                        <div role="group" aria-labelledby="categoria-icono" className="bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-3xl border border-zinc-100 dark:border-zinc-800 max-h-80 overflow-y-auto">
+                            <div className="grid grid-cols-5 md:grid-cols-4 gap-2">
+                                {AVAILABLE_ICONS.map(icon => (
+                                    <button
+                                        key={icon}
+                                        type="button"
+                                        onClick={() => setNewIcon(icon)}
+                                        aria-pressed={newIcon === icon}
+                                        aria-label={`Icono ${icon}`}
+                                        className={`aspect-square min-h-11 rounded-2xl flex items-center justify-center transition-colors ${newIcon === icon ? 'bg-indigo-600 dark:bg-zinc-50 text-white dark:text-zinc-900 shadow-sm' : 'bg-surface dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700'}`}
+                                    >
+                                        <CategoryIcon iconName={icon} size={22} />
+                                    </button>
+                                ))}
                             </div>
                         </div>
-                    )}
+                    </div>
                 </div>
-            </div>
-        </div>
+            )}
+        </ModalShell>
     );
 }
