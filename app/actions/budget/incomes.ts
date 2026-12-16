@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { errorDeFechaDeMovimiento } from '@/lib/dates';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── INCOMES ───────────────────────────────────────────────────────────────
@@ -26,6 +27,8 @@ export async function createIncome(data: CreateIncomeInput) {
     assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     await requireOwnership(data.profileId);
     assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
     assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId) {
@@ -66,6 +69,8 @@ export async function updateIncome(id: number, data: Partial<CreateIncomeInput>)
     if (!oldIncome) throw new ErrorDeUsuario('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);
     if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
     assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId !== undefined && data.accountId !== null) {

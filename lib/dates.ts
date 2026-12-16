@@ -99,3 +99,19 @@ export function addMonthsClamped(date: Date, months: number): Date {
     result.setFullYear(targetYear, targetMonth, clampedDay);
     return result;
 }
+
+/**
+ * Fecha de un movimiento (gasto o ingreso) que se puede guardar: válida y con
+ * un año entre 2000 y 2100, el mismo rango que los presupuestos. Un año mal
+ * tecleado ("0202") se guardaba y el gasto desaparecía de todas las vistas
+ * mensuales sin aviso; una fecha inválida hacía fallar a Prisma con un error
+ * interno. Devuelve el mensaje para el usuario, o null si la fecha sirve.
+ */
+export function errorDeFechaDeMovimiento(fecha: Date | string | null | undefined): string | null {
+    if (fecha === null || fecha === undefined || fecha === '') return null;
+    const d = fecha instanceof Date ? fecha : new Date(fecha);
+    if (isNaN(d.getTime())) return 'La fecha no es válida';
+    const año = d.getUTCFullYear();
+    if (año < 2000 || año > 2100) return 'Revisa el año de la fecha: debe estar entre 2000 y 2100';
+    return null;
+}

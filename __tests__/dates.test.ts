@@ -97,3 +97,23 @@ describe('addMonthsClamped', () => {
         expect(result.getDate()).toBe(28);
     });
 });
+
+describe('errorDeFechaDeMovimiento', () => {
+    const { errorDeFechaDeMovimiento } = jest.requireActual('@/lib/dates');
+
+    it('sin fecha no es error (se usa la de hoy)', () => {
+        expect(errorDeFechaDeMovimiento(undefined)).toBeNull();
+        expect(errorDeFechaDeMovimiento('')).toBeNull();
+    });
+
+    it('acepta una fecha normal, como Date o como texto', () => {
+        expect(errorDeFechaDeMovimiento(new Date(Date.UTC(2026, 11, 16, 12)))).toBeNull();
+        expect(errorDeFechaDeMovimiento('2026-12-16T12:00:00Z')).toBeNull();
+    });
+
+    it('rechaza fechas inválidas y años mal tecleados', () => {
+        expect(errorDeFechaDeMovimiento('no-es-fecha')).toBe('La fecha no es válida');
+        expect(errorDeFechaDeMovimiento('0202-12-16T12:00:00Z')).toMatch(/año/);
+        expect(errorDeFechaDeMovimiento(new Date(Date.UTC(20260, 0, 1)))).toMatch(/año/);
+    });
+});

@@ -8,7 +8,7 @@ import { toNum } from './serializers';
 import { reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
-import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio, errorDeFechaDeMovimiento } from '@/lib/dates';
 import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
@@ -114,6 +114,8 @@ export async function createExpense(data: CreateExpenseInput) {
     await requireOwnership(data.profileId);
     // Antes sin comprobación: un monto negativo sumaba dinero a la cuenta.
     assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
     assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
     const isProjected = data.isProjected ?? false;
     // La plantilla de una suscripción/gasto recurrente es solo una definición
@@ -204,6 +206,8 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
     if (!oldExpense) throw new ErrorDeUsuario('Gasto no encontrado');
     await requireOwnership(oldExpense.profileId);
     if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
     assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
 
     const newAmount = data.amount !== undefined ? data.amount : Number(oldExpense.amount);
