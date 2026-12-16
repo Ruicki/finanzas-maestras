@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoPositivo } from '@/lib/montos';
+import { assertEnteroOpcionalEnRango, assertMontoPositivo } from '@/lib/montos';
 import { Account } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
@@ -114,6 +114,7 @@ export async function createExpense(data: CreateExpenseInput) {
     await requireOwnership(data.profileId);
     // Antes sin comprobación: un monto negativo sumaba dinero a la cuenta.
     assertMontoPositivo(data.amount);
+    assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
     const isProjected = data.isProjected ?? false;
     // La plantilla de una suscripción/gasto recurrente es solo una definición
     // ("esto se cobra el día X de cada ciclo"): no es ella misma un cobro, así
@@ -203,6 +204,7 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
     if (!oldExpense) throw new ErrorDeUsuario('Gasto no encontrado');
     await requireOwnership(oldExpense.profileId);
     if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
 
     const newAmount = data.amount !== undefined ? data.amount : Number(oldExpense.amount);
     const newAccountId = data.accountId !== undefined ? data.accountId : oldExpense.accountId;

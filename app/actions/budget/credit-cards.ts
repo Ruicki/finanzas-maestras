@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
-import { assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
+import { assertEnteroOpcionalEnRango, assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { serializeCreditCard, toNum } from './serializers';
 import {logger, reportError } from '@/lib/logger';
@@ -44,8 +44,10 @@ function validarMontosDeTarjeta(data: Partial<CreateCreditCardInput>) {
     assertOpcionalEnRango(data.minPaymentFloor, 0, MONTO_MAXIMO, 'El pago mínimo fijo no puede ser negativo');
     assertOpcionalEnRango(data.annualFee, 0, MONTO_MAXIMO, 'La anualidad no puede ser negativa');
     assertOpcionalEnRango(data.lateFee, 0, MONTO_MAXIMO, 'El cargo por mora no puede ser negativo');
-    assertOpcionalEnRango(data.cutoffDay, 1, 31, 'El día de corte debe estar entre 1 y 31');
-    assertOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe estar entre 1 y 31');
+    // Columnas Int: un 2.5 llegaba a Prisma y fallaba con un error interno.
+    assertEnteroOpcionalEnRango(data.cutoffDay, 1, 31, 'El día de corte debe ser un día entre 1 y 31');
+    assertEnteroOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe ser un día entre 1 y 31');
+    assertEnteroOpcionalEnRango(data.annualFeeMonth, 1, 12, 'El mes de la anualidad debe estar entre 1 y 12');
 }
 
 export async function createCreditCard(data: CreateCreditCardInput) {
