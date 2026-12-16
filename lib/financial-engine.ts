@@ -203,37 +203,53 @@ export function calculateLoanPayoffDate(balance: number, annualRate: number, mon
 }
 
 /**
- * Calculates how much interest and time you save with an extra payment.
+ * Amortización mes a mes, como la cobra el banco: el interés del mes se
+ * redondea al centavo sobre el saldo y luego se aplica la cuota (la última,
+ * solo lo que falte). `null` si nunca se termina de pagar: la cuota no cubre
+ * el interés, o pasaría de `maxMeses` (100 años).
+ */
+export function simularAmortizacion(
+    balance: number,
+    annualRate: number,
+    monthlyPayment: number,
+    maxMeses = 1200,
+): { meses: number; interesTotal: number } | null {
+    if (!(balance > 0)) return { meses: 0, interesTotal: 0 };
+    if (!(monthlyPayment > 0) || !Number.isFinite(annualRate)) return null;
+    const tasaMensual = new Decimal(annualRate).dividedBy(100).dividedBy(12);
+    const cuota = new Decimal(monthlyPayment);
+    let saldo = new Decimal(balance);
+    let interesTotal = new Decimal(0);
+    let meses = 0;
+    while (saldo.greaterThan(0)) {
+        if (meses >= maxMeses) return null;
+        const interes = new Decimal(toMoney(saldo.times(tasaMensual)));
+        if (interes.greaterThanOrEqualTo(cuota)) return null;
+        interesTotal = interesTotal.plus(interes);
+        saldo = Decimal.max(0, saldo.plus(interes).minus(cuota));
+        meses++;
+    }
+    return { meses, interesTotal: toMoney(interesTotal) };
+}
+
+/**
+ * Cuánto interés y cuántos meses ahorras pagando `extraPayment` más cada mes.
+ *
+ * Antes lo estimaba con meses de 30 días entre dos fechas y contando cuotas
+ * completas hasta el final, y se desviaba mucho: con $15,000 al 9 % y $350/mes,
+ * +$50 decía "ahorras $190" cuando el ahorro real es $484.54. Ahora compara dos
+ * amortizaciones mes a mes.
  */
 export function calculatePayoffImpact(balance: number, annualRate: number, monthlyPayment: number, extraPayment: number) {
-    const regularPayoff = calculateLoanPayoffDate(balance, annualRate, monthlyPayment);
-    const boostedPayoff = calculateLoanPayoffDate(balance, annualRate, monthlyPayment + extraPayment);
+    const regular = simularAmortizacion(balance, annualRate, monthlyPayment);
+    const conExtra = simularAmortizacion(balance, annualRate, monthlyPayment + extraPayment);
 
-    if (!regularPayoff || !boostedPayoff) return null;
-
-    const today = new Date();
-    const MS_PER_MONTH = 1000 * 60 * 60 * 24 * 30;
-
-    // Calculate regular interest
-    // Simplification: Total Paid = NumPayments * MonthlyPayment
-    // Total Interest = Total Paid - Principal
-
-    const timeSavedMonths = new Decimal(regularPayoff.getTime() - boostedPayoff.getTime()).dividedBy(MS_PER_MONTH);
-    const regularMonths = new Decimal(regularPayoff.getTime() - today.getTime()).dividedBy(MS_PER_MONTH);
-    const boostedMonths = new Decimal(boostedPayoff.getTime() - today.getTime()).dividedBy(MS_PER_MONTH);
-
-    const totalPaidRegular = regularMonths.times(monthlyPayment);
-    const totalPaidBoosted = boostedMonths.times(monthlyPayment + extraPayment);
-
-    const interestRegular = Decimal.max(0, totalPaidRegular.minus(balance));
-    const interestBoosted = Decimal.max(0, totalPaidBoosted.minus(balance));
-
-    const interestSaved = Decimal.max(0, interestRegular.minus(interestBoosted));
+    if (!regular || !conExtra) return null;
 
     return {
-        newDate: boostedPayoff,
-        monthsSaved: Math.round(timeSavedMonths.toNumber()),
-        interestSaved: toMoney(interestSaved)
+        newDate: addMonthsClamped(new Date(), conExtra.meses),
+        monthsSaved: regular.meses - conExtra.meses,
+        interestSaved: toMoney(Decimal.max(0, new Decimal(regular.interesTotal).minus(conExtra.interesTotal))),
     };
 }
 

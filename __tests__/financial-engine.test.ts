@@ -9,6 +9,7 @@ import {
     calculateNextPaymentSplit,
     calculateLoanPayoffDate,
     calculatePayoffImpact,
+    simularAmortizacion,
     getBestPurchaseDay,
     roundToCents,
 } from '../lib/financial-engine';
@@ -267,6 +268,34 @@ describe('calculatePayoffImpact', () => {
     it('returns null when no payoff possible', () => {
         const result = calculatePayoffImpact(100000, 12, 500, 100);
         expect(result).toBeNull();
+    });
+
+    it('el ahorro es el de una amortización mes a mes', () => {
+        // Calculado a mano mes a mes (interés redondeado al centavo).
+        expect(calculatePayoffImpact(10000, 12, 200, 100)).toMatchObject({ monthsSaved: 29, interestSaved: 1707.4 });
+        // La estimación anterior decía $190.
+        expect(calculatePayoffImpact(15000, 9, 350, 50)).toMatchObject({ monthsSaved: 7, interestSaved: 484.54 });
+        expect(calculatePayoffImpact(5000, 18, 150, 50)).toMatchObject({ monthsSaved: 15, interestSaved: 669.64 });
+    });
+});
+
+describe('simularAmortizacion', () => {
+    it('sin interés: saldo entre cuota, la última parcial', () => {
+        expect(simularAmortizacion(1000, 0, 300)).toEqual({ meses: 4, interesTotal: 0 });
+    });
+
+    it('cuenta el interés de cada mes', () => {
+        // 1000 al 12 %: 10.00 el primer mes (queda 500), 5.00 el segundo.
+        expect(simularAmortizacion(1000, 12, 510)).toEqual({ meses: 2, interesTotal: 15 });
+    });
+
+    it('null si la cuota no cubre el interés, o si es cero', () => {
+        expect(simularAmortizacion(100000, 12, 1000)).toBeNull();
+        expect(simularAmortizacion(1000, 12, 0)).toBeNull();
+    });
+
+    it('saldo cero: nada que pagar', () => {
+        expect(simularAmortizacion(0, 12, 100)).toEqual({ meses: 0, interesTotal: 0 });
     });
 });
 
