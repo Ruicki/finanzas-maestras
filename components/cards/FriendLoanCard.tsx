@@ -3,7 +3,8 @@
 import { formatMoney } from '@/lib/utils';
 import { montoDeAbonoRapido } from '@/lib/debts';
 import { ArrowUpRightIcon, UserIcon, TrendingDownIcon, PiggyBankIcon, PencilIcon, HistoryIcon } from '@animateicons/react/lucide';
-import { MessageCircleMoreIcon } from '@animateicons/react/lucide';
+import { Trash2 } from 'lucide-react';
+import { btnOutline } from '@/components/ui/styles';
 import { ProfileWithData } from '@/types';
 
 type Loan = ProfileWithData['loans'][number];
@@ -32,14 +33,14 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
     const abonoSugerido = montoDeAbonoRapido(currentBalance);
 
     return (
-        <div className="bg-surface dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+        <div className="bg-surface dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col">
 
             {/* Top Decoration (Amber for Personal to distinguish from Indigo Bank) */}
             <div className="h-1.5 w-full bg-linear-to-r from-amber-400 via-orange-400 to-amber-400" />
 
-            <div className="p-6 md:p-8 flex-1 flex flex-col">
+            <div className="p-5 md:p-6 flex-1 flex flex-col">
                 {/* Header (Identical structure to BankLoanCard) */}
-                <div className="flex justify-between items-start mb-6">
+                <div className="flex justify-between items-start mb-5">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 flex items-center justify-center shadow-inner">
                             <UserIcon size={24} />
@@ -56,7 +57,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                 </div>
 
                 {/* Main Stats (Identical structure) */}
-                <div className="flex flex-col mb-8 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
+                <div className="flex flex-col mb-5 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
                     <div className="flex justify-between items-end mb-2">
                         <span className="text-xs font-bold text-zinc-400 uppercase">Saldo Pendiente</span>
                         <span className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">{formatMoney(currentBalance)}</span>
@@ -95,49 +96,48 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                     </div>
                 </div>
 
-                {/* Actions — flex-wrap: cuatro botones no caben en una sola
-                    fila en pantallas de 320px y el ultimo se salia de la
-                    tarjeta. Los de icono llevan shrink-0 para no deformarse. */}
-                <div className="flex flex-wrap gap-2 md:gap-3 mt-auto">
-                    {abonoSugerido > 0 && (
+                {/* Acciones — fila 1: pagar (lo frecuente, a todo lo ancho);
+                    fila 2: acciones secundarias de 44 px con nombre accesible. */}
+                <div className="mt-auto space-y-2">
+                    <div className="flex gap-2">
+                        {abonoSugerido > 0 && (
+                            <button
+                                onClick={() => onQuickPay(loan, abonoSugerido)}
+                                className="flex-1 inline-flex items-center justify-center gap-2 min-h-11 rounded-2xl text-sm font-bold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
+                            >
+                                <ArrowUpRightIcon size={16} />
+                                Abonar {formatMoney(abonoSugerido)}
+                            </button>
+                        )}
                         <button
-                            onClick={() => onQuickPay(loan, abonoSugerido)}
-                            className="flex-1 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 font-bold py-3 rounded-xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-sm border border-amber-200 dark:border-amber-800/50 flex items-center justify-center gap-2"
+                            onClick={() => onPay(loan)}
+                            className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors"
                         >
-                            <ArrowUpRightIcon size={16} />
-                            Abonar {formatMoney(abonoSugerido)}
+                            Pagar
                         </button>
-                    )}
-                    <button
-                        onClick={() => onPay(loan)}
-                        className="flex-1 bg-indigo-600 dark:bg-white text-white dark:text-black font-bold py-3 rounded-xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-md"
-                    >
-                        Pagar
-                    </button>
-                    {onEdit && (
+                    </div>
+                    <div className="flex gap-2">
+                        {onEdit && (
+                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label="Editar préstamo" title="Editar">
+                                <PencilIcon size={18} />
+                            </button>
+                        )}
+                        {onHistory && (
+                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label="Ver historial de pagos" title="Ver historial de pagos">
+                                <HistoryIcon size={18} />
+                            </button>
+                        )}
+                        {/* Antes este botón borraba pero mostraba una burbuja de
+                            chat sin texto: parecía "más opciones". */}
                         <button
-                            onClick={() => onEdit(loan)}
-                            className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-blue-500 rounded-xl transition-colors"
-                            title="Editar"
+                            onClick={() => onDelete(loan.id)}
+                            className={`${btnOutline} flex-1 hover:text-red-600 dark:hover:text-red-400`}
+                            aria-label="Eliminar préstamo"
+                            title="Eliminar"
                         >
-                            <PencilIcon size={20} />
+                            <Trash2 size={18} />
                         </button>
-                    )}
-                    {onHistory && (
-                        <button
-                            onClick={() => onHistory(loan)}
-                            className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-indigo-500 rounded-xl transition-colors"
-                            title="Ver historial de pagos"
-                        >
-                            <HistoryIcon size={20} />
-                        </button>
-                    )}
-                    <button
-                        onClick={() => onDelete(loan.id)}
-                        className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-red-500 rounded-xl transition-colors"
-                    >
-                        <MessageCircleMoreIcon size={20} />
-                    </button>
+                    </div>
                 </div>
             </div>
         </div>

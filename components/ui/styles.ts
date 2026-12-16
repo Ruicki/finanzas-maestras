@@ -55,3 +55,7 @@ export const input =
 
 /** Bloque gris animado para estados de carga. */
 export const skeleton = 'animate-pulse rounded-2xl bg-zinc-200/70 dark:bg-zinc-800';
+
+/** Acción secundaria con borde, pensada para filas de acciones en tarjetas. */
+export const btnOutline =
+    'inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 text-sm font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors';

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { calculateNextPaymentSplit, calculatePayoffImpact } from '@/lib/financial-engine';
 import { formatMoney } from '@/lib/utils';
 import { ZapIcon, TrendingDownIcon, CalendarIcon, PencilIcon, HistoryIcon } from '@animateicons/react/lucide';
-import { MessageCircleMoreIcon } from '@animateicons/react/lucide';
+import { Trash2 } from 'lucide-react';
+import { btnOutline } from '@/components/ui/styles';
 import { Landmark } from 'lucide-react';
 import { ProfileWithData } from '@/types';
 
@@ -37,14 +38,14 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
     const impact = calculatePayoffImpact(currentBalance, interestRate, monthlyPayment, 50);
 
     return (
-        <div className="bg-surface dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+        <div className="bg-surface dark:bg-zinc-900 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col">
 
             {/* Top Decoration */}
             <div className="h-1.5 w-full bg-linear-to-r from-indigo-500 via-purple-500 to-indigo-500" />
 
-            <div className="p-6 md:p-8 flex-1 flex flex-col">
+            <div className="p-5 md:p-6 flex-1 flex flex-col">
                 {/* Header */}
-                <div className="flex justify-between items-start mb-6">
+                <div className="flex justify-between items-start mb-5">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 flex items-center justify-center shadow-inner">
                             <Landmark className="lucide-animated" size={24} />
@@ -61,7 +62,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                 </div>
 
                 {/* Main Stats */}
-                <div className="flex flex-col mb-8 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
+                <div className="flex flex-col mb-5 p-4 bg-zinc-50 dark:bg-zinc-800/40 rounded-xl border border-zinc-100 dark:border-zinc-800">
                     <div className="flex justify-between items-end mb-2">
                         <span className="text-xs font-bold text-zinc-400 uppercase">Saldo Pendiente</span>
                         <span className="text-3xl font-black text-zinc-900 dark:text-white tracking-tight">{formatMoney(currentBalance)}</span>
@@ -100,47 +101,49 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                     </div>
                 </div>
 
-                {/* Actions — flex-wrap: cuatro botones no caben en una sola
-                    fila en pantallas de 320px y el ultimo se salia de la
-                    tarjeta. Los de icono llevan shrink-0 para no deformarse. */}
-                <div className="flex flex-wrap gap-2 md:gap-3 mt-auto">
-                    <button
-                        onClick={() => onPay(loan)}
-                        className="flex-1 bg-indigo-600 dark:bg-white text-white dark:text-black font-bold py-3 rounded-xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-md"
-                    >
-                        Pagar Cuota
-                    </button>
-                    {onEdit && (
+                {/* Acciones — fila 1: pagar (lo frecuente, a todo lo ancho);
+                    fila 2: acciones secundarias de 44 px con nombre accesible. */}
+                <div className="mt-auto space-y-2">
+                    <div className="flex gap-2">
                         <button
-                            onClick={() => onEdit(loan)}
-                            className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-blue-500 rounded-xl transition-colors"
-                            title="Editar"
+                            onClick={() => onPay(loan)}
+                            className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors"
                         >
-                            <PencilIcon size={20} />
+                            Pagar cuota
                         </button>
-                    )}
-                    {onHistory && (
+                    </div>
+                    <div className="flex gap-2">
+                        {onEdit && (
+                            <button onClick={() => onEdit(loan)} className={`${btnOutline} flex-1`} aria-label="Editar préstamo" title="Editar">
+                                <PencilIcon size={18} />
+                            </button>
+                        )}
+                        {onHistory && (
+                            <button onClick={() => onHistory(loan)} className={`${btnOutline} flex-1`} aria-label="Ver historial de pagos" title="Ver historial de pagos">
+                                <HistoryIcon size={18} />
+                            </button>
+                        )}
                         <button
-                            onClick={() => onHistory(loan)}
-                            className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-indigo-500 rounded-xl transition-colors"
-                            title="Ver historial de pagos"
+                            onClick={() => setSimulating(!simulating)}
+                            aria-pressed={simulating}
+                            aria-label="Simular pagar $50 más al mes"
+                            title="Simular +$50/mes"
+                            className={`${btnOutline} flex-1 ${simulating ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-300' : ''}`}
                         >
-                            <HistoryIcon size={20} />
+                            <ZapIcon size={18} className={simulating ? "fill-current" : ""} />
+                            <span className="hidden min-[400px]:inline">Simular</span>
                         </button>
-                    )}
-                    <button
-                        onClick={() => setSimulating(!simulating)}
-                        className={`shrink-0 px-4 py-3 rounded-xl font-bold text-sm border transition-all flex items-center gap-2 ${simulating ? 'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-400' : 'bg-white dark:bg-transparent border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'}`}
-                    >
-                        <ZapIcon size={16} className={simulating ? "fill-current" : ""} />
-                        <span>Ahorro</span>
-                    </button>
-                    <button
-                        onClick={() => onDelete(loan.id)}
-                        className="shrink-0 px-4 py-3 bg-white dark:bg-transparent border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-red-500 rounded-xl transition-colors"
-                    >
-                        <MessageCircleMoreIcon size={20} />
-                    </button>
+                        {/* Antes este botón borraba pero mostraba una burbuja de
+                            chat sin texto: parecía "más opciones". */}
+                        <button
+                            onClick={() => onDelete(loan.id)}
+                            className={`${btnOutline} flex-1 hover:text-red-600 dark:hover:text-red-400`}
+                            aria-label="Eliminar préstamo"
+                            title="Eliminar"
+                        >
+                            <Trash2 size={18} />
+                        </button>
+                    </div>
                 </div>
             </div>
 
