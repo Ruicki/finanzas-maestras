@@ -105,8 +105,10 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
                 </div>
 
                 <div className="flex justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800 mb-3">
-                    <span>Gasto fijo mensual</span>
-                    <span className="font-bold text-zinc-700 dark:text-zinc-200">{formatMoney(monthlyBurn)}</span>
+                    {/* La cifra es Necesidades + Deseos (ver monthlyBurn más abajo):
+                        llamarla "fijo" hacía pensar que excluía el gasto variable. */}
+                    <span>Gasto mensual (necesidades + deseos)</span>
+                    <span className="font-bold tabular-nums text-zinc-700 dark:text-zinc-200 blur-sensitive">{formatMoney(monthlyBurn)}</span>
                 </div>
 
                 {monthlyBurn === 0 ? (

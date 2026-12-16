@@ -34,7 +34,14 @@ actualizado: 2026-10-18
 _(vacío — decime cuáles de arriba entran y en qué orden)_
 
 ## 👀 En Revisión
-_(vacío)_
+_Revisión nocturna 2026-12-16 (rama `mejoras/nocturna`): al leer el código, los
+siete hallazgos ya aparecen implementados en commits anteriores; el tablero no se
+había actualizado. No los muevo a "Hecho" porque eso lo decides tú. Evidencia:_
+- **PANO-01**: `FinancialRules.tsx` usa un solo nombre ("Ahorro este mes") + "acumulado hasta hoy" (comentario en la línea ~284).
+- **PANO-02**: el Resumen Ejecutivo ya dice Necesidades/Deseos, igual que la regla.
+- **PANO-03**: `monthlyBurn = needs + wants` siempre (opción conservadora, comentario en la línea ~179). Era una pregunta para ti: confirma que es la opción que quieres. La etiqueta de la tarjeta decía "Gasto fijo mensual"; esta noche se cambió a "Gasto mensual (necesidades + deseos)".
+- **PANO-04/05/06**: commit `0ea0cff` ("Análisis: formato de moneda unificado y el desglose en las categorías"): tarjetas "Top N Categoría" y `formatMoney` en todo `InsightsTab.tsx`.
+- **PANO-07**: el Score tiene cuatro factores de 25 puntos, el Ahorro incluido (línea ~241). Era una pregunta para ti: confirma.
 
 ## ✅ Hecho
 _(vacío)_
