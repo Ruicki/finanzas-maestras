@@ -5,9 +5,24 @@ import { formatMoney } from '@/lib/utils';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { CreditCardIcon, WifiIcon, CalendarIcon, TrendingUpIcon, PencilIcon, Trash2Icon, TriangleAlertIcon, CheckCheckIcon, HistoryIcon } from '@animateicons/react/lucide';
 import React from 'react';
+import { btnOutline } from '@/components/ui/styles';
 import { ProfileWithData } from '@/types';
 
 type CreditCard = ProfileWithData['creditCards'][number];
+
+/**
+ * Clases por estado de uso del límite, escritas completas a propósito.
+ * Antes se fabricaban con `health.color.replace('text-', 'bg-')…`, y Tailwind
+ * solo genera las clases que aparecen literalmente en el código: la barra de
+ * uso y la etiqueta salían sin color (p. ej. bg-yellow-400 no existía). Solo
+ * usa los colores semánticos ya definidos (emerald/amber/red).
+ */
+const ESTILO_SALUD = {
+    Excellent: { etiqueta: 'Saludable', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', barra: 'bg-emerald-500' },
+    Good: { etiqueta: 'Bien', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', barra: 'bg-emerald-500' },
+    Fair: { etiqueta: 'Atención', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', barra: 'bg-amber-500' },
+    Critical: { etiqueta: 'Crítico', badge: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300', barra: 'bg-red-500' },
+} as const;
 
 interface UltimateCreditCardProps {
     card: CreditCard;
@@ -28,6 +43,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
     const utilization = (Number(card.balance) / Number(card.limit)) * 100;
     const available = Number(card.limit) - Number(card.balance);
     const health = calculateCreditHealth(utilization);
+    const estiloSalud = ESTILO_SALUD[health.status];
 
     // Smart Estimates (Panama real-world calculations)
 
@@ -90,10 +106,10 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
     };
 
     return (
-        <div className="bg-surface dark:bg-zinc-900 rounded-3xl p-1 border border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group h-full">
+        <div className="bg-surface dark:bg-zinc-900 rounded-3xl p-1.5 border border-zinc-200/80 dark:border-zinc-800 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col group h-full">
 
             {/* 1. VISUAL CARD (Top) */}
-            <div className="relative w-full aspect-[1.586/1] shrink-0 rounded-[1.3rem] overflow-hidden bg-zinc-950 text-white shadow-lg flex flex-col justify-between p-6 m-1">
+            <div aria-hidden="true" className="relative w-full aspect-[2.1/1] sm:aspect-[1.586/1] shrink-0 rounded-[1.3rem] overflow-hidden bg-zinc-950 text-white shadow-md flex flex-col justify-between p-5 sm:p-6">
                 <div className="absolute inset-0 bg-linear-to-br from-zinc-800 to-zinc-950" />
                 <div className="absolute inset-0 opacity-10 mix-blend-overlay" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E\")"}} />
 
@@ -123,31 +139,36 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                 {/* Balance */}
                 <div className="flex justify-between items-end mb-4">
                     <div>
-                        <span className="block text-xs font-bold text-zinc-400 uppercase tracking-wide mb-1">Saldo Total</span>
-                        <span className="block text-3xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">
+                        <span className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Saldo total</span>
+                        <span className="block text-3xl font-black text-zinc-900 dark:text-white tracking-tight leading-none tabular-nums blur-sensitive">
                             {formatMoney(Number(card.balance))}
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className={`text-xs font-bold px-2 py-1 rounded-md ${health.color.replace('text-', 'bg-').replace('400', '100').replace('500', '100')} ${health.color}`}>
-                            {health.status === 'Excellent' ? 'Saludable' : health.status === 'Critical' ? 'Crítico' : 'Atención'}
+                        <span className={`text-xs font-bold px-2 py-1 rounded-lg ${estiloSalud.badge}`}>
+                            {estiloSalud.etiqueta}
                         </span>
                     </div>
                 </div>
 
                 {/* Utilization Bar */}
                 <div className="mb-5">
-                    <div className="h-3 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden flex shadow-inner border border-zinc-200 dark:border-zinc-800/50">
+                    <div
+                        role="progressbar"
+                        aria-label="Uso del límite"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(Math.min(utilization, 100))}
+                        className="h-2.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden flex border border-zinc-200 dark:border-zinc-800/50"
+                    >
                         <div
-                            className={`h-full transition-all duration-500 relative ${health.color.replace('text-', 'bg-')}`}
+                            className={`h-full rounded-full transition-[width] duration-500 ${estiloSalud.barra}`}
                             style={{ width: `${Math.min(utilization, 100)}%` }}
-                        >
-                            <div className="absolute inset-0 bg-white/20 animate-pulse" />
-                        </div>
+                        />
                     </div>
                     <div className="flex justify-between mt-2 text-xs font-medium text-zinc-400">
                         <span>Límite: {formatMoney(Number(card.limit))}</span>
-                        <span className="text-zinc-600 dark:text-zinc-300">Disp: {formatMoney(available)}</span>
+                        <span className="text-zinc-600 dark:text-zinc-300">Disponible {formatMoney(available)}</span>
                     </div>
                 </div>
 
@@ -190,38 +211,31 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                     </div>
                 </div>
 
-                {/* Actions */}
+                {/* Acciones: pagar a lo ancho + iconos de 44 px con nombre accesible */}
                 <div className="flex gap-2 mt-auto">
                     <button
                         onClick={() => onPay(card)}
-                        className="flex-1 bg-indigo-600 dark:bg-white text-white dark:text-black font-bold py-3 rounded-xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-lg"
+                        className="flex-1 inline-flex items-center justify-center min-h-11 rounded-2xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors"
                     >
                         Pagar
                     </button>
                     {onEdit && (
-                        <button
-                            onClick={() => onEdit(card)}
-                            className="px-4 bg-surface dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-blue-500 rounded-xl transition-colors"
-                            title="Editar"
-                        >
-                            <PencilIcon size={20} />
+                        <button onClick={() => onEdit(card)} className={`${btnOutline} w-11 px-0`} aria-label={`Editar ${card.name}`} title="Editar">
+                            <PencilIcon size={18} />
                         </button>
                     )}
                     {onHistory && (
-                        <button
-                            onClick={() => onHistory(card)}
-                            className="px-4 bg-surface dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-indigo-500 rounded-xl transition-colors"
-                            title="Ver historial de pagos"
-                        >
-                            <HistoryIcon size={20} />
+                        <button onClick={() => onHistory(card)} className={`${btnOutline} w-11 px-0`} aria-label={`Historial de pagos de ${card.name}`} title="Ver historial de pagos">
+                            <HistoryIcon size={18} />
                         </button>
                     )}
                     <button
                         onClick={() => onDelete(card.id)}
-                        className="px-4 bg-surface dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-red-500 rounded-xl transition-colors"
+                        className={`${btnOutline} w-11 px-0 hover:text-red-600 dark:hover:text-red-400`}
+                        aria-label={`Eliminar ${card.name}`}
                         title="Eliminar"
                     >
-                        <Trash2Icon size={20} />
+                        <Trash2Icon size={18} />
                     </button>
                 </div>
             </div>
