@@ -1,7 +1,9 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 
 import React, { useState } from 'react';
-import { XIcon, TriangleAlertIcon } from '@animateicons/react/lucide';
+import { TriangleAlertIcon } from '@animateicons/react/lucide';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { adjustLoanBalance, type CreateLoanInput } from '@/app/actions/debts';
 import { toast } from 'sonner';
@@ -119,16 +121,27 @@ export default function DebtWizard({
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-surface dark:bg-zinc-900 w-full max-w-lg rounded-3xl p-8 shadow-2xl relative animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col overflow-y-auto">
-                <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full hover:bg-zinc-200"><XIcon size={20} /></button>
-
-                <h3 className="text-2xl font-black mb-1">
-                    {editando
-                        ? (tipo === 'CARD' ? 'Editar Tarjeta' : 'Editar Préstamo')
-                        : (tipo === 'CARD' ? 'Nueva Tarjeta' : 'Nuevo Préstamo')}
-                </h3>
-                <p className="text-zinc-500 text-sm font-bold mb-6">Registra tu pasivo para tomar control.</p>
+        <ModalShell
+            onClose={onClose}
+            title={editando
+                ? (tipo === 'CARD' ? 'Editar tarjeta' : 'Editar préstamo')
+                : (tipo === 'CARD' ? 'Nueva tarjeta' : 'Nuevo préstamo')}
+            subtitle="Registra tu pasivo para tomar control."
+            footer={
+                <button
+                    onClick={onGuardar}
+                    disabled={guardando}
+                    aria-busy={guardando}
+                    className={tipo === 'CARD'
+                        ? 'w-full min-h-12 inline-flex items-center justify-center rounded-2xl font-bold text-base text-white bg-pink-600 hover:bg-pink-700 transition-colors disabled:opacity-50 disabled:pointer-events-none'
+                        : modoPrestamo === 'BANK'
+                            ? `${btnPrimary} w-full min-h-12 text-base`
+                            : 'w-full min-h-12 inline-flex items-center justify-center rounded-2xl font-bold text-base text-white bg-amber-600 hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:pointer-events-none'}
+                >
+                    {guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Crear registro')}
+                </button>
+            }
+        >
 
                 {/* LOAN MODE SWITCHER */}
                 {tipo === 'LOAN' && (
@@ -384,10 +397,6 @@ export default function DebtWizard({
                     </div>
                 )}
 
-                <button onClick={onGuardar} disabled={guardando} className={`w-full mt-6 py-4 rounded-xl font-black text-lg hover:scale-[1.02] transition-transform text-white ${tipo === 'CARD' ? 'bg-pink-500' : modoPrestamo === 'BANK' ? 'bg-indigo-600' : 'bg-amber-500'}`}>
-                    {guardando ? 'Guardando...' : (editando ? 'Guardar Cambios' : 'Crear Registro')}
-                </button>
-            </div>
-        </div>
+        </ModalShell>
     );
 }
