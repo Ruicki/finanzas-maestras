@@ -104,7 +104,7 @@ export async function adjustLoanBalance(
     newBalance: number,
     reason: string,
 ) {
-    if (newBalance < 0) throw new Error('El saldo no puede ser negativo');
+    assertMontoNoNegativo(newBalance, 'El saldo no puede ser negativo');
 
     await prisma.$transaction(async (tx) => {
         const loan = await tx.loan.findUnique({ where: { id: loanId } });

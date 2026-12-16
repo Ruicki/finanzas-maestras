@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { serializeCategory } from "./budget/serializers";
+import { assertMontoNoNegativo } from "@/lib/montos";
 import { revalidatePath } from "next/cache";
 import { requireOwnership } from "@/lib/auth-utils";
 import { CATEGORIAS_POR_DEFECTO } from "@/lib/perfil-nuevo";
@@ -116,6 +117,7 @@ export async function deleteCategory(id: number) {
 }
 
 export async function updateCategoryLimit(id: number, limit: number | null) {
+    if (limit !== null) assertMontoNoNegativo(limit, 'El límite no puede ser negativo');
     const existing = await prisma.category.findUnique({ where: { id } });
     if (!existing) throw new Error('Categoría no encontrada');
     await requireOwnership(existing.profileId);

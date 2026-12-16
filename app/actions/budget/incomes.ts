@@ -60,7 +60,7 @@ export async function updateIncome(id: number, data: Partial<CreateIncomeInput>)
     const oldIncome = await prisma.additionalIncome.findUnique({ where: { id } });
     if (!oldIncome) throw new Error('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);
-    if (data.amount !== undefined && data.amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    if (data.amount !== undefined) assertMontoPositivo(data.amount);
 
     if (data.accountId !== undefined && data.accountId !== null) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
