@@ -1,4 +1,5 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
 
 import { useState, useEffect } from 'react';
 import { ProfileWithData } from '@/types';
@@ -180,7 +181,6 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
     const renderStep1_TypeSelection = () => (
         <div className="space-y-6">
-            <h2 className="text-2xl font-black text-center mb-8 text-zinc-800 dark:text-white">¿Qué tipo de ingreso es?</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                     onClick={() => handleTypeSelect('SALARY')}
@@ -229,24 +229,14 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
 
         return (
             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-8 pt-6 md:pt-0">
-                    {!isEditing && (
-                        <button
-                            onClick={() => setStep(1)}
-                            className="p-3 -ml-3 rounded-full text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all flex items-center gap-2 group shrink-0"
-                        >
-                            <svg className="w-6 h-6 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-                            <span className="font-bold text-sm hidden md:inline">Volver</span>
-                        </button>
-                    )}
-
-                    <h2 className="text-xl md:text-2xl font-black text-center text-zinc-900 dark:text-white uppercase tracking-tight flex-1 px-2 leading-tight">
-                        {isEditing ? 'Editar Ingreso' : type === 'SALARY' ? 'Registrar Salario' : type === 'DEPOSIT' ? 'Registrar Depósito' : 'Registrar Efectivo'}
-                    </h2>
-
-                    <div className="w-10 md:w-20 shrink-0"></div>
-                </div>
+                {!isEditing && (
+                    <button
+                        onClick={() => setStep(1)}
+                        className="inline-flex items-center gap-2 min-h-11 px-3 -ml-3 rounded-xl text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-bold text-sm transition-colors"
+                    >
+                        ← Volver
+                    </button>
+                )}
 
                 {type === 'SALARY' && !isEditing && (
                     <div className="grid grid-cols-2 gap-4 mb-6">
@@ -405,19 +395,18 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
         );
     };
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className={`bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col ${type === 'SALARY' ? 'md:max-w-3xl' : ''}`}>
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 md:top-6 md:right-6 p-2 bg-zinc-100 dark:bg-zinc-900 rounded-full text-zinc-400 hover:text-red-500 transition-colors z-10"
-                >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
+    const titulo = step === 1
+        ? '¿Qué tipo de ingreso es?'
+        : isEditing ? 'Editar ingreso' : type === 'SALARY' ? 'Registrar salario' : type === 'DEPOSIT' ? 'Registrar depósito' : 'Registrar efectivo';
 
-                {step === 1 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep1_TypeSelection()}</div>}
-                {step === 2 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep2_Details()}</div>}
-            </div>
-        </div>
+    return (
+        <ModalShell
+            onClose={onClose}
+            title={titulo}
+            maxWidthClass={type === 'SALARY' ? 'sm:max-w-3xl' : 'sm:max-w-2xl'}
+        >
+            {step === 1 && renderStep1_TypeSelection()}
+            {step === 2 && renderStep2_Details()}
+        </ModalShell>
     );
 }
