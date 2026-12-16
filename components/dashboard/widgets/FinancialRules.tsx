@@ -344,7 +344,8 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                                 key={r.id}
                                 type="button"
                                 onClick={() => elegirRegla(r.id)}
-                                className={`flex-1 text-[11px] font-bold py-1.5 rounded-lg transition-colors ${r.id === regla.id ? 'bg-blue-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
+                                aria-pressed={r.id === regla.id}
+                                className={`flex-1 min-h-11 text-xs font-bold rounded-xl transition-colors ${r.id === regla.id ? 'bg-blue-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
                             >
                                 {r.nombre}
                             </button>
@@ -380,8 +381,8 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                             <div className="text-center">
-                                <span className="text-xs font-bold text-zinc-400 block">DISTRIBUCIÓN</span>
-                                <span className="text-[10px] text-zinc-300 dark:text-zinc-600">{formatMoney(income)}</span>
+                                <span className="text-[11px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400 block">DISTRIBUCIÓN</span>
+                                <span className="text-xs font-bold tabular-nums text-zinc-700 dark:text-zinc-300">{formatMoney(income)}</span>
                             </div>
                         </div>
                     </div>

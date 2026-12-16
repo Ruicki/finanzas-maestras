@@ -1,5 +1,6 @@
 'use client';
 
+import { sectionSubtitle, sectionTitle } from '@/components/ui/styles';
 import React, { useState } from 'react';
 import BudgetCard from '@/components/budgets/BudgetCard';
 import EmptyState from '@/components/shared/EmptyState';
@@ -68,36 +69,40 @@ export default function BudgetsTab({ categories, expenses, allExpenses = [], cre
     const estados = estadoDeCategorias(categories, expenses, allExpenses, currentMonth, currentYear);
     const resumen = resumenDePresupuesto(estados);
 
-    const subTabs: { id: SubTab; label: string; icon: React.ReactNode }[] = [
-        { id: 'resumen', label: 'Regla de Presupuesto', icon: <WalletIcon size={16} /> },
-        { id: 'categorias', label: 'Categorías', icon: <PieChart className="lucide-animated" size={16} /> },
-        { id: 'analisis', label: 'Análisis', icon: <LineChart size={16} /> },
+    // `corto` se ve en móvil: antes en 360 px solo quedaban tres iconos sin texto.
+    const subTabs: { id: SubTab; label: string; corto: string; icon: React.ReactNode }[] = [
+        { id: 'resumen', label: 'Regla de presupuesto', corto: 'Resumen', icon: <WalletIcon size={16} /> },
+        { id: 'categorias', label: 'Categorías', corto: 'Categorías', icon: <PieChart className="lucide-animated" size={16} /> },
+        { id: 'analisis', label: 'Análisis', corto: 'Análisis', icon: <LineChart size={16} /> },
     ];
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12 pt-6">
+        <div className="space-y-5 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12 md:pt-2">
 
             {/* HEADER */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 className="font-title text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-white tracking-tight">Tu Panorama Financiero</h2>
-                    <p className="text-zinc-500">Reglas de presupuesto, categorías y análisis de tus gastos, todo en un solo lugar.</p>
+                    <h2 className={sectionTitle}>Tu panorama financiero</h2>
+                    <p className={sectionSubtitle}>Reglas de presupuesto, categorías y análisis de tus gastos, todo en un solo lugar.</p>
                 </div>
             </div>
 
             {/* SUB-TABS */}
-            <div className="flex gap-1 bg-zinc-100 dark:bg-zinc-800/50 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-700/50">
+            <div role="tablist" aria-label="Secciones del panorama" className="flex gap-1 bg-zinc-100 dark:bg-zinc-800/50 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-700/50">
                 {subTabs.map(tab => (
                     <button
                         key={tab.id}
+                        role="tab"
+                        aria-selected={subTab === tab.id}
                         onClick={() => setSubTab(tab.id)}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex-1 justify-center ${
+                        className={`flex items-center gap-2 min-h-11 px-2 sm:px-4 rounded-xl text-sm font-bold transition-colors flex-1 justify-center ${
                             subTab === tab.id
-                                ? 'bg-surface dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                                : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                                ? 'bg-surface dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                         }`}
                     >
-                        {tab.icon}
+                        <span className="hidden min-[400px]:inline-flex">{tab.icon}</span>
+                        <span className="sm:hidden">{tab.corto}</span>
                         <span className="hidden sm:inline">{tab.label}</span>
                     </button>
                 ))}
