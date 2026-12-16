@@ -239,7 +239,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Tasa de interés mensual</label>
                         <div className="relative">
                             <input aria-label="Tasa de interés mensual"
-                                type="number"
+                                type="number" inputMode="decimal"
                                 value={interestRate}
                                 onChange={(e) => setInterestRate(e.target.value)}
                                 placeholder={getPreset()?.interestRate.toString() || '2.00'}
@@ -255,7 +255,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Tasa desgravamen mensual</label>
                         <div className="relative">
                             <input aria-label="Tasa desgravamen mensual"
-                                type="number"
+                                type="number" inputMode="decimal"
                                 value={insuranceRate}
                                 onChange={(e) => setInsuranceRate(e.target.value)}
                                 placeholder={getPreset()?.insuranceRate.toString() || '0.25'}
@@ -286,7 +286,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <div>
                             <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Día de corte</label>
                             <input aria-label="Día de corte"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 value={cutoffDay}
                                 onChange={(e) => setCutoffDay(e.target.value)}
                                 placeholder="22"
@@ -298,7 +298,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         <div>
                             <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Día límite de pago</label>
                             <input aria-label="Día límite de pago"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 value={paymentDay}
                                 onChange={(e) => setPaymentDay(e.target.value)}
                                 placeholder="18"
@@ -353,7 +353,7 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             <div>
                                 <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block">Mes de cobro</label>
                                 <input aria-label="Mes de cobro"
-                                    type="number"
+                                    type="number" inputMode="numeric"
                                     value={annualFeeMonth}
                                     onChange={(e) => setAnnualFeeMonth(e.target.value)}
                                     placeholder="3"

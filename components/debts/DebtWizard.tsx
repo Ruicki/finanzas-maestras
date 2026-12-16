@@ -243,7 +243,7 @@ export default function DebtWizard({
                         </div>
                         <div className="relative">
                             <input
-                                type="number"
+                                type="number" inputMode="decimal"
                                 aria-label="Tasa de interés" placeholder="Tasa Interés"
                                 value={cardForm.interestRate}
                                 onChange={e => setCardForm({ ...cardForm, interestRate: e.target.value })}
@@ -316,7 +316,7 @@ export default function DebtWizard({
                                         <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo</label>
                                         <div className="relative">
                                             <input aria-label="Plazo"
-                                                type="number"
+                                                type="number" inputMode="numeric"
                                                 placeholder="12"
                                                 value={loanForm.termMonths}
                                                 onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
@@ -388,7 +388,7 @@ export default function DebtWizard({
                                             <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo Estimado</label>
                                             <div className="relative">
                                                 <input aria-label="Plazo Estimado"
-                                                    type="number"
+                                                    type="number" inputMode="numeric"
                                                     placeholder="Meses"
                                                     value={loanForm.termMonths}
                                                     onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}

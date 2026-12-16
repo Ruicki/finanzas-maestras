@@ -219,7 +219,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">📅</span>
                             <input aria-label="Días Faltados"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 name="absentDays"
                                 value={form.absentDays || ''}
                                 onChange={handleChange}

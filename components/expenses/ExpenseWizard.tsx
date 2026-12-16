@@ -443,7 +443,7 @@ export default function ExpenseWizard({
                                 Días de gracia (opcional)
                             </label>
                             <input aria-label="Días de gracia (opcional)"
-                                type="number"
+                                type="number" inputMode="numeric"
                                 min={0}
                                 max={60}
                                 value={graceDays}
