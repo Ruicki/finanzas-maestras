@@ -1,6 +1,7 @@
 import {
     getCurrentCycle,
     getMostRecentDueDate,
+    getNextDueDate,
     getSubscriptionStatus,
     hasFailedCharge,
     isCyclePaid,
@@ -86,5 +87,29 @@ describe('mes de creación en Panamá', () => {
         const trimestral = { dueDate: 15, recurrenceType: 'QUARTERLY', createdAt: '2026-02-01T02:00:00Z' };
         expect(getMostRecentDueDate(trimestral, d(2026, 4, 20))).toEqual(d(2026, 4, 15));
         expect(getMostRecentDueDate(trimestral, d(2026, 5, 20))).toEqual(d(2026, 4, 15));
+    });
+});
+
+describe('búsqueda de cobros con datos corruptos', () => {
+    // Antes eran bucles sin fin: con createdAt inválido el índice del mes era
+    // NaN y nunca había "cobro", así que esta prueba se colgaba.
+    it('createdAt inválido en una suscripción anual no congela', () => {
+        const sub = { dueDate: 5, recurrenceType: 'ANNUAL', createdAt: 'no-es-fecha' };
+        const hoy = new Date(2026, 5, 10);
+        expect(getNextDueDate(sub, hoy)).toBeInstanceOf(Date);
+        expect(getMostRecentDueDate(sub, hoy)).toBeInstanceOf(Date);
+    });
+
+    it('fecha de referencia inválida tampoco congela', () => {
+        const sub = { dueDate: 5, recurrenceType: 'MONTHLY' };
+        expect(getNextDueDate(sub, new Date('basura'))).toBeInstanceOf(Date);
+        expect(getMostRecentDueDate(sub, new Date('basura'))).toBeInstanceOf(Date);
+    });
+
+    it('con datos válidos el resultado no cambia (anual creada en marzo)', () => {
+        const sub = { dueDate: 5, recurrenceType: 'ANNUAL', createdAt: new Date(Date.UTC(2025, 2, 1, 12)) };
+        const hoy = new Date(2026, 5, 10);
+        expect(getNextDueDate(sub, hoy)).toEqual(new Date(2027, 2, 5));
+        expect(getMostRecentDueDate(sub, hoy)).toEqual(new Date(2026, 2, 5));
     });
 });

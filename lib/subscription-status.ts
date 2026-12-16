@@ -66,21 +66,35 @@ function hasCharge(sub: SubscriptionLike, index: number): boolean {
 }
 
 /** Ultimo cobro que cae en `date` o antes. */
+/**
+ * Tope de la búsqueda. El intervalo más largo es 12 meses, así que con datos
+ * válidos siempre hay un cobro antes. Sin tope, una fecha inválida (índice
+ * NaN) hacía que `hasCharge` nunca diera true y el bucle no terminara: la
+ * pestaña se congelaba.
+ */
+const MESES_DE_BUSQUEDA = 24;
+
 export function getMostRecentDueDate(sub: SubscriptionLike, date: Date = businessToday()): Date {
-    for (let index = monthIndex(date); ; index--) {
+    const inicio = monthIndex(date);
+    for (let paso = 0; paso <= MESES_DE_BUSQUEDA; paso++) {
+        const index = inicio - paso;
         if (!hasCharge(sub, index)) continue;
         const due = occurrenceInMonth(sub, index);
         if (due <= atMidnight(date)) return due;
     }
+    return occurrenceInMonth(sub, inicio);
 }
 
 /** Primer cobro posterior a `date`. */
 export function getNextDueDate(sub: SubscriptionLike, date: Date = businessToday()): Date {
-    for (let index = monthIndex(date); ; index++) {
+    const inicio = monthIndex(date);
+    for (let paso = 0; paso <= MESES_DE_BUSQUEDA; paso++) {
+        const index = inicio + paso;
         if (!hasCharge(sub, index)) continue;
         const due = occurrenceInMonth(sub, index);
         if (due > atMidnight(date)) return due;
     }
+    return occurrenceInMonth(sub, inicio);
 }
 
 /** Ultimo ciclo cubierto por un pago, o null si no hay ninguno. */
