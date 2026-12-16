@@ -120,11 +120,13 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
                                     {monthsMissing > 0 ? `Te faltan ${monthsMissing.toFixed(1)} meses` : '¡Meta alcanzada!'}
                                 </p>
                                 {monthlySavingsNeeded > 0 && (
-                                    <p className="flex items-center gap-1">
+                                    // div y no p: el icono animado renderiza un <div>, y un
+                                    // <div> dentro de <p> rompía la hidratación de Panorama.
+                                    <div className="flex flex-wrap items-center gap-1">
                                         Ahorra <span className="font-bold">{formatMoney(monthlySavingsNeeded)}</span>/mes
                                         <ArrowRightIcon size={10} />
                                         fondo completo en ~{Math.ceil(monthsMissing)} meses
-                                    </p>
+                                    </div>
                                 )}
                             </div>
                         </div>
