@@ -1,5 +1,6 @@
 'use client';
 
+import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import { useState, useEffect, useCallback } from 'react';
 import {
     getAccountTransactions,
@@ -40,6 +41,7 @@ export default function AccountHistoryModal({
     onClose,
     onUpdate,
 }: AccountHistoryModalProps) {
+    useEscapeToClose(onClose);
     const [activeTab, setActiveTab] = useState<'movements' | 'settings'>(initialTab);
 
     // ── Movimientos ────────────────────────────────────────────────────────
@@ -158,7 +160,7 @@ export default function AccountHistoryModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
+            <div role="dialog" aria-modal="true" aria-label={`Movimientos de ${account.name}`} className="bg-surface dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
 
                 {/* ── Cabecera con gradiente ── */}
                 <div className={`bg-gradient-to-br ${bg} p-6 text-white relative overflow-hidden shrink-0`}>
@@ -182,7 +184,8 @@ export default function AccountHistoryModal({
                         </div>
                         <button
                             onClick={onClose}
-                            className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+                            aria-label="Cerrar"
+                            className="inline-flex items-center justify-center size-11 rounded-2xl bg-white/20 hover:bg-white/30 transition-colors"
                         >
                             <XIcon className="w-5 h-5" />
                         </button>

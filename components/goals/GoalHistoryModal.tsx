@@ -1,7 +1,8 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
 
 import React from 'react';
-import { XIcon, HistoryIcon } from '@animateicons/react/lucide';
+import { HistoryIcon } from '@animateicons/react/lucide';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
 
@@ -22,15 +23,14 @@ interface GoalHistoryModalProps {
 /** Lo que ha entrado y salido de una meta. */
 export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, onClose }: GoalHistoryModalProps) {
     return (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-surface dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] animate-in zoom-in-95 duration-200">
-                <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-                    <div>
-                        <h3 className="text-lg font-black text-zinc-900 dark:text-white">Historial</h3>
-                        <p className="text-xs text-zinc-400">{nombreMeta}</p>
-                    </div>
-                    <button onClick={onClose} className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full hover:bg-zinc-200 transition-colors"><XIcon size={16} /></button>
-                </div>
+        <ModalShell
+            onClose={onClose}
+            title="Historial"
+            subtitle={nombreMeta}
+            maxWidthClass="sm:max-w-md"
+            zIndexClass="z-60"
+        >
+            <div className="-mx-5 sm:-mx-7 -my-4 sm:-my-5">
                 <div className="p-6 overflow-y-auto flex-1 min-h-0">
                     {cargando ? (
                         <div className="text-center py-8 text-zinc-400">Cargando...</div>
@@ -65,6 +65,6 @@ export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, on
                     )}
                 </div>
             </div>
-        </div>
+        </ModalShell>
     );
 }

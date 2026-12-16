@@ -1,7 +1,8 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
 
 import React, { useState } from 'react';
-import { XIcon, HistoryIcon, WalletIcon, Trash2Icon } from '@animateicons/react/lucide';
+import { HistoryIcon, WalletIcon, Trash2Icon } from '@animateicons/react/lucide';
 import { formatMoney } from '@/lib/utils';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
@@ -55,15 +56,14 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
     }
 
     return (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-surface dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] animate-in zoom-in-95 duration-200">
-                <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-                    <div>
-                        <h3 className="text-lg font-black text-zinc-900 dark:text-white">Historial de pagos</h3>
-                        <p className="text-xs text-zinc-400">{nombre}</p>
-                    </div>
-                    <button onClick={onClose} className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full hover:bg-zinc-200 transition-colors"><XIcon size={16} /></button>
-                </div>
+        <ModalShell
+            onClose={onClose}
+            title="Historial de pagos"
+            subtitle={nombre}
+            maxWidthClass="sm:max-w-md"
+            zIndexClass="z-60"
+        >
+            <div className="-mx-5 sm:-mx-7 -my-4 sm:-my-5">
 
                 {!cargando && pagos.length > 0 && (
                     <div className="px-6 py-3 bg-zinc-50 dark:bg-zinc-800/40 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center shrink-0">
@@ -118,6 +118,6 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                     )}
                 </div>
             </div>
-        </div>
+        </ModalShell>
     );
 }
