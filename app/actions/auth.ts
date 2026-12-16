@@ -260,14 +260,21 @@ export async function claimProfile(formData: FormData) {
 
         const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
-        await prisma.profile.update({
-            where: { id: profile.id },
+        // Consumir el código en la misma sentencia que lo comprueba: con
+        // leer y luego escribir, dos personas con el mismo código pasaban las
+        // dos, la última sobrescribía correo y contraseña y ambas recibían
+        // sesión. Ahora solo la primera encuentra el código todavía puesto.
+        const { count } = await prisma.profile.updateMany({
+            where: { id: profile.id, accessCode: code },
             data: {
                 email,
                 password: hashedPassword,
-                accessCode: null // Consumir el código
-            }
+                accessCode: null,
+            },
         });
+        if (count === 0) {
+            return { error: 'Código inválido o expirado. Pide uno nuevo al administrador.' };
+        }
 
         // Inicio de sesión automático seguro
         const token = await signSession({
