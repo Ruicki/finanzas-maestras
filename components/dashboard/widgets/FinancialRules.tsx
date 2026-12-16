@@ -104,7 +104,7 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
                     ))}
                 </div>
 
-                <div className="flex justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800 mb-3">
+                <div className="flex justify-between text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/50 p-3 rounded-xl border border-zinc-100 dark:border-zinc-800 mb-3">
                     {/* La cifra es Necesidades + Deseos (ver monthlyBurn más abajo):
                         llamarla "fijo" hacía pensar que excluía el gasto variable. */}
                     <span>Gasto mensual (necesidades + deseos)</span>
@@ -323,7 +323,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                                 {factor.ok
                                     ? <Check size={14} className="text-emerald-500 mt-0.5 shrink-0" />
                                     : <X size={14} className="text-red-400 mt-0.5 shrink-0" />}
-                                <span className={`text-[11px] leading-tight ${factor.ok ? 'text-zinc-500 dark:text-zinc-400' : 'text-zinc-600 dark:text-zinc-300 font-medium'}`}>
+                                <span className={`text-[11px] leading-tight ${factor.ok ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-600 dark:text-zinc-300 font-medium'}`}>
                                     {factor.label}
                                 </span>
                             </div>
@@ -354,7 +354,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                         ))}
                     </div>
 
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4 leading-relaxed">
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300 mb-4 leading-relaxed">
                         {regla.descripcion}
                     </p>
 
@@ -383,7 +383,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                             <div className="text-center">
-                                <span className="text-[11px] font-bold tracking-wider text-zinc-500 dark:text-zinc-400 block">DISTRIBUCIÓN</span>
+                                <span className="text-[11px] font-bold tracking-wider text-zinc-600 dark:text-zinc-300 block">DISTRIBUCIÓN</span>
                                 <span className="text-xs font-bold tabular-nums text-zinc-700 dark:text-zinc-300">{formatMoney(income)}</span>
                             </div>
                         </div>

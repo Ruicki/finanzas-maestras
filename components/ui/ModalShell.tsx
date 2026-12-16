@@ -105,13 +105,13 @@ export default function ModalShell({
                                 {title}
                             </h2>
                         )}
-                        {subtitle && <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">{subtitle}</p>}
+                        {subtitle && <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-0.5">{subtitle}</p>}
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Cerrar"
-                        className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                        className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                     >
                         <X className="w-5 h-5" />
                     </button>

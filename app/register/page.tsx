@@ -38,7 +38,7 @@ export default function RegisterPage() {
                 <div className="text-center mb-8">
                     <div aria-hidden="true" className="inline-flex items-center justify-center size-12 rounded-2xl bg-indigo-600 text-white dark:bg-zinc-50 dark:text-zinc-900 text-2xl font-black mb-4 shadow-sm">$</div>
                     <h1 className="font-title text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">Crear cuenta</h1>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">Únete y toma el control de tu dinero.</p>
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-2">Únete y toma el control de tu dinero.</p>
                 </div>
 
                 <form action={handleSubmit} className="space-y-5">
@@ -78,7 +78,7 @@ export default function RegisterPage() {
                         </div>
                         {/* La política ya existía en el servidor (lib/validators/schemas.ts)
                             pero solo se descubría al fallar el envío. */}
-                        <p id="reg-password-hint" className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 ml-1">
+                        <p id="reg-password-hint" className="text-xs text-zinc-600 dark:text-zinc-300 mt-1.5 ml-1">
                             Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.
                         </p>
                     </div>
@@ -89,7 +89,7 @@ export default function RegisterPage() {
                 </form>
 
                 <div className="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 text-center">
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300">
                         ¿Ya tienes cuenta?{' '}
                         <Link href="/login" className="inline-flex min-h-11 items-center font-bold text-zinc-900 dark:text-white underline decoration-2 underline-offset-4">
                             Inicia sesión

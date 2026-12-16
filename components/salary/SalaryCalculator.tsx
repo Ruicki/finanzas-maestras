@@ -161,7 +161,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
             <div className="space-y-6">
                 {/* ENTRADA EMPRESA */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Empresa o Entidad
                     </label>
                     <div className="relative">
@@ -179,7 +179,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                 {/* ENTRADA SALARIO */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Salario {frequency === 'monthly' ? 'Mensual' : 'Quincenal'}
                     </label>
                     <div className="relative">
@@ -196,7 +196,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                 {/* ENTRADA BONOS */}
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="relative group/input flex-1">
-                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                             Bonos / Extras
                         </label>
                         <div className="relative">
@@ -212,7 +212,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                     {/* ENTRADA DÍAS FALTADOS */}
                     <div className="relative group/input flex-1">
-                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-red-400 transition-colors">
+                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-red-400 transition-colors">
                             Días Faltados
                         </label>
                         <div className="relative">
@@ -231,7 +231,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                 {/* ENTRADA FECHA DE PAGO */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Fecha de Pago
                     </label>
                     <div className="relative">
@@ -247,7 +247,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                 </div>
 
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Cuenta de Depósito <span className="text-red-400 normal-case">*Requerida para guardar</span>
                     </label>
                     <div className="relative">

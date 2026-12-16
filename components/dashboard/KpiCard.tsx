@@ -35,7 +35,7 @@ export default function KpiCard({ label, value, valueClassName, icon, children, 
         >
             <div className="flex items-start justify-between gap-2">
                 <p className="text-[11px] leading-tight font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">{label}</p>
-                <div aria-hidden="true" className="hidden min-[400px]:inline-flex items-center justify-center size-8 shrink-0 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                <div aria-hidden="true" className="hidden min-[400px]:inline-flex items-center justify-center size-8 shrink-0 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                     {icon}
                 </div>
             </div>

@@ -184,7 +184,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                 <section aria-labelledby="ajustes-tema" className="space-y-3">
                     <div>
                         <h3 id="ajustes-tema" className={tituloSeccion}>Tema de color</h3>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Se aplica al instante y se guarda en tu cuenta.</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-0.5">Se aplica al instante y se guarda en tu cuenta.</p>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                         {COLOR_THEMES.map((theme) => {
@@ -203,7 +203,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                                             <div key={i} className="flex-1" style={{ backgroundColor: hex }} />
                                         ))}
                                     </div>
-                                    <span className={`text-[11px] font-bold truncate w-full text-center ${activo ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                                    <span className={`text-[11px] font-bold truncate w-full text-center ${activo ? 'text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300'}`}>
                                         {theme.label}
                                     </span>
                                 </button>
@@ -228,7 +228,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                             {showPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
                     </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 -mt-1">
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300 -mt-1">
                         Déjalo vacío si no quieres cambiarla. Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.
                     </p>
 
@@ -261,7 +261,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                                         <div key={i} className={`flex-1 rounded-full transition-colors duration-300 ${getBarColor(i)}`} />
                                     ))}
                                 </div>
-                                <span id="ajustes-pass-fuerza" className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 w-16 text-right">
+                                <span id="ajustes-pass-fuerza" className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 w-16 text-right">
                                     {['Muy débil', 'Débil', 'Aceptable', 'Buena', 'Fuerte'][strength]}
                                 </span>
                             </div>
@@ -295,7 +295,7 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
                         <span className="block text-sm font-bold text-zinc-800 dark:text-zinc-100">
                             {reabriendoIntro ? 'Abriendo…' : 'Ver la introducción otra vez'}
                         </span>
-                        <span className="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        <span className="block text-xs text-zinc-600 dark:text-zinc-300 mt-0.5">
                             Repasa los pasos de bienvenida. No borra ninguno de tus datos.
                         </span>
                     </button>

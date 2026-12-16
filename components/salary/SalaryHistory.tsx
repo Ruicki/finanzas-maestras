@@ -114,7 +114,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                         <p className="font-bold text-zinc-900 dark:text-zinc-100 text-base truncate">
                                             {isSalary ? (item.company || 'Salario Base') : item.name}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium mt-1">
+                                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 font-medium mt-1">
                                             <span>{formatEnTimezonaDeNegocio(isSalary ? (item.paymentDate || item.createdAt) : (item.date || item.createdAt), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                                             <span className="hidden md:inline">•</span>
                                             <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-lg text-xs whitespace-nowrap">
@@ -139,7 +139,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                         {onEdit && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                                                className="inline-flex items-center justify-center size-11 text-zinc-500 dark:text-zinc-400 hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-colors"
+                                                className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-colors"
                                                 title="Editar"
                                                 aria-label={`Editar ${isSalary ? (item.company || 'salario') : item.name}`}
                                             >
@@ -148,7 +148,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                         )}
                                         <button
                                             onClick={(e) => { e.stopPropagation(); if (isSalary) { handleDeleteSalary(item.id); } else { handleDeleteIncome(item.id); } }}
-                                            className="inline-flex items-center justify-center size-11 text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
+                                            className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
                                             title="Eliminar"
                                             aria-label={`Eliminar ${isSalary ? (item.company || 'salario') : item.name}`}
                                         >

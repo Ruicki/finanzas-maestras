@@ -44,7 +44,7 @@ export default function LandingPage() {
                         <span className="text-indigo-600 dark:text-indigo-400">sin complicaciones.</span>
                     </h1>
 
-                    <p className="max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-zinc-500 dark:text-zinc-400 font-medium mb-8 sm:mb-10 leading-relaxed animate-in fade-in slide-in-from-bottom-10 duration-1000">
+                    <p className="max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-zinc-600 dark:text-zinc-300 font-medium mb-8 sm:mb-10 leading-relaxed animate-in fade-in slide-in-from-bottom-10 duration-1000">
                         Olvídate de las hojas de cálculo aburridas. Gestiona ingresos, gastos, deudas y metas con una interfaz diseñada para enamorarte de tus finanzas.
                     </p>
 
@@ -74,7 +74,7 @@ export default function LandingPage() {
                         <div className="flex items-center justify-between mb-4 sm:mb-6">
                             <div>
                                 <p className="font-title font-bold text-lg sm:text-2xl text-zinc-900 dark:text-white">Diciembre</p>
-                                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Tu mes de un vistazo</p>
+                                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">Tu mes de un vistazo</p>
                             </div>
                             <div className="flex gap-1.5">
                                 <span className="size-2.5 rounded-full bg-emerald-500" />
@@ -91,7 +91,7 @@ export default function LandingPage() {
                         <div className="mt-4 sm:mt-6 space-y-3">
                             {[['Vivienda', 'w-4/5', 'bg-indigo-500'], ['Comida', 'w-3/5', 'bg-emerald-500'], ['Ocio', 'w-1/3', 'bg-amber-500']].map(([n, w, c]) => (
                                 <div key={n} className="flex items-center gap-3">
-                                    <span className="w-16 sm:w-20 text-xs font-bold text-zinc-500 dark:text-zinc-400">{n}</span>
+                                    <span className="w-16 sm:w-20 text-xs font-bold text-zinc-600 dark:text-zinc-300">{n}</span>
                                     <div className="flex-1 h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                                         <div className={`h-full rounded-full ${w} ${c}`} />
                                     </div>
@@ -158,7 +158,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <footer className="py-10 px-4 text-center text-zinc-500 dark:text-zinc-400 text-sm font-medium border-t border-zinc-100 dark:border-zinc-900">
+            <footer className="py-10 px-4 text-center text-zinc-600 dark:text-zinc-300 text-sm font-medium border-t border-zinc-100 dark:border-zinc-900">
                 <p>&copy; {new Date().getFullYear()} Finanzas Maestras. Diseñado para la excelencia.</p>
             </footer>
         </div>
@@ -172,7 +172,7 @@ function FeatureCard({ icon, title, desc }: { icon: React.ReactNode, title: stri
                 {icon}
             </div>
             <h3 className="text-xl font-black mb-3">{title}</h3>
-            <p className="text-zinc-500 dark:text-zinc-400 font-medium leading-relaxed">{desc}</p>
+            <p className="text-zinc-600 dark:text-zinc-300 font-medium leading-relaxed">{desc}</p>
         </div>
     );
 }
@@ -184,7 +184,7 @@ function StepCard({ number, title, desc }: { number: string, title: string, desc
                 {number}
             </div>
             <h3 className="text-xl md:text-2xl font-black mb-2 md:mb-3 text-center">{title}</h3>
-            <p className="text-zinc-500 dark:text-zinc-400 font-medium text-center leading-relaxed">{desc}</p>
+            <p className="text-zinc-600 dark:text-zinc-300 font-medium text-center leading-relaxed">{desc}</p>
         </div>
     );
 }
@@ -193,7 +193,7 @@ function StepCard({ number, title, desc }: { number: string, title: string, desc
 function MiniKpi({ etiqueta, valor, clase }: { etiqueta: string; valor: string; clase: string }) {
     return (
         <div className="rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-800 p-3 sm:p-4">
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{etiqueta}</p>
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">{etiqueta}</p>
             <p className={`font-title text-lg sm:text-2xl font-bold tabular-nums ${clase}`}>{valor}</p>
         </div>
     );

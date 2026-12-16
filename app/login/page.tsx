@@ -44,7 +44,7 @@ export default function LoginPage() {
                     <h1 className="font-title text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
                         Finanzas Maestras
                     </h1>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-2">
                         Inicia sesión para controlar tu flujo.
                     </p>
                 </div>
@@ -114,7 +114,7 @@ export default function LoginPage() {
                     {/* Antes esto decia solo "contacta al administrador", sin explicar
                         que pasa despues. El camino existe y es concreto: te dan un
                         codigo y eliges tu contraseña nueva tu, no te la dicen. */}
-                    <p className="text-center text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    <p className="text-center text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                         ¿Olvidaste tu contraseña? Pídele un código de acceso al
                         administrador y úsalo en{' '}
                         <a href="/claim" className="font-bold text-zinc-700 dark:text-zinc-200 underline underline-offset-2">
@@ -125,7 +125,7 @@ export default function LoginPage() {
                 </form>
 
                 <div className="flex flex-col gap-3 mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                    <p className="text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">¿No tienes una cuenta aún?</p>
+                    <p className="text-center text-xs font-medium text-zinc-600 dark:text-zinc-300">¿No tienes una cuenta aún?</p>
                     <a href="/register" className={`${btnSecondary} w-full`}>
                         Crear cuenta nueva
                     </a>

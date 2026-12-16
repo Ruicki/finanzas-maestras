@@ -165,7 +165,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                     <div className="absolute top-6 left-8 z-10">
                         {/* div y no p: los iconos de @animateicons envuelven el svg en un
                             div, y un div dentro de un p es HTML inválido — rompía la hidratación. */}
-                        <div className="text-zinc-500 dark:text-zinc-400 text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-2">
+                        <div className="text-zinc-600 dark:text-zinc-300 text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-2">
                             <TrendingUpIcon size={14} className="text-zinc-400 dark:text-zinc-600" />
                             Evolución de Gasto Mensual
                         </div>
@@ -192,7 +192,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                             const data = payload[0].payload;
                                             return (
                                                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 p-4 rounded-2xl shadow-xl">
-                                                    <p className="text-zinc-500 dark:text-zinc-400 text-xs mb-1 font-bold uppercase">Día {data.day}</p>
+                                                    <p className="text-zinc-600 dark:text-zinc-300 text-xs mb-1 font-bold uppercase">Día {data.day}</p>
                                                     <p className="text-indigo-500 dark:text-indigo-400 text-xl font-black">{formatMoney(data.cumulative)}</p>
                                                     <p className="text-zinc-400 dark:text-zinc-500 text-xs mt-1">Gasto del día: +{formatMoney(data.expense)}</p>
                                                 </div>

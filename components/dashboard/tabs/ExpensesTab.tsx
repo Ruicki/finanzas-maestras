@@ -128,7 +128,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
             <div className="flex flex-col md:flex-row gap-4 justify-between md:items-end">
                 <div>
                     <h2 className={sectionTitle}>Mis gastos</h2>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-md">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-1 max-w-md">
                         Tus salidas del mes, suscripciones y categorías.
                     </p>
                 </div>
@@ -157,7 +157,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                         className={`flex items-center gap-2 min-h-11 px-4 rounded-xl text-sm font-bold transition-colors flex-1 justify-center ${
                             subTab === tab.id
                                 ? 'bg-surface dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm'
-                                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+                                : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-zinc-200'
                         }`}
                     >
                         {tab.icon}
@@ -182,7 +182,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                 grandes (y un emoji de 128 px) para dos cifras. */}
             <section aria-label="Resumen del mes" className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl p-5 md:p-7 shadow-sm flex items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 flex items-center gap-2">
                         <DollarSignIcon className="w-4 h-4" /> Total este mes
                     </div>
                     <p className="font-accent text-4xl md:text-6xl tabular-nums leading-none mt-2 text-zinc-900 dark:text-white blur-sensitive">
@@ -191,7 +191,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                 </div>
                 <div className="text-right shrink-0">
                     <p className="text-2xl md:text-3xl font-black tabular-nums text-zinc-900 dark:text-white">{expensesList.length}</p>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{expensesList.length === 1 ? 'Movimiento' : 'Movimientos'}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">{expensesList.length === 1 ? 'Movimiento' : 'Movimientos'}</p>
                 </div>
             </section>
 
@@ -324,7 +324,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                             <div key={date} className="animate-in fade-in slide-in-from-bottom-2 duration-500">
                                 <div className="flex items-center gap-3 mb-3">
                                     <div className="h-px bg-zinc-200 dark:bg-zinc-800 flex-1" />
-                                    <h4 className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider px-3 py-1 rounded-full bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 first-letter:uppercase">{date}</h4>
+                                    <h4 className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider px-3 py-1 rounded-full bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 first-letter:uppercase">{date}</h4>
                                     <div className="h-px bg-zinc-200 dark:bg-zinc-800 flex-1" />
                                 </div>
 
@@ -349,7 +349,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                                                     </div>
                                                     <div className="text-right shrink-0">
                                                         <p className={`font-black tabular-nums blur-sensitive ${exp.isProjected ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-900 dark:text-white'}`}>-{formatMoney(exp.amount)}</p>
-                                                        <div className="flex items-center justify-end gap-1 text-[11px] md:text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1">
+                                                        <div className="flex items-center justify-end gap-1 text-[11px] md:text-xs font-medium text-zinc-600 dark:text-zinc-300 mt-1">
                                                             {exp.linkedCardId ? <CardIcon size={10} /> : <WalletIcon size={10} />}
                                                             <span className="truncate max-w-[80px]">
                                                                 {exp.linkedCardId

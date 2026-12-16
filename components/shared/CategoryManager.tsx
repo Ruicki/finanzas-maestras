@@ -119,7 +119,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                     </button>
 
                     {categories.length === 0 ? (
-                        <p className="text-center text-sm text-zinc-500 dark:text-zinc-400 py-8">
+                        <p className="text-center text-sm text-zinc-600 dark:text-zinc-300 py-8">
                             Aún no tienes categorías. Crea la primera para ordenar tus gastos.
                         </p>
                     ) : (
@@ -131,7 +131,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <p className="font-bold text-zinc-900 dark:text-white truncate">{cat.name}</p>
-                                        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{etiquetaTipo(cat.type)}</p>
+                                        <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300">{etiquetaTipo(cat.type)}</p>
                                     </div>
                                     <button
                                         type="button"
@@ -181,13 +181,13 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                                         type="button"
                                         onClick={() => setNewType(t)}
                                         aria-pressed={newType === t}
-                                        className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${newType === t ? 'bg-surface dark:bg-zinc-700 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200'}`}
+                                        className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${newType === t ? 'bg-surface dark:bg-zinc-700 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-700 dark:hover:text-zinc-200'}`}
                                     >
                                         {etiquetaTipo(t)}
                                     </button>
                                 ))}
                             </div>
-                            <p className="mt-1.5 ml-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            <p className="mt-1.5 ml-1 text-xs text-zinc-600 dark:text-zinc-300">
                                 {newType === 'FIXED' ? 'Gastos que se repiten igual cada mes (alquiler, internet).' : newType === 'VARIABLE' ? 'Necesarios pero cambian de un mes a otro (comida, transporte).' : 'Gustos y deseos que podrías recortar.'}
                             </p>
                         </div>
@@ -226,7 +226,7 @@ export default function CategoryManager({ categories, profileId, onClose, onUpda
                                         onClick={() => setNewIcon(icon)}
                                         aria-pressed={newIcon === icon}
                                         aria-label={`Icono ${icon}`}
-                                        className={`aspect-square min-h-11 rounded-2xl flex items-center justify-center transition-colors ${newIcon === icon ? 'bg-indigo-600 dark:bg-zinc-50 text-white dark:text-zinc-900 shadow-sm' : 'bg-surface dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700'}`}
+                                        className={`aspect-square min-h-11 rounded-2xl flex items-center justify-center transition-colors ${newIcon === icon ? 'bg-indigo-600 dark:bg-zinc-50 text-white dark:text-zinc-900 shadow-sm' : 'bg-surface dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700'}`}
                                     >
                                         <CategoryIcon iconName={icon} size={22} />
                                     </button>

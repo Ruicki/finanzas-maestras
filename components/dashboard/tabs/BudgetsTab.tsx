@@ -123,14 +123,14 @@ export default function BudgetsTab({ categories, expenses, allExpenses = [], cre
                 <div className="space-y-4 md:space-y-6">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                         <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
-                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Total Gastado</p>
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Total Gastado</p>
                             <p className="text-xl md:text-2xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(resumen.gastado)}</p>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">este mes</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">este mes</p>
                         </div>
                         <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
-                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Presupuesto</p>
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Presupuesto</p>
                             <p className="text-xl md:text-2xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(resumen.asignado)}</p>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">
                                 {resumen.arrastre > 0
                                     ? `${formatMoney(resumen.arrastre)} del mes anterior`
                                     : `${categories.length} categorías`
@@ -138,18 +138,18 @@ export default function BudgetsTab({ categories, expenses, allExpenses = [], cre
                             </p>
                         </div>
                         <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
-                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Restante</p>
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Restante</p>
                             <p className={`text-xl md:text-2xl font-black tabular-nums blur-sensitive ${resumen.asignado - resumen.gastado >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                                 {formatMoney(resumen.asignado - resumen.gastado)}
                             </p>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{resumen.asignado > 0 ? `${((resumen.gastado / resumen.asignado) * 100).toFixed(0)}% usado` : 'sin límite'}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">{resumen.asignado > 0 ? `${((resumen.gastado / resumen.asignado) * 100).toFixed(0)}% usado` : 'sin límite'}</p>
                         </div>
                         <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
-                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Alertas</p>
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Alertas</p>
                             <p className={`text-xl md:text-2xl font-black ${resumen.excedidas > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                                 {resumen.excedidas}
                             </p>
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{resumen.excedidas === 0 ? 'todo en orden' : (resumen.excedidas === 1 ? 'categoría excedida' : 'categorías excedidas')}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">{resumen.excedidas === 0 ? 'todo en orden' : (resumen.excedidas === 1 ? 'categoría excedida' : 'categorías excedidas')}</p>
                         </div>
                     </div>
 

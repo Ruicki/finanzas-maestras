@@ -88,7 +88,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                             <h2 id="bienvenida-titulo" className="font-title text-xl md:text-3xl font-black text-zinc-900 dark:text-white mb-2 md:mb-3 tracking-tight text-balance">
                                 ¡Bienvenido a Finanzas Maestras! 👋
                             </h2>
-                            <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4 md:mb-6">
+                            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4 md:mb-6">
                                 Aquí llevas en un solo sitio lo que tienes, lo que gastas y lo que debes. En dos minutos te ayudamos a dejarla lista; puedes saltarte cualquier paso y hacerlo más tarde.
                             </p>
                             <div className="space-y-2 md:space-y-3 mb-2 md:mb-4">
@@ -113,7 +113,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                             <h2 id="bienvenida-titulo" className="font-title text-xl md:text-3xl font-black text-zinc-900 dark:text-white mb-2 md:mb-3 tracking-tight text-balance">
                                 Paso 1: tus cuentas
                             </h2>
-                            <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4 md:mb-6">
+                            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4 md:mb-6">
                                 {hasCashAccount ? (
                                     <>
                                         Ya tienes una cuenta de <strong className="text-zinc-700 dark:text-zinc-300">Efectivo</strong>. Si además usas banco o tarjeta, agrégalos para desbloquear todas las opciones al registrar tus gastos:
@@ -144,7 +144,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                             <h2 id="bienvenida-titulo" className="font-title text-xl md:text-3xl font-black text-zinc-900 dark:text-white mb-2 md:mb-3 tracking-tight text-balance">
                                 Paso 2: tus ingresos
                             </h2>
-                            <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4 md:mb-6">
+                            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4 md:mb-6">
                                 Registra tu salario o cualquier otro ingreso del mes. Sin esto la app sabe lo que gastas, pero no cuánto te queda libre ni si vas dentro de tu presupuesto.
                             </p>
                             <div className="space-y-2 md:space-y-3 mb-2 md:mb-4">
@@ -238,7 +238,7 @@ export default function OnboardingIntro({ profileId, hasCashAccount, onClose, on
                             <button
                                 onClick={dismiss}
                                 disabled={dismissing}
-                                className="min-h-11 -mr-3 px-3 rounded-xl text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                                className="min-h-11 -mr-3 px-3 rounded-xl text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
                             >
                                 Lo haré después
                             </button>

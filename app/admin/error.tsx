@@ -21,7 +21,7 @@ export default function AdminError({
           <h2 className="text-xl font-semibold text-zinc-700 dark:text-zinc-300">
             Error en el panel de administración
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
             No se pudieron cargar los datos del sistema. Por favor, intenta de
             nuevo.
           </p>

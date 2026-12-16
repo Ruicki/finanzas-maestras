@@ -132,9 +132,9 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                     <PiggyBankIcon size={28} />
                 </div>
                 <div>
-                    <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Ahorrado</p>
+                    <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Ahorrado</p>
                     <span className="text-2xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(goal.currentAmount)}</span>
-                    <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400 ml-1 whitespace-nowrap blur-sensitive">de {formatMoney(goal.targetAmount)}</span>
+                    <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-300 ml-1 whitespace-nowrap blur-sensitive">de {formatMoney(goal.targetAmount)}</span>
                 </div>
             </div>
 
@@ -171,7 +171,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             )}
 
             {percentage < 100 && goal.deadline && (
-                <div className="flex items-center justify-between gap-2 text-xs font-bold text-zinc-500 dark:text-zinc-400 mb-4">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-4">
                     <span>Fecha límite: {formatEnTimezonaDeNegocio(goal.deadline, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                     {(() => {
                         const remaining = goal.targetAmount - goal.currentAmount;

@@ -53,7 +53,7 @@ export default function ClaimPage() {
                     <h1 className="font-title text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
                         Recuperar acceso
                     </h1>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-2">
                         Escribe el código que te dio el administrador y elige tu
                         contraseña nueva. El código sirve una sola vez y caduca a las {HORAS_DE_VIGENCIA} horas.
                     </p>
@@ -119,7 +119,7 @@ export default function ClaimPage() {
                                 {showPassword ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                             </button>
                         </div>
-                        <p id="claim-password-regla" className="mt-1.5 ml-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        <p id="claim-password-regla" className="mt-1.5 ml-1 text-xs text-zinc-600 dark:text-zinc-300">
                             Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.
                         </p>
                     </div>
@@ -139,7 +139,7 @@ export default function ClaimPage() {
                     </button>
 
                     <div className="text-center">
-                        <Link href="/login" className="inline-flex items-center min-h-11 px-3 text-sm font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors">
+                        <Link href="/login" className="inline-flex items-center min-h-11 px-3 text-sm font-bold text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors">
                             Volver a iniciar sesión
                         </Link>
                     </div>

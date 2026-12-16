@@ -222,7 +222,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                     <div className="flex items-center gap-4">
                                         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shadow-inner ${profile.role === 'ADMIN'
                                             ? 'bg-linear-to-br from-amber-400 to-orange-500 text-white'
-                                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
                                             }`}>
                                             {profile.name.charAt(0).toUpperCase()}
                                         </div>

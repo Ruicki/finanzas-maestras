@@ -99,7 +99,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                         </div>
                         <div className="min-w-0">
                             <h4 className="font-title font-semibold text-lg text-zinc-900 dark:text-white wrap-break-word leading-tight">{category.name}</h4>
-                            <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400">{catExpenses.length} {catExpenses.length === 1 ? 'gasto' : 'gastos'}</p>
+                            <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300">{catExpenses.length} {catExpenses.length === 1 ? 'gasto' : 'gastos'}</p>
                         </div>
                     </div>
                     {/* Edit Trigger - Only show when not editing */}
@@ -121,7 +121,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                 <div className={`bg-zinc-50 dark:bg-zinc-800/50 p-3.5 rounded-2xl transition-all ${isEditing ? 'ring-2 ring-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-900/10' : ''}`}>
                     <div className="flex justify-between items-end mb-3">
                         <div className="w-full">
-                            <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Presupuesto</p>
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Presupuesto</p>
 
                             {isEditing ? (
                                 <div className="flex items-center gap-2 animate-in zoom-in-95">

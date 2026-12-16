@@ -34,11 +34,11 @@ export default function DebtFreedomHeader({
 
                 <div className="relative flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Tu libertad financiera</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mb-1">Tu libertad financiera</p>
                         <h2 className="font-title text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-white first-letter:uppercase">
                             {sinDeudas ? "¡Eres libre!" : (isNaN(fechaLibertad.getTime()) ? "Calculando…" : fechaLibertad.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}
                         </h2>
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-md">
+                        <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-1 max-w-md">
                             {sinDeudas
                                 ? "¡Felicidades! No tienes deudas registradas."
                                 : "Fecha estimada en la que terminas de pagar todo, con tus pagos actuales."}
@@ -51,7 +51,7 @@ export default function DebtFreedomHeader({
 
                 {!sinDeudas && (
                     <div className="relative mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Deuda total</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">Deuda total</p>
                         <p className="text-2xl font-black tabular-nums text-red-600 dark:text-red-400 blur-sensitive">{formatMoney(deudaTotal)}</p>
                     </div>
                 )}

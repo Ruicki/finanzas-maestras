@@ -68,7 +68,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                                 return (
                                     <button key={cat.id} type="button" aria-pressed={form.category === cat.id} onClick={() => setForm({ ...form, category: cat.id })} className={`min-h-16 p-2 rounded-2xl text-center transition-colors border-2 ${form.category === cat.id ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10' : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}`}>
                                         <Icon size={18} className={`mx-auto mb-1 ${form.category === cat.id ? 'text-pink-500' : 'text-zinc-400'}`} />
-                                        <span className={`text-[11px] font-bold block leading-tight ${form.category === cat.id ? 'text-pink-700 dark:text-pink-300' : 'text-zinc-500 dark:text-zinc-400'}`}>{cat.label}</span>
+                                        <span className={`text-[11px] font-bold block leading-tight ${form.category === cat.id ? 'text-pink-700 dark:text-pink-300' : 'text-zinc-600 dark:text-zinc-300'}`}>{cat.label}</span>
                                     </button>
                                 );
                             })}

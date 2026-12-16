@@ -76,7 +76,7 @@ export default function IncomesTab({ incomes, salaries, accounts, profileId, onU
                 />
             ) : (
                 <section aria-labelledby="historial-ingresos">
-                    <h3 id="historial-ingresos" className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3 ml-1">
+                    <h3 id="historial-ingresos" className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mb-3 ml-1">
                         Últimos movimientos
                     </h3>
                     <IncomeHistory

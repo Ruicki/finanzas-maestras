@@ -46,7 +46,7 @@ export default function EmptyState({
 
             {/* max-w-sm para que la frase no se estire en escritorio y siga
                 leyendose de un vistazo en movil. */}
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-sm mb-6 leading-relaxed">
+            <p className="text-sm text-zinc-600 dark:text-zinc-300 max-w-sm mb-6 leading-relaxed">
                 {description}
             </p>
 

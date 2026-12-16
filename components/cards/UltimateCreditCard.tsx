@@ -99,7 +99,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                 <Icon className={`w-5 h-5 ${textColor} shrink-0 mt-0.5`} />
                 <div>
                     <p className={`font-bold text-sm ${textColor}`}>{message}</p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">{submessage}</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300">{submessage}</p>
                 </div>
             </div>
         );
@@ -139,7 +139,7 @@ export default function UltimateCreditCard({ card, onPay, onDelete, cardholderNa
                 {/* Balance */}
                 <div className="flex justify-between items-end mb-4">
                     <div>
-                        <span className="block text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Saldo total</span>
+                        <span className="block text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Saldo total</span>
                         <span className="block text-3xl font-black text-zinc-900 dark:text-white tracking-tight leading-none tabular-nums blur-sensitive">
                             {formatMoney(Number(card.balance))}
                         </span>

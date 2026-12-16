@@ -21,7 +21,7 @@ export default function SystemError({
           <h2 className="text-xl font-semibold text-zinc-700 dark:text-zinc-300">
             Error en configuración del sistema
           </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
             No se pudieron cargar las opciones del sistema.
           </p>
         </div>
