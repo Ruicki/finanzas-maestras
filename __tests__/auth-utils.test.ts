@@ -43,7 +43,7 @@ jest.mock('next/headers', () => ({
     }),
 }));
 
-import { signSession, requireAuth } from '../lib/auth-utils';
+import { signSession, requireAuth, requireOwnership, getImpersonatedId, getSession } from '../lib/auth-utils';
 
 /**
  * El navegador autentica con la cookie httpOnly. La app móvil del widget
@@ -86,5 +86,70 @@ describe('requireAuth', () => {
         const token = await signSession({ userId: '9' });
         headerMap.set('authorization', token);
         await expect(requireAuth()).rejects.toThrow('No autenticado');
+    });
+});
+
+describe('requireOwnership', () => {
+    beforeEach(() => {
+        cookieStore.clear();
+        headerMap = new Map();
+    });
+
+    it('deja pasar al dueño del recurso', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '42', role: 'USER' }));
+        await expect(requireOwnership(42)).resolves.toBeUndefined();
+    });
+
+    it('rechaza a otro usuario (anti-IDOR)', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '42', role: 'USER' }));
+        await expect(requireOwnership(43)).rejects.toThrow('No autorizado');
+    });
+
+    it('un administrador puede acceder a cualquier perfil', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '1', role: 'ADMIN' }));
+        await expect(requireOwnership(99)).resolves.toBeUndefined();
+    });
+
+    it('sin sesión no pasa', async () => {
+        await expect(requireOwnership(42)).rejects.toThrow('No autenticado');
+    });
+});
+
+describe('getImpersonatedId', () => {
+    beforeEach(() => {
+        cookieStore.clear();
+        headerMap = new Map();
+    });
+
+    it('un usuario normal no puede suplantar a otro editando la cookie', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '42', role: 'USER' }));
+        cookieStore.set('impersonate_id', '7');
+        await expect(getImpersonatedId()).resolves.toBeNull();
+    });
+
+    it('sin sesión la cookie de suplantación se ignora', async () => {
+        cookieStore.set('impersonate_id', '7');
+        await expect(getImpersonatedId()).resolves.toBeNull();
+    });
+
+    it('con sesión de administrador se respeta', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '1', role: 'ADMIN' }));
+        cookieStore.set('impersonate_id', '7');
+        await expect(getImpersonatedId()).resolves.toBe(7);
+    });
+});
+
+describe('getSession', () => {
+    beforeEach(() => cookieStore.clear());
+
+    it('devuelve el id del usuario de la cookie', async () => {
+        cookieStore.set('auth_session', await signSession({ userId: '42' }));
+        await expect(getSession()).resolves.toBe(42);
+    });
+
+    it('null sin cookie o con un token inválido', async () => {
+        await expect(getSession()).resolves.toBeNull();
+        cookieStore.set('auth_session', 'basura');
+        await expect(getSession()).resolves.toBeNull();
     });
 });
