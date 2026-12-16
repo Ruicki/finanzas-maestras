@@ -9,9 +9,10 @@ import { ListIcon, ChevronDown, ChevronUp } from 'lucide-react';
 import { ProfileWithData } from '@/types';
 import { nombreCategoria, esDeCategoria } from '@/lib/expense-category';
 import { formatMoney } from '@/lib/utils';
-import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { formatDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { topGastosIndividuales, tendenciaDeGasto } from '@/lib/expense-insights';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
+import { claveDeMes, limiteDelMes, sobranteDelMesAnterior } from '@/lib/budgets';
 
 type Expense = ProfileWithData['expenses'][number];
 type Category = ProfileWithData['categories'][number];
@@ -71,11 +72,12 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
         const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
         const chartData = Array.from({ length: daysInMonth }, (_, i) => {
             const day = i + 1;
+            // Día de Panamá (como el resto de la app), no el de la zona del
+            // proceso: en el render del servidor (UTC) un gasto de las 21:00
+            // caía en el día siguiente.
+            const claveDelDia = `${claveDeMes(currentMonth, currentYear)}-${String(day).padStart(2, '0')}`;
             const dayExpenses = realExpenses
-                .filter(e => {
-                    const d = new Date(e.createdAt || new Date());
-                    return d.getDate() === day && d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-                })
+                .filter(e => formatDateOnly(e.createdAt || new Date()) === claveDelDia)
                 .reduce((acc, e) => acc + e.amount, 0);
 
             return { day, expense: dayExpenses };
@@ -90,25 +92,10 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
         // C. Comparación de Presupuesto
         const budgetComparison = categories.map(cat => {
             const catExpenses = realExpenses.filter(e => e.categoryId === cat.id).reduce((acc, e) => acc + e.amount, 0);
-            const mb = cat.budgets?.find((b) => b.year === currentYear && b.month === currentMonth + 1);
-            const limit = mb ? Number(mb.limit) : Number(cat.monthlyLimit || 0);
-
-            // Calculate rollover from previous month — solo si la categoría tiene
-            // el toggle isRollover activado (misma regla que en Presupuesto).
-            let prevM = currentMonth;
-            let prevY = currentYear;
-            prevM -= 1;
-            if (prevM < 0) { prevM = 11; prevY -= 1; }
-            const prevMb = cat.budgets?.find((b) => b.year === prevY && b.month === prevM + 1);
-            const prevLimit = prevMb ? Number(prevMb.limit) : Number(cat.monthlyLimit || 0);
-            const prevSpent = allExpenses
-                // Una plantilla recurrente (isRecurring) no mueve dinero al
-                // crearse — ver createExpense —, así que tampoco cuenta como
-                // gasto real del mes anterior; solo la copia real de su ciclo.
-                .filter(e => e.categoryId === cat.id && !e.isProjected && !e.isRecurring)
-                .filter(e => { const d = new Date(e.createdAt); return d.getMonth() === prevM && d.getFullYear() === prevY; })
-                .reduce((sum, e) => sum + Number(e.amount), 0);
-            const rollover = cat.isRollover && prevLimit > 0 ? Math.max(0, prevLimit - prevSpent) : 0;
+            // La misma regla que la pestaña Presupuesto (lib/budgets.ts). Antes
+            // esta pestaña tenía su propia copia del arrastre, escrita a mano.
+            const limit = limiteDelMes(cat, currentYear, currentMonth + 1);
+            const rollover = sobranteDelMesAnterior(cat, allExpenses, currentMonth, currentYear);
 
             const effectiveLimit = limit + rollover;
             const diff = effectiveLimit - catExpenses;
