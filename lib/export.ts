@@ -40,10 +40,22 @@ export const downloadCSV = async (content: string, fileName: string): Promise<vo
     }
 };
 
+/**
+ * Un texto que empieza por = + - @ (o tabulador / retorno) lo ejecuta Excel o
+ * Google Sheets como fórmula al abrir el archivo: un gasto llamado
+ * `=HYPERLINK("http://…")` se volvía un enlace activo. Se antepone un
+ * apóstrofo, como recomienda OWASP ("CSV injection"). Solo a textos: los
+ * montos van como número y un -650 sigue siendo -650.
+ */
+const PARECE_FORMULA = /^[=+\-@\t\r]/;
+
 const escapeCSV = (str: string | null | undefined | number | boolean | Date): string => {
     if (str === null || str === undefined) return "";
-    const stringified = String(str);
-    if (stringified.includes(",") || stringified.includes("\n") || stringified.includes('"')) {
+    let stringified = String(str);
+    if (typeof str === 'string' && PARECE_FORMULA.test(stringified)) {
+        stringified = `'${stringified}`;
+    }
+    if (/[",\n\r]/.test(stringified)) {
         return `"${stringified.replace(/"/g, '""')}"`;
     }
     return stringified;

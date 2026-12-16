@@ -123,3 +123,30 @@ describe('generateSnapshotCSV', () => {
         expect(csv).not.toContain('-400');
     });
 });
+
+describe('protección contra fórmulas en el CSV', () => {
+    it('neutraliza textos que Excel ejecutaría como fórmula', () => {
+        const csv = generateTransactionsCSV(datos({
+            gastos: [
+                { fecha, nombre: '=HYPERLINK("http://x.test","clic")', monto: 10, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+                { fecha, nombre: '+1+1', monto: 5, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+                { fecha, nombre: '@SUM(A1)', monto: 5, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+            ],
+            categorias: [{ id: 1, nombre: '-Varios' }],
+        } as Partial<DatosExportables>));
+        expect(csv).toContain(`"'=HYPERLINK(""http://x.test"",""clic"")"`);
+        expect(csv).toContain(",'+1+1,");
+        expect(csv).toContain(",'@SUM(A1),");
+        expect(csv).toContain("'-Varios");
+        expect(csv).not.toMatch(/(^|,)=HYPERLINK/m);
+    });
+
+    it('no toca los montos negativos, que son números', () => {
+        const csv = generateTransactionsCSV(datos({
+            gastos: [{ fecha, nombre: 'Alquiler', monto: 650, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false }],
+            categorias: [{ id: 1, nombre: 'Vivienda' }],
+        } as Partial<DatosExportables>));
+        expect(csv).toContain(',-650,');
+        expect(csv).not.toContain("'-650");
+    });
+});
