@@ -68,7 +68,7 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                 {!cargando && pagos.length > 0 && (
                     <div className="px-6 py-3 bg-zinc-50 dark:bg-zinc-800/40 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center shrink-0">
                         <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Total pagado</span>
-                        <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">{formatMoney(total)}</span>
+                        <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">{formatMoney(total)}</span>
                     </div>
                 )}
 
@@ -85,7 +85,7 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                             {pagos.map(pago => (
                                 <div key={pago.id} className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl">
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-emerald-600 bg-emerald-100 dark:bg-emerald-500/20 shrink-0">
+                                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/20 shrink-0">
                                             <WalletIcon size={14} />
                                         </div>
                                         <div className="min-w-0">
@@ -98,7 +98,7 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0 ml-2">
-                                        <span className="font-black text-sm text-emerald-600 dark:text-emerald-400">
+                                        <span className="font-black text-sm text-emerald-700 dark:text-emerald-400">
                                             {formatMoney(pago.amount)}
                                         </span>
                                         {onEliminarPago && (

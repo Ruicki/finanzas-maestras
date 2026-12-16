@@ -149,7 +149,7 @@ export default function DebtWizard({
                         <button onClick={() => onModoPrestamo('BANK')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'BANK' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>
                             🏛️ Banco / Entidad
                         </button>
-                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600' : 'text-zinc-400'}`}>
+                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'text-zinc-400'}`}>
                             👤 Amigo / Familia
                         </button>
                     </div>

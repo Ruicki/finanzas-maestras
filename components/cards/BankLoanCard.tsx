@@ -55,7 +55,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                             <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{loan.lender || 'Banco'}</span>
                                 <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                                <span className="text-xs font-medium text-emerald-500 bg-emerald-50 dark:bg-emerald-900/10 px-1.5 py-0.5 rounded text-[10px]">{interestRate}% APR</span>
+                                <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/10 px-1.5 py-0.5 rounded text-[10px]">{interestRate}% APR</span>
                             </div>
                         </div>
                     </div>
@@ -95,7 +95,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                         <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <TrendingDownIcon size={12} /> Interés / Mes
                         </span>
-                        <span className="text-sm font-bold text-rose-500">
+                        <span className="text-sm font-bold text-red-700 dark:text-red-400">
                             ~{formatMoney(split.interest)}
                         </span>
                     </div>
@@ -159,7 +159,7 @@ export default function BankLoanCard({ loan, onPay, onDelete, onEdit, onHistory 
                             <p className="text-xs font-bold text-zinc-500 uppercase">Impacto de +$50/mes</p>
                             <div className="flex gap-4 mt-1">
                                 <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">-{impact?.monthsSaved} Meses</span>
-                                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">-${impact?.interestSaved.toFixed(0)} Interés</span>
+                                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">-${impact?.interestSaved.toFixed(0)} Interés</span>
                             </div>
                         </div>
                     </div>

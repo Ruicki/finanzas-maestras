@@ -23,9 +23,9 @@ export function getCategoryInfo(categoryId: string | null | undefined) {
 }
 
 export function getStage(percentage: number): { label: string; color: string } {
-    if (percentage >= 100) return { label: '¡Completa!', color: 'text-emerald-500' };
-    if (percentage >= 75) return { label: 'Casi lista', color: 'text-emerald-400' };
-    if (percentage >= 50) return { label: 'En progreso', color: 'text-blue-500' };
-    if (percentage >= 25) return { label: 'Construyendo', color: 'text-amber-500' };
-    return { label: 'Empezando', color: 'text-zinc-400' };
+    if (percentage >= 100) return { label: '¡Completa!', color: 'text-emerald-700 dark:text-emerald-400' };
+    if (percentage >= 75) return { label: 'Casi lista', color: 'text-emerald-700 dark:text-emerald-300' };
+    if (percentage >= 50) return { label: 'En progreso', color: 'text-blue-600 dark:text-blue-400' };
+    if (percentage >= 25) return { label: 'Construyendo', color: 'text-amber-700 dark:text-amber-400' };
+    return { label: 'Empezando', color: 'text-zinc-600 dark:text-zinc-300' };
 }

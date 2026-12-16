@@ -42,7 +42,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                 {/* Header (Identical structure to BankLoanCard) */}
                 <div className="flex justify-between items-start mb-5">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-600 flex items-center justify-center shadow-inner">
+                        <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shadow-inner">
                             <UserIcon size={24} />
                         </div>
                         <div>
@@ -50,7 +50,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                             <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{loan.lender || 'Conocido'}</span>
                                 <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                                <span className="text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/10 px-1.5 py-0.5 rounded text-[10px]">Personal</span>
+                                <span className="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/10 px-1.5 py-0.5 rounded text-[10px]">Personal</span>
                             </div>
                         </div>
                     </div>
@@ -82,7 +82,7 @@ export default function FriendLoanCard({ loan, onPay, onDelete, onQuickPay, onEd
                         <span className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">
                             <PiggyBankIcon size={12} /> Total Pagado
                         </span>
-                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-500">
+                        <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
                             {formatMoney(paidAmount)}
                         </span>
                     </div>

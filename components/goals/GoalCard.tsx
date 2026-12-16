@@ -49,8 +49,8 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
     const CatIcon = catInfo.icon;
     const stage = getStage(percentage);
     const priorityColors: Record<string, string> = {
-        'HIGH': 'bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400',
-        'MEDIUM': 'bg-yellow-100 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400',
+        'HIGH': 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400',
+        'MEDIUM': 'bg-yellow-100 dark:bg-yellow-500/20 text-amber-700 dark:text-amber-400',
         'LOW': 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400',
     };
     const priorityLabel: Record<string, string> = { 'HIGH': 'Alta', 'MEDIUM': 'Media', 'LOW': 'Baja' };
@@ -128,7 +128,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             </div>
 
             <div className="flex items-end gap-3 mb-4">
-                <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+                <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
                     <PiggyBankIcon size={28} />
                 </div>
                 <div>
@@ -141,9 +141,9 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
             <div className="mb-4">
                 <div className="flex justify-between text-xs font-bold mb-2">
                     {percentage >= 100 ? (
-                        <span className="text-emerald-500">¡COMPLETADA! 🏆</span>
+                        <span className="text-emerald-700 dark:text-emerald-400">¡COMPLETADA! 🏆</span>
                     ) : (
-                        <span className="text-zinc-500">{percentage.toFixed(0)}%</span>
+                        <span className="text-zinc-600 dark:text-zinc-300">{percentage.toFixed(0)}%</span>
                     )}
                 </div>
                 <div className="relative h-4 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
@@ -177,9 +177,9 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                         const remaining = goal.targetAmount - goal.currentAmount;
                         const daysLeft = Math.ceil((new Date(goal.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                         if (daysLeft > 0 && remaining > 0) {
-                            return <span className="text-zinc-500">{formatMoney(remaining / daysLeft)}/día</span>;
+                            return <span className="text-zinc-600 dark:text-zinc-300">{formatMoney(remaining / daysLeft)}/día</span>;
                         }
-                        return <span className="text-red-500">Tiempo agotado</span>;
+                        return <span className="text-red-700 dark:text-red-400">Tiempo agotado</span>;
                     })()}
                 </div>
             )}
@@ -204,7 +204,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                             {goal.type === 'FIXED' && goal.sourceAccountId ? (
                                 <div className="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex justify-between items-center opacity-75">
                                     <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">De: {accounts.find(a => a.id === goal.sourceAccountId)?.name}</span>
-                                    <span className="text-[10px] bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded text-zinc-500">Vinculada</span>
+                                    <span className="text-[10px] bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded text-zinc-600 dark:text-zinc-300">Vinculada</span>
                                 </div>
                             ) : (
                                 <select value={accountId} onChange={e => setAccountId(e.target.value)} aria-label="Cuenta" className="w-full min-h-12 px-3 rounded-xl bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-sm font-bold">
@@ -215,7 +215,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <button disabled={submitting} onClick={() => handleTransaction('DEPOSIT')} className="min-h-11 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:pointer-events-none">Depositar</button>
-                            <button disabled={submitting} onClick={() => handleTransaction('WITHDRAW')} className="min-h-11 px-3 bg-surface dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:pointer-events-none">Retirar</button>
+                            <button disabled={submitting} onClick={() => handleTransaction('WITHDRAW')} className="min-h-11 px-3 bg-surface dark:bg-zinc-800 hover:bg-red-50 dark:hover:bg-red-500/10 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-xl font-bold text-sm transition-all disabled:opacity-50 disabled:pointer-events-none">Retirar</button>
                         </div>
                     </div>
                 ) : (

@@ -45,14 +45,14 @@ export default function DebtFreedomHeader({
                         </p>
                     </div>
                     <span aria-hidden="true" className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800">
-                        <FlagIcon className={sinDeudas ? "text-emerald-600 dark:text-emerald-400" : "text-purple-600 dark:text-purple-400"} />
+                        <FlagIcon className={sinDeudas ? "text-emerald-700 dark:text-emerald-400" : "text-purple-600 dark:text-purple-400"} />
                     </span>
                 </div>
 
                 {!sinDeudas && (
                     <div className="relative mt-4 pt-4 border-t border-zinc-200/80 dark:border-zinc-800">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">Deuda total</p>
-                        <p className="text-2xl font-black tabular-nums text-red-600 dark:text-red-400 blur-sensitive">{formatMoney(deudaTotal)}</p>
+                        <p className="text-2xl font-black tabular-nums text-red-700 dark:text-red-400 blur-sensitive">{formatMoney(deudaTotal)}</p>
                     </div>
                 )}
             </section>
