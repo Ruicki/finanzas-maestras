@@ -8,6 +8,7 @@ import { TriangleAlertIcon, ShieldXIcon, LoaderIcon } from '@animateicons/react/
 import { getAuditLogs } from '@/app/actions/audit';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { formatMoney } from '@/lib/utils';
 import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 
 type ProfileRow = Profile & { role: string; email?: string | null };
@@ -160,19 +161,19 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                             <StatCard
                                 icon={<DollarSignIcon size={18} className="text-emerald-700 dark:text-emerald-400" />}
                                 label="Dinero Total"
-                                value={`$${stats.money.toLocaleString()}`}
+                                value={formatMoney(stats.money)}
                                 bg="bg-emerald-50 dark:bg-emerald-900/10"
                             />
                             <StatCard
                                 icon={<CreditCardIcon size={18} className="text-purple-500" />}
                                 label="Deuda Total"
-                                value={`$${stats.debt.toLocaleString()}`}
+                                value={formatMoney(stats.debt)}
                                 bg="bg-purple-50 dark:bg-purple-900/10"
                             />
                             <StatCard
                                 icon={<TrendingUpIcon size={18} className="text-orange-500" />}
                                 label="Gastos Totales"
-                                value={`$${stats.expenses.toLocaleString()}`}
+                                value={formatMoney(stats.expenses)}
                                 bg="bg-orange-50 dark:bg-orange-900/10"
                             />
                         </div>
@@ -295,7 +296,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                     const res = await generateAccessCode(profile.id);
                                                     if ('code' in res && res.code) {
                                                         const vence = res.expiresAt
-                                                            ? new Date(res.expiresAt).toLocaleString('es-PA', {
+                                                            ? formatEnTimezonaDeNegocio(res.expiresAt, {
                                                                   day: '2-digit', month: '2-digit',
                                                                   hour: '2-digit', minute: '2-digit',
                                                               })
