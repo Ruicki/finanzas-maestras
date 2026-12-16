@@ -215,7 +215,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
             <div className="md:sticky md:top-24 z-20 bg-surface/95 dark:bg-zinc-900/95 backdrop-blur-xl p-2 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-sm md:shadow-lg flex flex-col md:flex-row gap-2 md:items-center justify-between">
                 {/* Barra de Búsqueda */}
                 <div className="relative flex-1 group">
-                    <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" />
+                    <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 group-focus-within:text-indigo-500 transition-colors" />
                     <input
                         type="text"
                         placeholder="Buscar gastos…"
@@ -233,7 +233,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                 <div className="grid grid-cols-3 gap-2 md:contents">
                 {/* Filtro categoría */}
                 <div className="relative flex-1 md:flex-none">
-                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-400 pointer-events-none"><FilterIcon className="w-4 h-4" /></span>
+                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-500 pointer-events-none"><FilterIcon className="w-4 h-4" /></span>
                     <select
                         value={filterCategory}
                         aria-label="Filtrar por categoría"
@@ -250,7 +250,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                 {/* Filtro por tipo de gasto (Fijo/Variable/Lujo) — independiente
                     de la categoría: varias categorías pueden ser del mismo tipo. */}
                 <div className="relative flex-1 md:flex-none">
-                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-400 pointer-events-none"><FilterIcon className="w-4 h-4" /></span>
+                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-500 pointer-events-none"><FilterIcon className="w-4 h-4" /></span>
                     <select
                         value={filterType}
                         aria-label="Filtrar por tipo de gasto"
@@ -267,7 +267,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
 
                 {/* Ordenamiento */}
                 <div className="relative flex-1 md:flex-none">
-                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-400 pointer-events-none"><ArrowUpDownIcon className="w-4 h-4" /></span>
+                    <span aria-hidden="true" className="hidden md:flex absolute left-3 inset-y-0 items-center text-zinc-500 pointer-events-none"><ArrowUpDownIcon className="w-4 h-4" /></span>
                     <select
                         value={sortBy}
                         aria-label="Ordenar gastos"

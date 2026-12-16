@@ -244,12 +244,12 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                             onClick={() => setSalaryMode('MANUAL')}
                             className={`p-4 rounded-3xl border-2 transition-all group flex flex-col items-center gap-3 relative overflow-hidden ${salaryMode === 'MANUAL' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/20' : 'border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700'}`}
                         >
-                            <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${salaryMode === 'MANUAL' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-700'}`}>
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${salaryMode === 'MANUAL' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-700'}`}>
                                 <DollarSignIcon className="w-6 h-6" />
                             </div>
                             <div className="text-center z-10">
                                 <span className={`block font-bold text-sm ${salaryMode === 'MANUAL' ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-600 dark:text-zinc-400'}`}>Monto Exacto</span>
-                                <span className="text-[10px] text-zinc-400 leading-tight block mt-1">Sé cuánto recibí</span>
+                                <span className="text-[10px] text-zinc-600 dark:text-zinc-300 leading-tight block mt-1">Sé cuánto recibí</span>
                             </div>
                             {salaryMode === 'MANUAL' && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />}
                         </button>
@@ -258,12 +258,12 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                             onClick={() => setSalaryMode('CALCULATOR')}
                             className={`p-4 rounded-3xl border-2 transition-all group flex flex-col items-center gap-3 relative overflow-hidden ${salaryMode === 'CALCULATOR' ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-900/20' : 'border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700'}`}
                         >
-                            <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${salaryMode === 'CALCULATOR' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/30' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-700'}`}>
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${salaryMode === 'CALCULATOR' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/30' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-700'}`}>
                                 <Building2 className="w-6 h-6 lucide-animated" />
                             </div>
                             <div className="text-center z-10">
                                 <span className={`block font-bold text-sm ${salaryMode === 'CALCULATOR' ? 'text-indigo-700 dark:text-indigo-400' : 'text-zinc-600 dark:text-zinc-400'}`}>Calculadora</span>
-                                <span className="text-[10px] text-zinc-400 leading-tight block mt-1">Estimar deducciones</span>
+                                <span className="text-[10px] text-zinc-600 dark:text-zinc-300 leading-tight block mt-1">Estimar deducciones</span>
                             </div>
                             {salaryMode === 'CALCULATOR' && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />}
                         </button>
@@ -296,7 +296,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                         <div className="space-y-4">
                             {/* INPUT DE MONTO */}
                             <div className="text-center space-y-4">
-                                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                                     Monto {type === 'SALARY' ? 'Neto Recibido' : 'a Ingresar'}
                                 </label>
                                 <div className="relative inline-block w-full max-w-[280px]">
@@ -352,7 +352,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                                 <option key={acc.id} value={acc.id}>{acc.name}</option>
                                             ))}
                                         </select>
-                                        <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400">
+                                        <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                                         </div>
                                     </div>
@@ -369,7 +369,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                                             onClick={() => setSelectedIcon(icon)}
                                             className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center transition-all ${selectedIcon === icon
                                                 ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-110'
-                                                : 'bg-white dark:bg-zinc-800 text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                                                : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                                                 }`}
                                         >
                                             <CategoryIcon iconName={icon} size={20} />

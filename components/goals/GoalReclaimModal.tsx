@@ -39,7 +39,7 @@ export default function GoalReclaimModal({ meta, cuentas, cuentaId, onCuentaId, 
                 <h3 id="romper-alcancia-titulo" className="text-2xl font-black text-zinc-900 dark:text-white mb-2">¡Romper alcancía!</h3>
                 <p className="text-zinc-500 mb-6 font-medium">Eliminar meta <strong>{meta.name}</strong> con fondos acumulados.</p>
                 <div className="bg-zinc-50 dark:bg-zinc-900/50 p-6 rounded-3xl mb-6">
-                    <p className="text-xs font-bold text-zinc-400 uppercase mb-2">Monto a Recuperar</p>
+                    <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2">Monto a Recuperar</p>
                     <p className="text-4xl font-black text-emerald-700 dark:text-emerald-400">{formatMoney(meta.currentAmount)}</p>
                 </div>
                 <div className="mb-8 text-left">

@@ -91,7 +91,7 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
             <div className="flex-1 flex flex-col justify-center">
                 <div className="flex items-end gap-2 mb-1">
                     <span className="text-4xl font-black text-zinc-900 dark:text-white">{monthsCovered.toFixed(1)}</span>
-                    <span className="text-sm font-bold text-zinc-400 mb-1.5">meses</span>
+                    <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300 mb-1.5">meses</span>
                 </div>
 
                 <div className="flex gap-1 h-10 items-end mb-3">
@@ -112,7 +112,7 @@ function FondoEmergenciaCard({ monthsCovered, monthlyBurn, monthsMissing, monthl
                 </div>
 
                 {monthlyBurn === 0 ? (
-                    <p className="text-xs text-zinc-400">Registra tus gastos fijos para calcular tu fondo de emergencia.</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300">Registra tus gastos fijos para calcular tu fondo de emergencia.</p>
                 ) : monthsCovered < 6 ? (
                     <div className="bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-200 dark:border-emerald-500/20 rounded-xl p-3">
                         <div className="flex items-start gap-2">
@@ -199,7 +199,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-sm text-center">
                     <DollarSignIcon size={32} className="text-zinc-300 dark:text-zinc-600 mx-auto mb-4" />
                     <h3 className="text-lg font-bold text-zinc-700 dark:text-zinc-200 mb-2">Sin ingresos registrados</h3>
-                    <p className="text-sm text-zinc-400 max-w-md mx-auto">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">
                         Registra tus ingresos en la pestaña <span className="font-bold text-zinc-600 dark:text-zinc-300">Ingresos</span> para ver el análisis de presupuesto y el puntaje financiero. El Fondo de Emergencia no necesita ingreso registrado — se calcula igual, abajo.
                     </p>
                 </div>
@@ -263,23 +263,23 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
             {/* EXECUTIVE SUMMARY */}
             <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                    <DollarSignIcon size={18} className="text-zinc-400" />
+                    <DollarSignIcon size={18} className="text-zinc-500" />
                     <h3 className="font-bold text-zinc-700 dark:text-zinc-200">Resumen Ejecutivo</h3>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div>
-                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Ingresos</p>
+                        <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Ingresos</p>
                         <p className="text-2xl font-black text-zinc-900 dark:text-white">{formatMoney(income)}</p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Necesidades</p>
+                        <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Necesidades</p>
                         <p className="text-2xl font-black text-blue-500">{formatMoney(needs)}</p>
-                        <p className="text-[10px] text-zinc-400">{needsPct.toFixed(0)}% del ingreso</p>
+                        <p className="text-[10px] text-zinc-600 dark:text-zinc-300">{needsPct.toFixed(0)}% del ingreso</p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Deseos</p>
+                        <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Deseos</p>
                         <p className="text-2xl font-black text-purple-500">{formatMoney(wants)}</p>
-                        <p className="text-[10px] text-zinc-400">{wantsPct.toFixed(0)}% del ingreso</p>
+                        <p className="text-[10px] text-zinc-600 dark:text-zinc-300">{wantsPct.toFixed(0)}% del ingreso</p>
                     </div>
                     <div>
                         {/* Mismo nombre que la leyenda de la Regla de abajo — antes esta
@@ -289,9 +289,9 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                             para distinguir esto —cuánto te sobró ESTE mes— de lo que ya
                             tenés guardado de meses anteriores (mismo dato que Fondo de
                             Emergencia: totalCash + totalSavings). */}
-                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Ahorro este mes</p>
+                        <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Ahorro este mes</p>
                         <p className={`text-2xl font-black ${savings >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{formatMoney(savings)}</p>
-                        <p className="text-[10px] text-zinc-400">{savingsPct.toFixed(0)}% del ingreso · acumulado hasta hoy: {formatMoney(liquidFunds)}</p>
+                        <p className="text-[10px] text-zinc-600 dark:text-zinc-300">{savingsPct.toFixed(0)}% del ingreso · acumulado hasta hoy: {formatMoney(liquidFunds)}</p>
                     </div>
                 </div>
             </div>
@@ -303,11 +303,11 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                     solo una frase ("el score no es entendible", pedido del
                     usuario). */}
                 <div className="bg-surface dark:bg-zinc-900 rounded-3xl p-6 border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col items-center text-center">
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">Score Financiero</p>
+                    <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2">Score Financiero</p>
                     <div className={`text-5xl font-black mb-1 ${score >= 80 ? 'text-emerald-700 dark:text-emerald-400' : score >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'}`}>
                         {score}
                     </div>
-                    <p className="text-xs text-zinc-400">/100</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-300">/100</p>
                     <div className={`mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${score >= 80 ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : score >= 50 ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'}`}>
                         {score >= 80 ? '✓ Excelente' : score >= 50 ? '⚠ Regular' : '✕ Necesita mejorar'}
                     </div>
@@ -398,7 +398,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                                 <div key={item.name} className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                                        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{item.name} <span className="text-zinc-400">({item.target}%)</span></span>
+                                        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{item.name} <span className="text-zinc-600 dark:text-zinc-300">({item.target}%)</span></span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-xs font-bold text-zinc-900 dark:text-white">{formatMoney(item.value)}</span>
@@ -419,7 +419,7 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                             <CalculatorIcon size={18} className="text-purple-500" />
                             Endeudamiento
                             <span title="Pago mínimo de tus tarjetas (interés + seguro + % mínimo sobre el saldo) más la cuota mensual de tus préstamos, dividido entre tu ingreso del mes.">
-                                <InfoIcon size={13} className="text-zinc-400 cursor-help" />
+                                <InfoIcon size={13} className="text-zinc-500 cursor-help" />
                             </span>
                         </h3>
                         <div className="text-[10px] font-bold px-2 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg text-zinc-500">
@@ -431,9 +431,9 @@ export default function FinancialRules({ income, expenses, recurringExpenses = [
                         <div className={`text-5xl font-black tracking-tighter mb-1 ${dtiColor}`}>
                             {dtiRatio.toFixed(0)}%
                         </div>
-                        <p className="text-xs font-medium text-zinc-400 uppercase tracking-widest mb-2">de tu ingreso va a deudas</p>
+                        <p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 uppercase tracking-widest mb-2">de tu ingreso va a deudas</p>
                         <p className="text-xs text-zinc-500 mb-1">{formatMoney(debtsPayment)}/mes en pagos</p>
-                        <p className="text-[10px] text-zinc-400 mb-3 max-w-[200px]">Pagos mínimos de tarjetas + cuotas de préstamos ÷ ingreso del mes</p>
+                        <p className="text-[10px] text-zinc-600 dark:text-zinc-300 mb-3 max-w-[200px]">Pagos mínimos de tarjetas + cuotas de préstamos ÷ ingreso del mes</p>
 
                         <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${dtiStatus === 'healthy' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : dtiStatus === 'warning' ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'}`}>
                             {dtiStatus === 'healthy' ? '✓ Saludable' : dtiStatus === 'warning' ? '⚠ Precaución' : '✕ Alto endeudamiento'}

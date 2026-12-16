@@ -152,7 +152,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                         className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 text-lg font-bold outline-none focus:border-indigo-500 transition-colors"
                                         placeholder="Ej: BTC, ETH, USDT, BNB"
                                     />
-                                    <p className="text-xs text-zinc-400">
+                                    <p className="text-xs text-zinc-600 dark:text-zinc-300">
                                         Símbolo del activo cripto (opcional, pero útil para transferencias con tipo de cambio)
                                     </p>
                                 </div>
@@ -176,7 +176,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                                             Ahorro
                                         </button>
                                     </div>
-                                    <p className="text-xs text-zinc-400">
+                                    <p className="text-xs text-zinc-600 dark:text-zinc-300">
                                         {purpose === 'SPENDING' ? 'Cuenta para gastos diarios e ingresos' : 'Cuenta para ahorrar dinero'}
                                     </p>
                                 </div>
@@ -184,7 +184,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                             <div className="space-y-2">
                                 <label className="text-sm font-bold text-zinc-500 uppercase tracking-wider">Saldo Inicial</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">$</span>
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                                     <SmartMoneyInput
                                         value={balance}
                                         onMoneyChange={setBalance}

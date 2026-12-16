@@ -126,7 +126,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 <button
                                     onClick={fetchProfiles}
                                     disabled={loading}
-                                    className="p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-indigo-500 transition-colors"
+                                    className="p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-indigo-500 transition-colors"
                                     title="Recargar lista"
                                 >
                                     <LoaderIcon size={14} className={loading ? 'animate-spin' : ''} />
@@ -195,7 +195,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 <span>Crear</span>
                             </button>
                         </div>
-                        <p className="text-xs text-zinc-400 mt-3 ml-1">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-3 ml-1">
                             * Estos perfiles se crean vacíos. Luego puedes generar un código para que el usuario real los reclame.
                         </p>
                     </div>
@@ -374,7 +374,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                     <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                                         {logs.length === 0 ? (
                                             <tr>
-                                                <td colSpan={3} className="p-4 text-center text-zinc-400">No hay registros recientes</td>
+                                                <td colSpan={3} className="p-4 text-center text-zinc-600 dark:text-zinc-300">No hay registros recientes</td>
                                             </tr>
                                         ) : (
                                             logs.map((log) => (
@@ -385,7 +385,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                     <td className="p-3 text-zinc-600 dark:text-zinc-400 truncate max-w-[200px]" title={log.details || undefined}>
                                                         {log.details || '-'}
                                                     </td>
-                                                    <td className="p-3 text-right text-zinc-400 font-mono">
+                                                    <td className="p-3 text-right text-zinc-600 dark:text-zinc-300 font-mono">
                                                         {formatEnTimezonaDeNegocio(log.createdAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                                     </td>
                                                 </tr>

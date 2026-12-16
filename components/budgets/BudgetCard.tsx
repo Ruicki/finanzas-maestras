@@ -126,7 +126,7 @@ export default function BudgetCard({ category, expenses, year, month, rollover =
                             {isEditing ? (
                                 <div className="flex items-center gap-2 animate-in zoom-in-95">
                                     <div className="relative flex-1">
-                                        <span aria-hidden="true" className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">$</span>
+                                        <span aria-hidden="true" className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
                                         <SmartMoneyInput
                                             value={limitInput}
                                             onMoneyChange={setLimitInput}

@@ -26,7 +26,7 @@ export default function AdminError({
             nuevo.
           </p>
           {error.digest && (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500 font-mono">
+            <p className="text-xs text-zinc-600 dark:text-zinc-500 font-mono">
               Error ID: {error.digest}
             </p>
           )}

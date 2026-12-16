@@ -24,7 +24,7 @@ export default function DatabaseErrorScreen({ diagnostico }: { diagnostico: Diag
 
                 {diagnostico.accion && (
                     <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 text-left">
-                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                        <p className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2">
                             Qué hacer
                         </p>
                         <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -55,7 +55,7 @@ export default function DatabaseErrorScreen({ diagnostico }: { diagnostico: Diag
                     </a>
                 </div>
 
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-600 dark:text-zinc-300">
                     Código: <span className="font-mono">{diagnostico.clase}</span>
                 </p>
             </div>

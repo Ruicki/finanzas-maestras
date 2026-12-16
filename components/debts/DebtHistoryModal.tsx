@@ -67,16 +67,16 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
 
                 {!cargando && pagos.length > 0 && (
                     <div className="px-6 py-3 bg-zinc-50 dark:bg-zinc-800/40 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center shrink-0">
-                        <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Total pagado</span>
+                        <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Total pagado</span>
                         <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">{formatMoney(total)}</span>
                     </div>
                 )}
 
                 <div className="p-6 overflow-y-auto flex-1 min-h-0">
                     {cargando ? (
-                        <div className="text-center py-8 text-zinc-400">Cargando...</div>
+                        <div className="text-center py-8 text-zinc-600 dark:text-zinc-300">Cargando...</div>
                     ) : pagos.length === 0 ? (
-                        <div className="text-center py-8 text-zinc-400">
+                        <div className="text-center py-8 text-zinc-600 dark:text-zinc-300">
                             <HistoryIcon size={32} className="mx-auto mb-2 opacity-30" />
                             <p className="text-sm">Todavía no hay pagos registrados</p>
                         </div>
@@ -92,7 +92,7 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                                             <p className="text-sm font-bold text-zinc-900 dark:text-white">
                                                 {formatEnTimezonaDeNegocio(pago.createdAt, { day: 'numeric', month: 'long', year: 'numeric' })}
                                             </p>
-                                            <p className="text-[10px] text-zinc-400 truncate">
+                                            <p className="text-[10px] text-zinc-600 dark:text-zinc-300 truncate">
                                                 {pago.accountName || 'Pago externo (efectivo / sin cuenta)'}
                                             </p>
                                         </div>
@@ -105,7 +105,7 @@ export default function DebtHistoryModal({ nombre, pagos, cargando, onClose, onE
                                             <button
                                                 onClick={() => handleEliminar(pago.id)}
                                                 disabled={eliminandoId !== null}
-                                                className="p-1.5 text-zinc-400 hover:text-red-500 rounded-lg transition-colors disabled:opacity-50"
+                                                className="p-1.5 text-zinc-600 dark:text-zinc-300 hover:text-red-500 rounded-lg transition-colors disabled:opacity-50"
                                                 title="Corregir (eliminar este pago)"
                                             >
                                                 <Trash2Icon size={14} />

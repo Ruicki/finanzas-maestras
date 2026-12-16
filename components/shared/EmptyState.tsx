@@ -36,7 +36,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
     return (
         <div className="col-span-full flex flex-col items-center justify-center text-center py-14 md:py-20 px-6 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-[2.5rem] bg-surface/50 dark:bg-zinc-900/50">
-            <div className="w-16 h-16 md:w-20 md:h-20 bg-surface dark:bg-zinc-800 rounded-full flex items-center justify-center mb-5 shadow-sm text-zinc-400 dark:text-zinc-500">
+            <div className="w-16 h-16 md:w-20 md:h-20 bg-surface dark:bg-zinc-800 rounded-full flex items-center justify-center mb-5 shadow-sm text-zinc-600 dark:text-zinc-500">
                 {icon}
             </div>
 

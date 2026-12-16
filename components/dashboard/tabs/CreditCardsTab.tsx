@@ -76,28 +76,28 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
                         <TrendingDownIcon size={14} className="text-red-700 dark:text-red-400" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Deuda Total</span>
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Deuda Total</span>
                     </div>
                     <p className="text-xl font-black text-red-700 dark:text-red-400">{formatMoney(totalDebt)}</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
                         <CreditCardIcon size={14} className="text-blue-500" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Disponible</span>
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Disponible</span>
                     </div>
                     <p className="text-xl font-black text-blue-500">{formatMoney(totalAvailable)}</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
                         <BadgePercentIcon size={14} className="text-amber-700 dark:text-amber-400" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Utilización</span>
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Utilización</span>
                     </div>
                     <p className={`text-xl font-black ${avgUtilization > 75 ? 'text-red-700 dark:text-red-400' : avgUtilization > 30 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{avgUtilization.toFixed(0)}%</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <CreditCardIcon size={14} className="text-zinc-400" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Tarjetas</span>
+                        <CreditCardIcon size={14} className="text-zinc-500" />
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tarjetas</span>
                     </div>
                     <p className="text-xl font-black text-zinc-900 dark:text-white">{creditCards.length}</p>
                 </div>

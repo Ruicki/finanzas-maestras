@@ -25,7 +25,7 @@ export default function ProfileSelector({ profiles, onSelect }: ProfileSelectorP
                                 {profile.name.charAt(0).toUpperCase()}
                             </span>
                         </div>
-                        <span className="text-zinc-400 text-xl font-medium group-hover:text-white transition-colors">
+                        <span className="text-zinc-600 dark:text-zinc-300 text-xl font-medium group-hover:text-white transition-colors">
                             {profile.name}
                         </span>
                         {/* Insignia de Admin */}

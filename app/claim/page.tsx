@@ -34,7 +34,7 @@ export default function ClaimPage() {
         }
     }
 
-    const icono = 'absolute left-4 inset-y-0 flex items-center text-zinc-400 pointer-events-none';
+    const icono = 'absolute left-4 inset-y-0 flex items-center text-zinc-500 pointer-events-none';
 
     return (
         <main className="min-h-dvh flex items-center justify-center px-4 py-8 relative overflow-hidden">

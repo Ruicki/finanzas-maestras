@@ -130,7 +130,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     </span>
 
                                     {isSalary && (
-                                        <span className="text-zinc-400 dark:text-zinc-500">
+                                        <span className="text-zinc-600 dark:text-zinc-500">
                                             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                                         </span>
                                     )}

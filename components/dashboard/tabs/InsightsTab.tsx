@@ -166,7 +166,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                         {/* div y no p: los iconos de @animateicons envuelven el svg en un
                             div, y un div dentro de un p es HTML inválido — rompía la hidratación. */}
                         <div className="text-zinc-600 dark:text-zinc-300 text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-2">
-                            <TrendingUpIcon size={14} className="text-zinc-400 dark:text-zinc-600" />
+                            <TrendingUpIcon size={14} className="text-zinc-500 dark:text-zinc-600" />
                             Evolución de Gasto Mensual
                         </div>
                         <h3 className="text-3xl font-black text-zinc-900 dark:text-white flex items-center gap-2">
@@ -194,7 +194,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 p-4 rounded-2xl shadow-xl">
                                                     <p className="text-zinc-600 dark:text-zinc-300 text-xs mb-1 font-bold uppercase">Día {data.day}</p>
                                                     <p className="text-indigo-500 dark:text-indigo-400 text-xl font-black">{formatMoney(data.cumulative)}</p>
-                                                    <p className="text-zinc-400 dark:text-zinc-500 text-xs mt-1">Gasto del día: +{formatMoney(data.expense)}</p>
+                                                    <p className="text-zinc-600 dark:text-zinc-500 text-xs mt-1">Gasto del día: +{formatMoney(data.expense)}</p>
                                                 </div>
                                             );
                                         }
@@ -236,13 +236,13 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                 <div className="text-sm text-zinc-500 font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
                                     Ingresos vs. Gastos Grandes
                                     <span title="Compara todo lo que entró este mes (salario + otros ingresos) contra la suma de tus gastos más grandes (la lista de abajo) — no contra todo lo gastado.">
-                                        <InfoIcon size={13} className="text-zinc-400 cursor-help" />
+                                        <InfoIcon size={13} className="text-zinc-500 cursor-help" />
                                     </span>
                                 </div>
                                 <h3 className={`text-4xl md:text-5xl font-black ${margen >= 0 ? 'text-zinc-900 dark:text-white' : 'text-red-700 dark:text-red-400'}`}>
                                     {margen >= 0 ? '+' : '-'}{formatMoney(Math.abs(margen))}
                                 </h3>
-                                <p className="text-zinc-400 mt-2 font-medium">
+                                <p className="text-zinc-600 dark:text-zinc-300 mt-2 font-medium">
                                     {totalIncome === 0
                                         ? "Registra tus ingresos del mes para comparar."
                                         : margen >= 0
@@ -271,7 +271,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                         style={{ width: `${Math.max(0, Math.min(coberturaPct, 100))}%` }}
                                     />
                                 </div>
-                                <p className="text-xs text-zinc-400">
+                                <p className="text-xs text-zinc-600 dark:text-zinc-300">
                                     Tus gastos más grandes consumen el {Math.min(coberturaPct, 999).toFixed(0)}% de tus ingresos del mes.
                                 </p>
                             </div>
@@ -314,7 +314,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="font-bold text-zinc-900 dark:text-white truncate">{gasto.name}</p>
-                                        <p className="text-xs text-zinc-400 truncate">
+                                        <p className="text-xs text-zinc-600 dark:text-zinc-300 truncate">
                                             {nombreCategoria(gasto)} · {formatEnTimezonaDeNegocio(gasto.createdAt, { day: 'numeric', month: 'short' })} · {cuentaOTarjeta}
                                         </p>
                                     </div>
@@ -324,7 +324,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                         })}
 
                         {topGastos.length === 0 && (
-                            <div className="p-12 text-center text-zinc-400 flex flex-col items-center justify-center min-h-[200px]">
+                            <div className="p-12 text-center text-zinc-600 dark:text-zinc-300 flex flex-col items-center justify-center min-h-[200px]">
                                 <div className="p-6 bg-zinc-50 dark:bg-zinc-800/50 rounded-full mb-4">
                                     <ListIcon className="w-12 h-12 opacity-20 lucide-animated" />
                                 </div>
@@ -389,11 +389,11 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                     <CategoryIcon iconName={cat.icon} size={32} />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">Top {idx + 1} Categoría</p>
+                                    <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Top {idx + 1} Categoría</p>
                                     <h4 className="font-bold text-zinc-900 dark:text-white truncate">{cat.name}</h4>
                                     <p className="text-indigo-500 font-bold">{formatMoney(cat.spent)}</p>
                                 </div>
-                                <span className="text-zinc-400 dark:text-zinc-500 shrink-0">
+                                <span className="text-zinc-600 dark:text-zinc-500 shrink-0">
                                     {expandida ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                                 </span>
                             </button>
@@ -402,12 +402,12 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                                 <div className="px-6 pb-6 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
                                     <div className="h-px bg-zinc-200 dark:bg-zinc-800 mb-3" />
                                     {gastosDeLaCategoria.length === 0 ? (
-                                        <p className="text-xs text-zinc-400">Sin gastos individuales este mes en esta categoría.</p>
+                                        <p className="text-xs text-zinc-600 dark:text-zinc-300">Sin gastos individuales este mes en esta categoría.</p>
                                     ) : gastosDeLaCategoria.map((g) => (
                                         <div key={g.id} className="flex justify-between items-center gap-3 text-sm">
                                             <div className="min-w-0">
                                                 <p className="font-medium text-zinc-700 dark:text-zinc-200 truncate">{g.name}</p>
-                                                <p className="text-[11px] text-zinc-400">
+                                                <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
                                                     {formatEnTimezonaDeNegocio(g.createdAt, { day: 'numeric', month: 'short' })}
                                                 </p>
                                             </div>

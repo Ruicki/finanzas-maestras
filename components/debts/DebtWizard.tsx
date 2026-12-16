@@ -146,10 +146,10 @@ export default function DebtWizard({
                 {/* LOAN MODE SWITCHER */}
                 {tipo === 'LOAN' && (
                     <div className="flex p-1 bg-zinc-100 dark:bg-zinc-800 rounded-xl mb-6">
-                        <button onClick={() => onModoPrestamo('BANK')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'BANK' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>
+                        <button onClick={() => onModoPrestamo('BANK')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'BANK' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>
                             🏛️ Banco / Entidad
                         </button>
-                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'text-zinc-400'}`}>
+                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'text-zinc-600 dark:text-zinc-300'}`}>
                             👤 Amigo / Familia
                         </button>
                     </div>
@@ -161,7 +161,7 @@ export default function DebtWizard({
                         {!isAdjusting ? (
                             <button
                                 onClick={() => { setCorrectionBalance((loanForm.currentBalance ?? 0).toString()); setIsAdjusting(true); }}
-                                className="flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-amber-500 transition-colors"
+                                className="flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:text-amber-500 transition-colors"
                             >
                                 <TriangleAlertIcon className="w-3.5 h-3.5" />
                                 ¿El saldo no coincide con el banco? Corrígelo aquí
@@ -174,7 +174,7 @@ export default function DebtWizard({
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                     <div className="relative flex-1">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">$</span>
+                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
                                         <SmartMoneyInput
                                             value={correctionBalance}
                                             onMoneyChange={setCorrectionBalance}
@@ -215,7 +215,7 @@ export default function DebtWizard({
                         <div className="grid grid-cols-2 gap-4">
                             <input type="text" placeholder="Nombre (Ej: Visa)" value={cardForm.name} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                 <SmartMoneyInput
                                     placeholder="Límite"
                                     value={cardForm.limit}
@@ -227,7 +227,7 @@ export default function DebtWizard({
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                 <SmartMoneyInput
                                     placeholder="0.00"
                                     value={cardForm.initialBalance}
@@ -248,7 +248,7 @@ export default function DebtWizard({
                                 onChange={e => setCardForm({ ...cardForm, interestRate: e.target.value })}
                                 className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                         </div>
                     </div>
                 ) : (
@@ -272,7 +272,7 @@ export default function DebtWizard({
                             <div>
                                 <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                     <SmartMoneyInput
                                         placeholder="0.00"
                                         value={loanForm.totalAmount}
@@ -280,7 +280,7 @@ export default function DebtWizard({
                                         className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-indigo-500/20"
                                     />
                                 </div>
-                                <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">
+                                <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">
                                     La cantidad original que te prestaron.
                                 </p>
                             </div>
@@ -293,8 +293,8 @@ export default function DebtWizard({
                                         <div className="flex items-center justify-between ml-1 mb-1">
                                             <label className="text-xs font-bold text-zinc-500 uppercase">Tasa</label>
                                             <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Mensual</button>
-                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Anual</button>
+                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                             </div>
                                         </div>
                                         <div className="relative">
@@ -304,10 +304,10 @@ export default function DebtWizard({
                                                 onMoneyChange={handleTasaChange}
                                                 className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                         </div>
                                         {tasaAnual > 0 && (
-                                            <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">{tasaEquivalente}</p>
+                                            <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">{tasaEquivalente}</p>
                                         )}
                                     </div>
                                     <div>
@@ -320,7 +320,7 @@ export default function DebtWizard({
                                                 onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
                                                 className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-400">Meses</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-500">Meses</span>
                                         </div>
                                     </div>
                                 </div>
@@ -328,7 +328,7 @@ export default function DebtWizard({
                                 <div>
                                     <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
                                     <div className="relative">
-                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
                                         <SmartMoneyInput
                                             placeholder="0.00"
                                             value={loanForm.monthlyPayment || ''}
@@ -336,7 +336,7 @@ export default function DebtWizard({
                                             className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
                                         />
                                     </div>
-                                    <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">
+                                    <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">
                                         Lo que pagas mensualmente al banco.
                                     </p>
                                 </div>
@@ -361,8 +361,8 @@ export default function DebtWizard({
                                             <div className="flex items-center justify-between ml-1 mb-1">
                                                 <label className="text-xs font-bold text-zinc-500 uppercase">Tasa Aprox.</label>
                                                 <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Mensual</button>
-                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Anual</button>
+                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                                 </div>
                                             </div>
                                             <div className="relative">
@@ -372,10 +372,10 @@ export default function DebtWizard({
                                                     onMoneyChange={handleTasaChange}
                                                     className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
                                                 />
-                                                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                                                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                             </div>
                                             {tasaAnual > 0 && (
-                                                <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">{tasaEquivalente}</p>
+                                                <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">{tasaEquivalente}</p>
                                             )}
                                         </div>
                                         <div>

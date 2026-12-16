@@ -44,7 +44,7 @@ export default function MonthSelector({ currentDate, onMonthChange }: MonthSelec
             </button>
 
             <div className="flex items-center gap-2 px-2 min-w-[140px] justify-center" aria-live="polite">
-                <CalendarIcon size={16} className="text-zinc-400" />
+                <CalendarIcon size={16} className="text-zinc-500" />
                 <span className="font-bold text-zinc-700 dark:text-zinc-200 first-letter:uppercase">
                     {safeDate ? safeDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '\u00A0'}
                 </span>

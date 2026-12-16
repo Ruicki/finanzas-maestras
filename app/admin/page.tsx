@@ -9,7 +9,7 @@ export default async function AdminDashboard() {
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
             <header>
                 <h1 className="text-3xl font-black text-white mb-2">Panel de control</h1>
-                <p className="text-zinc-400">Visión global del sistema en tiempo real.</p>
+                <p className="text-zinc-600 dark:text-zinc-300">Visión global del sistema en tiempo real.</p>
             </header>
 
             {/* KPI Grid */}
@@ -77,10 +77,10 @@ function StatCard({ title, value, icon: Icon, trend, color, bg }: StatCardProps)
                 <div className={`p-3 rounded-xl ${bg} ${color}`} aria-hidden="true">
                     <Icon size={20} />
                 </div>
-                <span className="text-xs font-bold text-zinc-400 py-1 px-2 rounded-full bg-zinc-800/50">{trend}</span>
+                <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 py-1 px-2 rounded-full bg-zinc-800/50">{trend}</span>
             </div>
             <div>
-                <p className="text-zinc-400 text-xs font-bold uppercase tracking-wider mb-1">{title}</p>
+                <p className="text-zinc-600 dark:text-zinc-300 text-xs font-bold uppercase tracking-wider mb-1">{title}</p>
                 <p className="text-2xl font-black text-white tabular-nums">{value}</p>
             </div>
         </div>

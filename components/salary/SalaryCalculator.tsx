@@ -165,7 +165,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         Empresa o Entidad
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🏢</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏢</span>
                         <input
                             type="text"
                             name="company"
@@ -183,7 +183,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         Salario {frequency === 'monthly' ? 'Mensual' : 'Quincenal'}
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">$</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
                         <SmartMoneyInput
                             value={form.grossVal || ''}
                             onMoneyChange={(val) => setForm(prev => ({ ...prev, grossVal: parseFloat(val) || 0 }))}
@@ -200,7 +200,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             Bonos / Extras
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">$</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
                             <SmartMoneyInput
                                 value={form.bonus || ''}
                                 onMoneyChange={(val) => setForm(prev => ({ ...prev, bonus: parseFloat(val) || 0 }))}
@@ -216,7 +216,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             Días Faltados
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">📅</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">📅</span>
                             <input
                                 type="number"
                                 name="absentDays"
@@ -235,7 +235,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         Fecha de Pago
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🗓️</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🗓️</span>
                         <input
                             type="date"
                             name="paymentDate"
@@ -251,7 +251,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                         Cuenta de Depósito <span className="text-red-400 normal-case">*Requerida para guardar</span>
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🏦</span>
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏦</span>
                         <select
                             name="accountId"
                             value={form.accountId}
@@ -344,7 +344,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                     >
                                         <span className="flex items-center gap-1.5">
                                             ISR ({(result.isrRateUsed * 100).toFixed(0)}%)
-                                            <span className="text-xs text-zinc-400 dark:text-zinc-500">ⓘ</span>
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-500">ⓘ</span>
                                         </span>
                                         <span>-{formatMoney(result.incomeTax)}</span>
                                     </button>
@@ -398,7 +398,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                     >
                                         <span className="flex items-center gap-1.5">
                                             + Décimo Tercer Mes 🎁
-                                            <span className="text-xs text-zinc-400 dark:text-zinc-500">ⓘ</span>
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-500">ⓘ</span>
                                         </span>
                                         <span>+{formatMoney(result.decimo)}</span>
                                     </button>

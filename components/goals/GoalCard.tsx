@@ -161,7 +161,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                 </div>
                 <div className="flex justify-between mt-1">
                     {['25%', '50%', '75%', '100%'].map((m, i) => (
-                        <span key={m} className={`text-[10px] font-bold ${percentage >= [25, 50, 75, 100][i] ? 'text-pink-600 dark:text-pink-400' : 'text-zinc-400 dark:text-zinc-500'}`}>{m}</span>
+                        <span key={m} className={`text-[10px] font-bold ${percentage >= [25, 50, 75, 100][i] ? 'text-pink-600 dark:text-pink-400' : 'text-zinc-600 dark:text-zinc-500'}`}>{m}</span>
                     ))}
                 </div>
             </div>

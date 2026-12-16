@@ -67,7 +67,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                                 const Icon = cat.icon;
                                 return (
                                     <button key={cat.id} type="button" aria-pressed={form.category === cat.id} onClick={() => setForm({ ...form, category: cat.id })} className={`min-h-16 p-2 rounded-2xl text-center transition-colors border-2 ${form.category === cat.id ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10' : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'}`}>
-                                        <Icon size={18} className={`mx-auto mb-1 ${form.category === cat.id ? 'text-pink-500' : 'text-zinc-400'}`} />
+                                        <Icon size={18} className={`mx-auto mb-1 ${form.category === cat.id ? 'text-pink-500' : 'text-zinc-500'}`} />
                                         <span className={`text-[11px] font-bold block leading-tight ${form.category === cat.id ? 'text-pink-700 dark:text-pink-300' : 'text-zinc-600 dark:text-zinc-300'}`}>{cat.label}</span>
                                     </button>
                                 );
@@ -91,7 +91,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-1 block">Prioridad</label>
                             <div className="flex gap-2">
                                 {['HIGH', 'MEDIUM', 'LOW'].map(p => (
-                                    <button key={p} onClick={() => setForm({ ...form, priority: p })} className={`flex-1 py-2 rounded-xl text-xs font-black transition-all border-2 ${form.priority === p ? (p === 'HIGH' ? 'bg-red-500 border-red-500 text-white' : p === 'MEDIUM' ? 'bg-yellow-500 border-yellow-500 text-white' : 'bg-blue-500 border-blue-500 text-white') : 'bg-transparent border-zinc-100 dark:border-zinc-800 text-zinc-400'}`}>
+                                    <button key={p} onClick={() => setForm({ ...form, priority: p })} className={`flex-1 py-2 rounded-xl text-xs font-black transition-all border-2 ${form.priority === p ? (p === 'HIGH' ? 'bg-red-500 border-red-500 text-white' : p === 'MEDIUM' ? 'bg-yellow-500 border-yellow-500 text-white' : 'bg-blue-500 border-blue-500 text-white') : 'bg-transparent border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>
                                         {p === 'HIGH' ? 'Alta' : p === 'MEDIUM' ? 'Media' : 'Baja'}
                                     </button>
                                 ))}
@@ -100,8 +100,8 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase ml-2 mb-1 block">Tipo</label>
                             <div className="grid grid-cols-2 gap-2">
-                                <button onClick={() => setForm({ ...form, type: 'VARIABLE' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'VARIABLE' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-400'}`}>🐖 Flexible</button>
-                                <button onClick={() => setForm({ ...form, type: 'FIXED' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'FIXED' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-400'}`}>📅 Fijo</button>
+                                <button onClick={() => setForm({ ...form, type: 'VARIABLE' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'VARIABLE' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>🐖 Flexible</button>
+                                <button onClick={() => setForm({ ...form, type: 'FIXED' })} className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${form.type === 'FIXED' ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-black' : 'border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'}`}>📅 Fijo</button>
                             </div>
                         </div>
                     </div>
@@ -118,16 +118,16 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                                 <span className="font-bold text-xs">Calculadora</span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-center">
-                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-400">Mensual</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.monthly)}</p></div>
-                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-400">Quincenal</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.biweekly)}</p></div>
-                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-400">Semanal</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.weekly)}</p></div>
+                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-600 dark:text-zinc-300">Mensual</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.monthly)}</p></div>
+                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-600 dark:text-zinc-300">Quincenal</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.biweekly)}</p></div>
+                                <div className="bg-surface dark:bg-zinc-900 p-2 rounded-xl"><p className="text-[9px] uppercase font-bold text-zinc-600 dark:text-zinc-300">Semanal</p><p className="font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatMoney(recomendado.weekly)}</p></div>
                             </div>
                         </div>
                     )}
 
                     {form.type === 'FIXED' && (
                         <div className="p-4 bg-zinc-50 dark:bg-zinc-900/50 rounded-3xl space-y-3 animate-in fade-in">
-                            <p className="text-xs font-bold text-zinc-400 uppercase">Ahorro Automático</p>
+                            <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Ahorro Automático</p>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="text-xs font-bold text-zinc-500 ml-2">Frecuencia</label>
@@ -160,7 +160,7 @@ export default function GoalFormModal({ editando, form, setForm, cuentas, recome
                     )}
 
                     {form.type === 'VARIABLE' && !editando && (
-                        <p className="text-xs text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 p-3 rounded-2xl">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900/50 p-3 rounded-2xl">
                             💡 Se creará automáticamente una cuenta de ahorro dedicada para esta meta, así el dinero que deposites se ve reflejado en Cuentas.
                         </p>
                     )}

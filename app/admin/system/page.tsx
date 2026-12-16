@@ -54,7 +54,7 @@ export default function SystemPage() {
                     <span className="font-bold uppercase tracking-wider text-sm">Sistema</span>
                 </div>
                 <h1 className="text-3xl font-black text-white">Mantenimiento y Datos</h1>
-                <p className="text-zinc-400">Gestiona la integridad y disponibilidad de la plataforma.</p>
+                <p className="text-zinc-600 dark:text-zinc-300">Gestiona la integridad y disponibilidad de la plataforma.</p>
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -109,7 +109,7 @@ export default function SystemPage() {
 
                     <button
                         onClick={handleMaintenance}
-                        className={`relative z-10 w-full py-4 font-black rounded-xl transition-all flex items-center justify-center gap-2 border-2 ${maintenance ? 'bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20' : 'bg-transparent border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white'}`}
+                        className={`relative z-10 w-full py-4 font-black rounded-xl transition-all flex items-center justify-center gap-2 border-2 ${maintenance ? 'bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20' : 'bg-transparent border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-zinc-500 hover:text-white'}`}
                     >
                         {maintenance ? "DESACTIVAR MANTENIMIENTO" : "ACTIVAR MANTENIMIENTO"}
                     </button>

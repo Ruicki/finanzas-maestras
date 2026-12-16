@@ -53,7 +53,7 @@ export default function LoginPage() {
                     <div>
                         <label htmlFor="login-email" className={fieldLabel}>Correo electrónico</label>
                         <div className="relative">
-                            <span aria-hidden="true" className="absolute left-4 inset-y-0 flex items-center text-zinc-400 pointer-events-none"><MailIcon className="w-5 h-5" /></span>
+                            <span aria-hidden="true" className="absolute left-4 inset-y-0 flex items-center text-zinc-500 pointer-events-none"><MailIcon className="w-5 h-5" /></span>
                             <input
                                 id="login-email"
                                 name="email"
@@ -70,7 +70,7 @@ export default function LoginPage() {
                     <div>
                         <label htmlFor="login-password" className={fieldLabel}>Contraseña</label>
                         <div className="relative">
-                            <span aria-hidden="true" className="absolute left-4 inset-y-0 flex items-center text-zinc-400 pointer-events-none"><LockIcon className="w-5 h-5" /></span>
+                            <span aria-hidden="true" className="absolute left-4 inset-y-0 flex items-center text-zinc-500 pointer-events-none"><LockIcon className="w-5 h-5" /></span>
                             <input
                                 id="login-password"
                                 name="password"

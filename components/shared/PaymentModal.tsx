@@ -139,7 +139,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                             <p className="text-[10px] font-bold text-zinc-500 uppercase">Otro</p>
                             {paymentType === 'CUSTOM' ? (
                                 <div className="mt-1 relative">
-                                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-xs">$</span>
+                                    <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xs">$</span>
                                     <SmartMoneyInput
                                         value={customAmount}
                                         onMoneyChange={setCustomAmount}

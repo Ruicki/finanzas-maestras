@@ -53,7 +53,7 @@ export default async function AdminLayout({
                 </nav>
 
                 <div className="p-4 border-t border-zinc-800 space-y-2">
-                    <Link href="/" className="flex items-center gap-3 min-h-11 px-4 rounded-xl text-sm font-bold text-zinc-400 hover:bg-zinc-800/50 hover:text-white transition-colors">
+                    <Link href="/" className="flex items-center gap-3 min-h-11 px-4 rounded-xl text-sm font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-800/50 hover:text-white transition-colors">
                         <ArrowLeft size={18} /> Volver a mis finanzas
                     </Link>
                     <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800">

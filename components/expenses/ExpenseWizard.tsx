@@ -242,7 +242,7 @@ export default function ExpenseWizard({
 
             {/* Input Principal */}
             <div className="text-center space-y-4">
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Monto del Gasto</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">Monto del Gasto</label>
                 <div className="relative inline-block w-full max-w-[280px]">
                     <SmartMoneyInput
                         value={amount}
@@ -278,7 +278,7 @@ export default function ExpenseWizard({
                                         onMouseDown={() => { setName(suggestion); setShowSuggestions(false); }}
                                         className="w-full text-left px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-colors flex items-center gap-2"
                                     >
-                                        <span className="text-zinc-400">↩</span> {suggestion}
+                                        <span className="text-zinc-600 dark:text-zinc-300">↩</span> {suggestion}
                                     </button>
                                 ))}
                             </div>
@@ -293,14 +293,14 @@ export default function ExpenseWizard({
                         <div className="flex bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl">
                             <button
                                 onClick={() => setPaymentMethod('CASH')}
-                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CASH' ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-400 hover:text-zinc-600'}`}
+                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CASH' ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-600'}`}
                             >
                                 <WalletIcon className="w-4 h-4" />
                                 Efectivo/Débito
                             </button>
                             <button
                                 onClick={() => setPaymentMethod('CREDIT')}
-                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CREDIT' ? 'bg-white dark:bg-zinc-800 shadow-sm text-purple-600 dark:text-purple-400' : 'text-zinc-400 hover:text-zinc-600'}`}
+                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CREDIT' ? 'bg-white dark:bg-zinc-800 shadow-sm text-purple-600 dark:text-purple-400' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-600'}`}
                             >
                                 <CreditCardIcon className="w-4 h-4" />
                                 Crédito
@@ -362,7 +362,7 @@ export default function ExpenseWizard({
                     <div className="flex items-center justify-between bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-5 py-4">
                         <div className="flex flex-col">
                             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Gasto recurrente</span>
-                            <span className="text-xs text-zinc-400">Se repite automáticamente</span>
+                            <span className="text-xs text-zinc-600 dark:text-zinc-300">Se repite automáticamente</span>
                         </div>
                         <button
                             onClick={() => setIsRecurring(!isRecurring)}
@@ -377,7 +377,7 @@ export default function ExpenseWizard({
                     <div className="flex items-center justify-between bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-500/30 rounded-2xl px-5 py-4">
                         <div className="flex flex-col pr-4">
                             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Es una proyección</span>
-                            <span className="text-xs text-zinc-400">Aún no ha pasado: no descuenta el saldo hasta que lo confirmes.</span>
+                            <span className="text-xs text-zinc-600 dark:text-zinc-300">Aún no ha pasado: no descuenta el saldo hasta que lo confirmes.</span>
                         </div>
                         <button
                             onClick={() => setIsProjected(!isProjected)}
@@ -413,7 +413,7 @@ export default function ExpenseWizard({
                         <div className="flex items-center justify-between mt-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3">
                             <div className="flex flex-col pr-3">
                                 <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Cobro automático</span>
-                                <span className="text-xs text-zinc-400">
+                                <span className="text-xs text-zinc-600 dark:text-zinc-300">
                                     {autoCharge ? 'Se descuenta solo el día de cobro (débito directo).' : 'No se descuenta sola: se descuenta cuando tú marques "Pagado" en Suscripciones.'}
                                 </span>
                             </div>
@@ -439,7 +439,7 @@ export default function ExpenseWizard({
                                 placeholder="Ej. 16 (ej. factura de datos: cobra el 22, pagas hasta el 7-9)"
                                 className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 ring-purple-500/50 transition-all"
                             />
-                            <p className="text-[11px] text-zinc-400 mt-1.5">
+                            <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-1.5">
                                 Días extra para pagar sin que se marque como vencido. Déjalo vacío si se cobra directo (ej. Netflix).
                             </p>
                         </div>

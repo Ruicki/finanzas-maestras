@@ -101,7 +101,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                 <div className="space-y-6">
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">Desde (Origen)</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Desde (Origen)</label>
                         <div className="relative">
                             <select
                                 value={sourceId ?? ''}
@@ -115,18 +115,18 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                     </option>
                                 ))}
                             </select>
-                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 rotate-90" />
+                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 rotate-90" />
                         </div>
                     </div>
 
                     <div className="flex justify-center -my-2 relative z-10">
                         <div className="bg-white dark:bg-zinc-900 p-2 rounded-full border border-zinc-100 dark:border-zinc-800 shadow-sm">
-                            <ArrowDown className="w-5 h-5 text-zinc-400" />
+                            <ArrowDown className="w-5 h-5 text-zinc-600 dark:text-zinc-300" />
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">Para (Destino)</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Para (Destino)</label>
                         <div className="relative">
                             <select
                                 value={destinationId ?? ''}
@@ -141,16 +141,16 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                     </option>
                                 ))}
                             </select>
-                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 rotate-90" />
+                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 rotate-90" />
                         </div>
                     </div>
 
                     <div className="pt-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">
                             Monto {sourceAccount?.symbol || 'USD'} a Transferir
                         </label>
                         <div className="relative mt-2">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-xl">{sourceAccount?.symbol || '$'}</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xl">{sourceAccount?.symbol || '$'}</span>
                             <SmartMoneyInput
                                 value={amount}
                                 onMoneyChange={setAmount}

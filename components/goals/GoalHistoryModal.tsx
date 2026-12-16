@@ -33,9 +33,9 @@ export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, on
             <div className="-mx-5 sm:-mx-7 -my-4 sm:-my-5">
                 <div className="p-6 overflow-y-auto flex-1 min-h-0">
                     {cargando ? (
-                        <div className="text-center py-8 text-zinc-400">Cargando...</div>
+                        <div className="text-center py-8 text-zinc-600 dark:text-zinc-300">Cargando...</div>
                     ) : movimientos.length === 0 ? (
-                        <div className="text-center py-8 text-zinc-400">
+                        <div className="text-center py-8 text-zinc-600 dark:text-zinc-300">
                             <HistoryIcon size={32} className="mx-auto mb-2 opacity-30" />
                             <p className="text-sm">Sin transacciones aún</p>
                         </div>
@@ -51,7 +51,7 @@ export default function GoalHistoryModal({ nombreMeta, movimientos, cargando, on
                                             <p className="text-sm font-bold text-zinc-900 dark:text-white">
                                                 {tx.type === 'DEPOSIT' ? 'Depósito' : 'Retiro'}
                                             </p>
-                                            <p className="text-[10px] text-zinc-400">
+                                            <p className="text-[10px] text-zinc-600 dark:text-zinc-300">
                                                 {formatEnTimezonaDeNegocio(tx.createdAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                             </p>
                                         </div>
