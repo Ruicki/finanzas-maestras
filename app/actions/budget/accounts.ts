@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { assertMontoNoNegativo, assertMontoPositivo } from '@/lib/montos';
+import { montosDeTransferencia } from '@/lib/transferencia';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import {logger, reportError } from '@/lib/logger';
@@ -286,11 +287,13 @@ export async function createTransfer(
         );
     }
 
-    const isCrossCurrency = exchangeRate != null && exchangeRate > 0;
-    const effectiveDestAmount = isCrossCurrency
-        ? (destAmount != null ? destAmount : amount * exchangeRate!)
-        : amount;
-    const effectiveSourceAmount = sourceAmount != null ? sourceAmount : amount;
+    // El monto que entra al destino lo calcula el servidor (antes se usaba el
+    // `destAmount` del cliente sin comprobar). Ver lib/transferencia.ts.
+    const {
+        entreMonedas: isCrossCurrency,
+        montoOrigen: effectiveSourceAmount,
+        montoDestino: effectiveDestAmount,
+    } = montosDeTransferencia(amount, exchangeRate, sourceAmount, destAmount);
 
     try {
         await prisma.$transaction(async (tx) => {
