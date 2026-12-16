@@ -25,6 +25,11 @@ describe('salarySchema', () => {
     it('rechaza una fecha que no es AAAA-MM-DD', () => {
         expect(validate(salarySchema, { ...base, paymentDate: '15/12/2026' }).success).toBe(false);
         expect(validate(salarySchema, { ...base, paymentDate: '' }).success).toBe(false);
+        // Cumplen el formato pero no son fechas que sirvan
+        expect(validate(salarySchema, { ...base, paymentDate: '0202-12-15' }).success).toBe(false);
+        expect(validate(salarySchema, { ...base, paymentDate: '2026-13-01' }).success).toBe(false);
+        expect(validate(salarySchema, { ...base, paymentDate: '2026-02-31' }).success).toBe(false);
+        expect(validate(salarySchema, { ...base, paymentDate: '2028-02-29' }).success).toBe(true); // bisiesto
     });
 
     it('el mensaje explica qué corregir', () => {

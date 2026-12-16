@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MONTO_MAXIMO } from '@/lib/montos';
+import { errorDeFechaDeMovimiento } from '@/lib/dates';
 
 // Mensajes por defecto de zod en español. Sin esto, un error sin texto propio
 // (p. ej. un monto enviado como texto a la API móvil) llegaba al usuario como
@@ -136,7 +137,13 @@ export const salarySchema = z.object({
     bonus: z.number().finite('Bono inválido').min(0, 'El bono no puede ser negativo').max(99999999, 'Bono demasiado alto'),
     frequency: z.enum(['monthly', 'biweekly']),
     absentDays: z.number().int('Los días faltados deben ser un número entero').min(0, 'Los días faltados no pueden ser negativos'),
-    paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha de pago inválida'),
+    paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha de pago inválida')
+        // El formato no basta: "2026-13-01", "2026-02-31" (JS lo convierte en
+        // 3 de marzo sin avisar) o un año "0202" también lo cumplen.
+        .refine((f) => {
+            const d = new Date(`${f}T12:00:00Z`);
+            return errorDeFechaDeMovimiento(d) === null && d.toISOString().slice(0, 10) === f;
+        }, 'Fecha de pago inválida: revisa el día y el año (entre 2000 y 2100)'),
 }).refine(
     d => d.absentDays <= (d.frequency === 'biweekly' ? 15 : 30),
     { message: 'Hay más días faltados que días en el período', path: ['absentDays'] },
