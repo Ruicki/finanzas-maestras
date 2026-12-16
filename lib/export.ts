@@ -1,4 +1,5 @@
 import type { DatosExportables } from "@/app/actions/export";
+import { formatEnTimezonaDeNegocio } from "@/lib/dates";
 
 export const downloadCSV = async (content: string, fileName: string): Promise<void> => {
     // El BOM hace que Excel abra el archivo en UTF-8; sin el, los acentos y la
@@ -61,11 +62,14 @@ const escapeCSV = (str: string | null | undefined | number | boolean | Date): st
     return stringified;
 };
 
-const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "";
-    const d = new Date(date);
-    return new Intl.DateTimeFormat('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-};
+/**
+ * Día en la zona de negocio (Panamá), como pide `lib/dates.ts`. Antes usaba la
+ * zona del navegador: un gasto de las 21:00 de Panamá (02:00 UTC del día
+ * siguiente) salía con otra fecha según dónde se exportara. Y una fecha
+ * inválida lanzaba RangeError y tumbaba la exportación entera.
+ */
+const formatDate = (date: Date | string | null | undefined) =>
+    formatEnTimezonaDeNegocio(date, { year: 'numeric', month: '2-digit', day: '2-digit' });
 
 const fila = (celdas: (string | number | boolean | Date | null | undefined)[]) =>
     celdas.map(escapeCSV).join(",");

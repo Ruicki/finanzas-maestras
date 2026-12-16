@@ -150,3 +150,18 @@ describe('protección contra fórmulas en el CSV', () => {
         expect(csv).not.toContain("'-650");
     });
 });
+
+describe('fechas del CSV', () => {
+    const gasto = (fecha: Date) => ({ fecha, nombre: 'Cena', monto: 20, categoriaId: null, cuentaId: null, tarjetaId: null, proyectado: false });
+
+    it('usan el día de Panamá: las 21:00 del 15 (02:00 UTC del 16) siguen siendo el 15', () => {
+        const csv = generateTransactionsCSV(datos({ gastos: [gasto(new Date('2026-03-16T02:00:00Z'))] }));
+        expect(csv.split('\n')[1]).toMatch(/^15\/03\/2026,/);
+    });
+
+    it('una fecha inválida deja la celda vacía en vez de romper la exportación', () => {
+        expect(() => generateTransactionsCSV(datos({ gastos: [gasto(new Date('no es fecha'))] }))).not.toThrow();
+        const csv = generateTransactionsCSV(datos({ gastos: [gasto(new Date('no es fecha'))] }));
+        expect(csv.split('\n')[1]).toMatch(/^,Gasto,/);
+    });
+});
