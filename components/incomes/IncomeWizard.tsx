@@ -192,7 +192,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     </div>
                     <div className="text-center">
                         <span className="block font-bold text-lg text-zinc-800 dark:text-zinc-200">Salario / Nómina</span>
-                        <span className="text-xs text-zinc-500">Pago recurrente de empresa</span>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">Pago recurrente de empresa</span>
                     </div>
                 </button>
 
@@ -205,7 +205,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     </div>
                     <div className="text-center">
                         <span className="block font-bold text-lg text-zinc-800 dark:text-zinc-200">Depósito / Transfer</span>
-                        <span className="text-xs text-zinc-500">Ingreso a cuenta bancaria</span>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">Ingreso a cuenta bancaria</span>
                     </div>
                 </button>
 
@@ -218,7 +218,7 @@ export default function IncomeWizard({ accounts, profileId, onClose, onSuccess, 
                     </div>
                     <div className="text-center">
                         <span className="block font-bold text-lg text-zinc-800 dark:text-zinc-200">Efectivo / Otro</span>
-                        <span className="text-xs text-zinc-500">Dinero en mano o eventual</span>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">Dinero en mano o eventual</span>
                     </div>
                 </button>
             </div>

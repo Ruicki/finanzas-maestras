@@ -178,7 +178,7 @@ export default function PaymentModal({ card, accounts, onConfirm, onClose }: Pay
                     {/* Summary */}
                     {amount > 0 && (
                         <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3 flex justify-between items-center">
-                            <span className="text-xs font-bold text-zinc-500">Vas a pagar</span>
+                            <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">Vas a pagar</span>
                             <span className="text-lg font-black text-zinc-900 dark:text-white">{formatMoney(amount)}</span>
                         </div>
                     )}

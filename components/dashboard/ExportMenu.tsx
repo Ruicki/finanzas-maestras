@@ -74,7 +74,7 @@ export default function ExportMenu({ profile }: ExportMenuProps) {
                     <FileSpreadsheetIcon className="w-4 h-4 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
                     <span className="flex flex-col">
                         <span>Movimientos</span>
-                        <span className="text-xs text-zinc-500">Salarios, ingresos, gastos y transferencias</span>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">Salarios, ingresos, gastos y transferencias</span>
                     </span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -84,7 +84,7 @@ export default function ExportMenu({ profile }: ExportMenuProps) {
                     <Wallet className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
                     <span className="flex flex-col">
                         <span>Situación actual</span>
-                        <span className="text-xs text-zinc-500">Cuentas, tarjetas, préstamos y metas</span>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300">Cuentas, tarjetas, préstamos y metas</span>
                     </span>
                 </DropdownMenuItem>
             </DropdownMenuContent>

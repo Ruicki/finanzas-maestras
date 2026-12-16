@@ -189,7 +189,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
 
                             {numAmount > 0 && numRate > 0 && (
                                 <div className="bg-white dark:bg-zinc-800 rounded-xl p-3 flex items-center justify-between">
-                                    <span className="text-xs font-bold text-zinc-500">Recibirás</span>
+                                    <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">Recibirás</span>
                                     <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
                                         {destAccount?.symbol || '$'} {destAmount.toFixed(6)}
                                     </span>

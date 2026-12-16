@@ -101,7 +101,7 @@ export default function SubscriptionCalendar({ subscriptions }: SubscriptionCale
                         {activeDays.slice(0, 8).map(day => (
                             <div key={day} className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800 px-2 py-1 rounded-lg">
                                 <span className="text-[10px] font-bold text-indigo-500">Día {day}</span>
-                                <span className="text-[10px] text-zinc-500">{subsByDay[day].map((s) => s.name).join(', ')}</span>
+                                <span className="text-[10px] text-zinc-600 dark:text-zinc-300">{subsByDay[day].map((s) => s.name).join(', ')}</span>
                                 <span className="text-[10px] font-bold text-zinc-700 dark:text-zinc-300">{formatMoney(totalPerDay[day])}</span>
                             </div>
                         ))}

@@ -158,7 +158,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                         </div>
                         <h3 className="text-3xl font-black text-zinc-900 dark:text-white flex items-center gap-2">
                             {formatMoney(totalExpense)}
-                            <span className="text-sm font-medium text-zinc-500 bg-zinc-200/50 dark:bg-zinc-800/50 px-2 py-1 rounded-lg">Acumulado</span>
+                            <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-200/50 dark:bg-zinc-800/50 px-2 py-1 rounded-lg">Acumulado</span>
                         </h3>
                     </div>
 
@@ -240,15 +240,15 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
 
                             <div className="mt-6 space-y-3">
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-zinc-500 font-medium">Salario</span>
+                                    <span className="text-zinc-600 dark:text-zinc-300 font-medium">Salario</span>
                                     <span className="font-bold text-zinc-800 dark:text-zinc-200 tabular-nums">{formatMoney(salaryTotal)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-zinc-500 font-medium">Otros ingresos</span>
+                                    <span className="text-zinc-600 dark:text-zinc-300 font-medium">Otros ingresos</span>
                                     <span className="font-bold text-zinc-800 dark:text-zinc-200 tabular-nums">{formatMoney(incomeTotal)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-zinc-500 font-medium">Tus {topGastos.length} gastos más grandes</span>
+                                    <span className="text-zinc-600 dark:text-zinc-300 font-medium">Tus {topGastos.length} gastos más grandes</span>
                                     <span className="font-bold text-red-700 dark:text-red-400 tabular-nums">-{formatMoney(topGastosTotal)}</span>
                                 </div>
 
@@ -347,7 +347,7 @@ export default function InsightsTab({ expenses, allExpenses = [], categories, in
                     <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
                         {tendencia.map(mes => (
                             <div key={mes.clave} className="flex justify-between text-sm">
-                                <span className="font-bold text-zinc-500">{mes.etiqueta}</span>
+                                <span className="font-bold text-zinc-600 dark:text-zinc-300">{mes.etiqueta}</span>
                                 <span className="font-black text-zinc-900 dark:text-white tabular-nums">{formatMoney(mes.total)}</span>
                             </div>
                         ))}

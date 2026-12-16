@@ -322,7 +322,7 @@ export default function DebtWizard({
                                                 onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
                                                 className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-500">Meses</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-600 dark:text-zinc-300">Meses</span>
                                         </div>
                                     </div>
                                 </div>

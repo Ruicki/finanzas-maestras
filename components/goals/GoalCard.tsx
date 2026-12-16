@@ -195,7 +195,7 @@ export default function GoalCard({ goal, accounts, isExpanded, onToggleExpand, o
                 isExpanded ? (
                     <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-3xl animate-in fade-in slide-in-from-top-4">
                         <div className="flex justify-between items-center mb-3">
-                            <span className="text-xs font-bold text-zinc-500 uppercase">Gestionar Fondos</span>
+                            <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Gestionar Fondos</span>
                             <button onClick={() => { onToggleExpand(null); resetForm(); }} aria-label="Cerrar" className="inline-flex items-center justify-center size-11 -mr-2 rounded-xl text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-800 dark:hover:text-zinc-200"><XIcon size={16} /></button>
                         </div>
                         <div className="mb-3">
