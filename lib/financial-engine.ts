@@ -1,5 +1,17 @@
 import { Decimal, DecimalValue, toMoney } from './decimal';
-import { clampDayToMonth, addMonthsClamped } from './dates';
+import { clampDayToMonth, addMonthsClamped, businessToday } from './dates';
+
+/**
+ * Un día del calendario de Panamá, anclado al mediodía UTC como
+ * `parseDateOnly`. Con `new Date(año, mes, día)` (medianoche local) el
+ * servidor, que corre en UTC, fabricaba el 20 a las 00:00 UTC, y
+ * `formatEnTimezonaDeNegocio` lo mostraba como el 19: el aviso "Corte en N
+ * días (fecha)" salía un día atrás en el HTML del servidor y no coincidía con
+ * el del navegador.
+ */
+function diaAncla(year: number, month: number, day: number): Date {
+    return new Date(Date.UTC(year, month, day, 12));
+}
 
 export interface FinancialCreditCard {
     limit: number;
@@ -19,10 +31,10 @@ export function roundToCents(val: number): number {
  * Strategy: The best day is the day IMMEDIATELY after the cutoff day.
  */
 export function getBestPurchaseDay(cutoffDay: number): { date: Date; daysRemaining: number } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let bestDayDate: Date;
 
@@ -30,10 +42,10 @@ export function getBestPurchaseDay(cutoffDay: number): { date: Date; daysRemaini
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectiveCutoff = clampDayToMonth(cutoffDay, targetYear, targetMonth % 12);
-        bestDayDate = new Date(targetYear, targetMonth % 12, effectiveCutoff + 1);
+        bestDayDate = diaAncla(targetYear, targetMonth % 12, effectiveCutoff + 1);
     } else {
         const effectiveCutoff = clampDayToMonth(cutoffDay, currentYear, currentMonth);
-        bestDayDate = new Date(currentYear, currentMonth, effectiveCutoff + 1);
+        bestDayDate = diaAncla(currentYear, currentMonth, effectiveCutoff + 1);
     }
 
     const diffTime = bestDayDate.getTime() - today.getTime();
@@ -94,24 +106,24 @@ export function calculateMonthlyCharges(balance: number, monthlyRate: number, in
 }
 
 export function getDaysToCutoff(cutoffDay: number): { days: number; date: Date; status: 'normal' | 'warning' | 'urgent' | 'passed' } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let nextCutoffDate: Date;
     let days: number;
 
     const effectiveCutoffThisMonth = clampDayToMonth(cutoffDay, currentYear, currentMonth);
     if (currentDay <= effectiveCutoffThisMonth) {
-        nextCutoffDate = new Date(currentYear, currentMonth, effectiveCutoffThisMonth);
+        nextCutoffDate = diaAncla(currentYear, currentMonth, effectiveCutoffThisMonth);
         days = effectiveCutoffThisMonth - currentDay;
     } else {
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectiveCutoffNextMonth = clampDayToMonth(cutoffDay, targetYear, targetMonth % 12);
-        nextCutoffDate = new Date(targetYear, targetMonth % 12, effectiveCutoffNextMonth);
-        days = Math.ceil((nextCutoffDate.getTime() - new Date(currentYear, currentMonth, currentDay).getTime()) / 86400000);
+        nextCutoffDate = diaAncla(targetYear, targetMonth % 12, effectiveCutoffNextMonth);
+        days = Math.ceil((nextCutoffDate.getTime() - diaAncla(currentYear, currentMonth, currentDay).getTime()) / 86400000);
     }
 
     let status: 'normal' | 'warning' | 'urgent' | 'passed';
@@ -124,21 +136,21 @@ export function getDaysToCutoff(cutoffDay: number): { days: number; date: Date; 
 }
 
 export function getDaysToPayment(paymentDay: number): { days: number; date: Date } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let nextPaymentDate: Date;
 
     const effectivePaymentDayThisMonth = clampDayToMonth(paymentDay, currentYear, currentMonth);
     if (currentDay <= effectivePaymentDayThisMonth) {
-        nextPaymentDate = new Date(currentYear, currentMonth, effectivePaymentDayThisMonth);
+        nextPaymentDate = diaAncla(currentYear, currentMonth, effectivePaymentDayThisMonth);
     } else {
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectivePaymentDayNextMonth = clampDayToMonth(paymentDay, targetYear, targetMonth % 12);
-        nextPaymentDate = new Date(targetYear, targetMonth % 12, effectivePaymentDayNextMonth);
+        nextPaymentDate = diaAncla(targetYear, targetMonth % 12, effectivePaymentDayNextMonth);
     }
 
     const diffTime = nextPaymentDate.getTime() - today.getTime();
