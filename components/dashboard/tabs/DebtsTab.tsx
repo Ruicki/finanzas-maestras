@@ -181,7 +181,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         setSubmitting(true);
         try {
             if (wizardType === 'CARD') {
-                if (!cardForm.name || !cardForm.limit) { toast.error("Nombre y Límite requeridos"); return; }
+                if (!cardForm.name.trim() || !(parseFloat(cardForm.limit) > 0)) { toast.error("Escribe un nombre y un límite mayor a $0"); return; }
 
                 const cardData = {
                     name: cardForm.name,
@@ -295,8 +295,10 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
     }
 
     async function handlePay() {
-        if (!paymentModal || !paymentAmount) {
-            toast.warning("Ingresa un monto");
+        // La casilla de dinero vale "0.00" por defecto (texto no vacío): hay
+        // que mirar el número, no si hay texto.
+        if (!paymentModal || !(parseFloat(paymentAmount) > 0)) {
+            toast.warning("Ingresa un monto mayor a $0");
             return;
         }
         setSubmitting(true);

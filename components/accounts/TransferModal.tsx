@@ -90,7 +90,7 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
             footer={<>
                     <button
                         onClick={handleTransfer}
-                        disabled={loading || !sourceId || !destinationId || !amount || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
+                        disabled={loading || !sourceId || !destinationId || numAmount <= 0 || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
                         className={`${btnPrimary} w-full min-h-12 text-base`}
                     >
                         {loading ? 'Procesando...' : 'Confirmar Transferencia'}
