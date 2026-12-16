@@ -244,9 +244,9 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
                     {/* "Total en cuentas" incluye los ahorros; el KPI "Dinero
                         disponible" de arriba no. Antes los dos se llamaban
                         "disponible" con cifras distintas. */}
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                    <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-1">
                         Total en cuentas
-                        <span className="ml-2 font-bold text-base text-emerald-600 dark:text-emerald-400 tabular-nums blur-sensitive">
+                        <span className="ml-2 font-bold text-base text-emerald-700 dark:text-emerald-400 tabular-nums blur-sensitive">
                             {formatMoney(totalBalance)}
                         </span>
                     </p>
@@ -294,7 +294,7 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
                 <section className="space-y-3">
                     <div className="flex items-baseline justify-between gap-3">
                         <h3 className="text-base font-bold text-zinc-700 dark:text-zinc-200">Cuentas</h3>
-                        <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400 tabular-nums blur-sensitive">
+                        <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300 tabular-nums blur-sensitive">
                             {formatMoney(totalSpending)}
                         </span>
                     </div>
@@ -309,7 +309,7 @@ export default function AccountsTab({ accounts, profileId, onUpdate, autoOpenWiz
                 <section className="space-y-3">
                     <div className="flex items-baseline justify-between gap-3">
                         <h3 className="text-base font-bold text-zinc-700 dark:text-zinc-200">Ahorros</h3>
-                        <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400 tabular-nums blur-sensitive">
+                        <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300 tabular-nums blur-sensitive">
                             {formatMoney(totalSavings)}
                         </span>
                     </div>

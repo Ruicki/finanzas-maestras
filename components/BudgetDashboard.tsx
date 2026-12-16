@@ -267,7 +267,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                         <h1 className="font-title text-2xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
                             Finanzas Maestras
                         </h1>
-                        <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium">Control total de tu flujo.</p>
+                        <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 font-medium">Control total de tu flujo.</p>
                     </div>
                     <MonthSelector
                         currentDate={selectedDate}
@@ -363,7 +363,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             className="col-span-2 lg:col-span-1"
                             label="Dinero disponible"
                             value={formatMoney(balance)}
-                            valueClassName={balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-600 dark:text-red-400'}
+                            valueClassName={balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-700 dark:text-red-400'}
                             icon={<WalletIcon className="w-4 h-4" />}
                         >
                             {bankBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Banco <span className="blur-sensitive">{formatMoney(bankBalance)}</span></span>}
@@ -376,7 +376,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             className="col-span-2 lg:col-span-1"
                             label="Patrimonio neto"
                             value={formatMoney(netWorth)}
-                            valueClassName={netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
+                            valueClassName={netWorth >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}
                             icon={<TrendingUpIcon className="w-4 h-4" />}
                         >
                             <span className="text-zinc-600 dark:text-zinc-300">Cuentas y metas menos deudas</span>
@@ -389,16 +389,16 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             loading={!selectedDate}
                             label="Ingresos del mes"
                             value={`+${formatMoney(totalMonthlyIncome)}`}
-                            valueClassName="text-emerald-600 dark:text-emerald-400"
+                            valueClassName="text-emerald-700 dark:text-emerald-400"
                             icon={<DollarSignIcon className="w-4 h-4" />}
                         >
-                            <span className="text-zinc-600 dark:text-zinc-300">Gastos <span className="text-red-600 dark:text-red-400 blur-sensitive">{formatMoney(totalExpenses)}</span></span>
+                            <span className="text-zinc-600 dark:text-zinc-300">Gastos <span className="text-red-700 dark:text-red-400 blur-sensitive">{formatMoney(totalExpenses)}</span></span>
                         </KpiCard>
 
                         <KpiCard
                             label="Deuda total"
                             value={`-${formatMoney(totalCreditDebt)}`}
-                            valueClassName="text-red-600 dark:text-red-400"
+                            valueClassName="text-red-700 dark:text-red-400"
                             icon={<CardIcon className="w-4 h-4" />}
                         >
                             <span className="text-zinc-600 dark:text-zinc-300">Tarjetas y préstamos</span>
@@ -420,7 +420,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                                         <button
                                             onClick={() => updateTab(id)}
                                             aria-current={activo ? 'page' : undefined}
-                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-zinc-50 md:dark:text-zinc-900 md:shadow-sm' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
+                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-zinc-50 md:dark:text-zinc-900 md:shadow-sm' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
                                         >
                                             <span className={`inline-flex items-center justify-center h-7 w-12 md:w-auto md:h-auto rounded-full transition-colors ${activo ? 'bg-indigo-600/12 dark:bg-indigo-400/15 md:bg-transparent md:dark:bg-transparent' : ''}`}>
                                                 <Icon size={18} />

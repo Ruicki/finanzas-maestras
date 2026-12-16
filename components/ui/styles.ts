@@ -19,13 +19,16 @@ export const card =
 export const cardInteractive = `${card} transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.99]`;
 
 /** Etiqueta pequeña en mayúsculas sobre una cifra o sección. */
-export const eyebrow = 'text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400';
+export const eyebrow = 'text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300';
 
 /** Título de sección dentro de una pestaña. */
 export const sectionTitle = 'font-title text-xl md:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white';
 
-/** Subtítulo/explicación bajo un título. */
-export const sectionSubtitle = 'text-sm text-zinc-500 dark:text-zinc-400';
+/**
+ * Subtítulo/explicación bajo un título. zinc-600/300 y no 500/400: medido,
+ * el 500 quedaba por debajo de 4.5:1 en casi todos los temas claros.
+ */
+export const sectionSubtitle = 'text-sm text-zinc-600 dark:text-zinc-300';
 
 const btnBase =
     'inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-2xl text-sm font-bold transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
