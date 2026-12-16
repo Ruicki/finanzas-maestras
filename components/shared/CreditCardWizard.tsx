@@ -1,9 +1,11 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { BANK_PRESETS, BANK_OPTIONS } from '@/lib/credit-card-presets';
-import { XIcon, ChevronLeftIcon, ChevronRightIcon, CheckIcon } from '@animateicons/react/lucide';
+import { ChevronLeftIcon, ChevronRightIcon, CheckIcon } from '@animateicons/react/lucide';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { CreateCreditCardInput } from '@/app/actions/budget';
@@ -123,17 +125,23 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
     // Step 1: Bank and Name
     if (step === 1) {
         return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-                <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
-                    {/* Header */}
-                    <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
-                        <h2 className="font-bold text-lg text-zinc-900 dark:text-white">{editingCard ? 'Editar Tarjeta de Crédito' : 'Nueva Tarjeta de Crédito'}</h2>
-                        <button onClick={onClose} className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                            <XIcon className="w-5 h-5 text-zinc-400" />
+            <ModalShell
+                onClose={onClose}
+                title={editingCard ? 'Editar tarjeta de crédito' : 'Nueva tarjeta de crédito'}
+                subtitle="Paso 1 de 2"
+                maxWidthClass="sm:max-w-md"
+                footer={<>
+                        <button
+                            onClick={() => setStep(2)}
+                            disabled={!bank}
+                            className={`${btnPrimary} w-full min-h-12 text-base`}
+                        >
+                            Siguiente
+                            <ChevronRightIcon className="w-4 h-4" />
                         </button>
-                    </div>
-
-                    <div className="p-6 space-y-4">
+                </>}
+            >
+                    <div className="space-y-4">
                         {/* Bank select */}
                         <div>
                             <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Banco emisor</label>
@@ -162,45 +170,42 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                             <p className="text-xs text-zinc-500 mt-1">Si lo dejas vacío, usaremos el nombre del banco</p>
                         </div>
                     </div>
-
-                    {/* Footer */}
-                    <div className="p-6 pt-2">
-                        <button
-                            onClick={() => setStep(2)}
-                            disabled={!bank}
-                            className="w-full py-4 rounded-xl font-bold bg-indigo-600 dark:bg-white text-white dark:text-zinc-900 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
-                        >
-                            Siguiente
-                            <ChevronRightIcon className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
-            </div>
+            </ModalShell>
         );
     }
 
     // Step 2: Details
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col animate-in zoom-in-95 duration-200">
-                {/* Header */}
-                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center shrink-0">
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => setStep(1)} className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                            <ChevronLeftIcon className="w-5 h-5 text-zinc-400" />
-                        </button>
-                        <div>
-                            <h2 className="font-bold text-lg text-zinc-900 dark:text-white">{getDisplayName()}</h2>
-                            <p className="text-xs text-zinc-500">{bank && BANK_PRESETS[bank]?.label}</p>
-                        </div>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <XIcon className="w-5 h-5 text-zinc-400" />
+        <ModalShell
+            onClose={onClose}
+            title={getDisplayName()}
+            subtitle={<>Paso 2 de 2{bank && BANK_PRESETS[bank]?.label ? ` · ${BANK_PRESETS[bank]?.label}` : ''}</>}
+            maxWidthClass="sm:max-w-md"
+            footer={<>
+                    <button
+                        onClick={handleCreate}
+                        disabled={!limit || loading}
+                        className={`${btnPrimary} w-full min-h-12 text-base`}
+                    >
+                        {loading ? (
+                            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                            <>
+                                <CheckIcon className="w-4 h-4" />
+                                {editingCard ? 'Guardar Cambios' : 'Crear Tarjeta'}
+                            </>
+                        )}
                     </button>
-                </div>
-
-                {/* Scrollable content */}
-                <div className="p-6 space-y-5 overflow-y-auto flex-1">
+            </>}
+        >
+                <button
+                    onClick={() => setStep(1)}
+                    className="inline-flex items-center gap-1 min-h-11 px-3 -ml-3 mb-2 rounded-xl text-sm font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                >
+                    <ChevronLeftIcon className="w-4 h-4" />
+                    Volver
+                </button>
+                <div className="space-y-5">
                     {/* Montos */}
                     <div>
                         <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block">Límite de crédito</label>
@@ -359,25 +364,6 @@ export default function CreditCardWizard({ profileId, onClose, onSuccess, onCrea
                         </div>
                     )}
                 </div>
-
-                {/* Footer */}
-                <div className="p-6 pt-2 border-t border-zinc-100 dark:border-zinc-800 shrink-0">
-                    <button
-                        onClick={handleCreate}
-                        disabled={!limit || loading}
-                        className="w-full py-4 rounded-xl font-bold bg-indigo-600 dark:bg-white text-white dark:text-zinc-900 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
-                    >
-                        {loading ? (
-                            <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                            <>
-                                <CheckIcon className="w-4 h-4" />
-                                {editingCard ? 'Guardar Cambios' : 'Crear Tarjeta'}
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-        </div>
+        </ModalShell>
     );
 }
