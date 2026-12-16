@@ -1,10 +1,12 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnGhost, btnPrimary } from '@/components/ui/styles';
 
 import { useState } from 'react';
 import { createAccount } from '@/app/actions/budget';
 import { toast } from 'sonner';
 import { useScrollLock } from '@/hooks/useScrollLock';
-import { Landmark, Wallet, PiggyBank, ArrowRight, X } from "lucide-react";
+import { Landmark, Wallet, PiggyBank, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { parseDateOnly } from '@/lib/dates';
 
@@ -73,22 +75,35 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] animate-in zoom-in-95 duration-200">
-
-                {/* Encabezado */}
-                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
-                    <div>
-                        <h2 className="text-2xl font-black text-zinc-900 dark:text-white">Nueva Cuenta</h2>
-                        <p className="text-zinc-500 text-sm">Paso {step} de 2</p>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <X className="w-6 h-6 text-zinc-500" />
-                    </button>
+        <ModalShell
+            onClose={onClose}
+            title="Nueva cuenta"
+            subtitle={`Paso ${step} de 2`}
+            maxWidthClass="sm:max-w-2xl"
+            footer={step === 2 ? (
+                <div className="flex justify-end gap-3">
+                    {step === 2 && (
+                        <button
+                            onClick={() => setStep(1)}
+                            className={btnGhost}
+                        >
+                            Atrás
+                        </button>
+                    )}
+                    {step === 2 && (
+                        <button
+                            onClick={handleSubmit}
+                            disabled={!name || !balance || loading}
+                            className={`${btnPrimary} flex-1 sm:flex-none`}
+                        >
+                            {loading ? 'Creando...' : 'Crear Cuenta'}
+                            <ArrowRight className="w-5 h-5" />
+                        </button>
+                    )}
                 </div>
-
-                {/* Contenido */}
-                <div className="p-8 overflow-y-auto">
+            ) : undefined}
+        >
+                <div>
                     {step === 1 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <OptionCard
@@ -200,30 +215,7 @@ export default function AccountWizard({ profileId, onClose, onSuccess }: Account
                         </div>
                     )}
                 </div>
-
-                {/* Pie de página */}
-                <div className="p-6 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex justify-end gap-3">
-                    {step === 2 && (
-                        <button
-                            onClick={() => setStep(1)}
-                            className="px-6 py-3 rounded-xl font-bold text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
-                        >
-                            Atrás
-                        </button>
-                    )}
-                    {step === 2 && (
-                        <button
-                            onClick={handleSubmit}
-                            disabled={!name || !balance || loading}
-                            className="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
-                        >
-                            {loading ? 'Creando...' : 'Crear Cuenta'}
-                            <ArrowRight className="w-5 h-5" />
-                        </button>
-                    )}
-                </div>
-            </div>
-        </div>
+        </ModalShell>
     );
 }
 

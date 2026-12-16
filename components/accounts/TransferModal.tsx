@@ -1,10 +1,12 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 
 import { useState, useEffect } from 'react';
 import { createTransfer } from '@/app/actions/budget';
 import { toast } from 'sonner';
 import { useScrollLock } from '@/hooks/useScrollLock';
-import { ArrowRightLeft, ChevronRight, X, ArrowDown, ArrowRight } from "lucide-react";
+import { ChevronRight, ArrowDown, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
 
@@ -81,22 +83,21 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 max-h-[85dvh]">
-
-                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-full">
-                            <ArrowRightLeft className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                        </div>
-                        <h2 className="text-xl font-black text-zinc-900 dark:text-white">Transferir Fondos</h2>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <X className="w-5 h-5 text-zinc-500" />
+        <ModalShell
+            onClose={onClose}
+            title="Transferir fondos"
+            maxWidthClass="sm:max-w-md"
+            footer={<>
+                    <button
+                        onClick={handleTransfer}
+                        disabled={loading || !sourceId || !destinationId || !amount || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
+                        className={`${btnPrimary} w-full min-h-12 text-base`}
+                    >
+                        {loading ? 'Procesando...' : 'Confirmar Transferencia'}
                     </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            </>}
+        >
+                <div className="space-y-6">
 
                     <div className="space-y-2">
                         <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">Desde (Origen)</label>
@@ -196,18 +197,6 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                     )}
 
                 </div>
-
-                <div className="p-6 pt-2">
-                    <button
-                        onClick={handleTransfer}
-                        disabled={loading || !sourceId || !destinationId || !amount || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
-                        className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-4 rounded-2xl font-black text-lg shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none active:scale-95"
-                    >
-                        {loading ? 'Procesando...' : 'Confirmar Transferencia'}
-                    </button>
-                </div>
-
-            </div>
-        </div>
+        </ModalShell>
     );
 }

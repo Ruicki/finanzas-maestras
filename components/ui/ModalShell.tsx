@@ -17,6 +17,10 @@ interface ModalShellProps {
     /** Contenido fijo al pie (botones de acción). */
     footer?: ReactNode;
     className?: string;
+    /** Línea pequeña bajo el título (p. ej. "Paso 1 de 2"). */
+    subtitle?: ReactNode;
+    /** Capa: los historiales se abren encima de otro modal (z-60). */
+    zIndexClass?: string;
 }
 
 /**
@@ -38,6 +42,8 @@ export default function ModalShell({
     maxWidthClass = 'sm:max-w-lg',
     footer,
     className,
+    subtitle,
+    zIndexClass = 'z-50',
 }: ModalShellProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
     // onClose suele ser una función nueva en cada render; el efecto de Escape
@@ -68,7 +74,7 @@ export default function ModalShell({
     const tituloId = 'modal-titulo';
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+        <div className={cn('fixed inset-0 flex items-end sm:items-center justify-center sm:p-4', zIndexClass)}>
             <div
                 aria-hidden="true"
                 onClick={onClose}
@@ -99,6 +105,7 @@ export default function ModalShell({
                                 {title}
                             </h2>
                         )}
+                        {subtitle && <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">{subtitle}</p>}
                     </div>
                     <button
                         type="button"
