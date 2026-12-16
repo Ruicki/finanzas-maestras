@@ -3,10 +3,12 @@
 import React from 'react';
 import { PlusIcon, FlagIcon } from '@animateicons/react/lucide';
 import { formatMoney } from '@/lib/utils';
+import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 
 interface DebtFreedomHeaderProps {
     deudaTotal: number;
-    fechaLibertad: Date;
+    /** `null`: alguna cuota no cubre su interés y la deuda crece. */
+    fechaLibertad: Date | null;
     onNuevaTarjeta: () => void;
     onNuevoPrestamo: () => void;
 }
@@ -36,12 +38,14 @@ export default function DebtFreedomHeader({
                     <div className="min-w-0">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mb-1">Tu libertad financiera</p>
                         <h2 className="font-title text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-white first-letter:uppercase">
-                            {sinDeudas ? "¡Eres libre!" : (isNaN(fechaLibertad.getTime()) ? "Calculando…" : fechaLibertad.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}
+                            {sinDeudas ? "¡Eres libre!" : !fechaLibertad ? "Sin fecha por ahora" : (isNaN(fechaLibertad.getTime()) ? "Calculando…" : formatEnTimezonaDeNegocio(fechaLibertad, { month: 'long', year: 'numeric' }))}
                         </h2>
                         <p className="text-sm text-zinc-600 dark:text-zinc-300 mt-1 max-w-md">
                             {sinDeudas
                                 ? "¡Felicidades! No tienes deudas registradas."
-                                : "Fecha estimada en la que terminas de pagar todo, con tus pagos actuales."}
+                                : !fechaLibertad
+                                  ? "Alguna cuota no cubre el interés de su deuda, así que esa deuda crece. Sube la cuota para tener una fecha."
+                                  : "Fecha estimada en la que terminas de pagar todo, con tus pagos actuales."}
                         </p>
                     </div>
                     <span aria-hidden="true" className="inline-flex items-center justify-center size-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-zinc-800">

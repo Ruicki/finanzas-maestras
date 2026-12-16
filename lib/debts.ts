@@ -49,12 +49,17 @@ export function esPrestamoBancario(prestamo: { type: string; interestRate: numbe
  * **no** las fechas de cada deuda. Esas las calcula `calculateLoanPayoffDate`,
  * que se ancla al reloj real por dentro, así que dos llamadas seguidas difieren
  * en milisegundos y el resultado no es reproducible al milisegundo.
+ *
+ * `null` si alguna deuda tiene cuota pero esa cuota no cubre el interés: la
+ * deuda crece y no hay fecha. Antes esa deuda se ignoraba y la fecha salía
+ * como si no existiera. Un préstamo sin cuota (p. ej. de un amigo sin plan
+ * de pago) se sigue ignorando: no hay con qué estimar.
  */
 export function calcularFechaDeLibertad(
     prestamos: PrestamoParaCalculo[],
     tarjetas: TarjetaParaCalculo[],
     ahora: Date = new Date(),
-): Date {
+): Date | null {
     const deudaTotal =
         prestamos.reduce((acc, p) => acc + Number(p.currentBalance), 0) +
         tarjetas.reduce((acc, t) => acc + Number(t.balance), 0);
@@ -64,11 +69,13 @@ export function calcularFechaDeLibertad(
     let maxima = ahora;
 
     for (const prestamo of prestamos) {
+        const cuota = Number(prestamo.monthlyPayment) || 0;
         const fecha = calculateLoanPayoffDate(
             Number(prestamo.currentBalance),
             Number(prestamo.interestRate) || 0,
-            Number(prestamo.monthlyPayment) || 0,
+            cuota,
         );
+        if (!fecha && cuota > 0) return null;
         if (fecha && fecha > maxima) maxima = fecha;
     }
 
@@ -88,6 +95,7 @@ export function calcularFechaDeLibertad(
         // calculateLoanPayoffDate espera una tasa ANUAL; la de la tarjeta es
         // mensual. Sin el x12 la fecha sale demasiado optimista.
         const fecha = calculateLoanPayoffDate(saldo, tasaMensual * 12, cuota);
+        if (!fecha && cuota > 0) return null;
         if (fecha && fecha > maxima) maxima = fecha;
     }
 
