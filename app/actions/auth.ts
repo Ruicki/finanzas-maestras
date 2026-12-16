@@ -10,6 +10,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { signSession, verifySession, requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { contrasenaValida } from '@/lib/contrasena';
 import { normalizarCorreo } from '@/lib/email';
 import { buscarPerfilPorCorreo, correoEnUso } from '@/lib/perfil-por-correo';
 import { validate, authSchema, claimSchema } from '@/lib/validators/schemas';
@@ -54,13 +55,10 @@ export async function login(formData: FormData) {
     try {
         const profile = await buscarPerfilPorCorreo(email);
 
-        if (!profile || !profile.password) {
-            return { error: 'Credenciales inválidas' };
-        }
+        // Mismo tiempo exista o no el correo (ver lib/contrasena.ts).
+        const isValid = await contrasenaValida(password, profile?.password);
 
-        const isValid = await bcrypt.compare(password, profile.password);
-
-        if (!isValid) {
+        if (!profile || !isValid) {
             return { error: 'Credenciales inválidas' };
         }
 

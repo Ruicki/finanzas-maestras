@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
 import { signSession } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { normalizarCorreo } from '@/lib/email';
 import { buscarPerfilPorCorreo } from '@/lib/perfil-por-correo';
+import { contrasenaValida } from '@/lib/contrasena';
 import { validate, loginSchema } from '@/lib/validators/schemas';
 import { reportError } from '@/lib/logger';
 
@@ -38,12 +38,9 @@ export async function POST(request: Request) {
 
     try {
         const profile = await buscarPerfilPorCorreo(email);
-        if (!profile || !profile.password) {
-            return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
-        }
-
-        const isValid = await bcrypt.compare(password, profile.password);
-        if (!isValid) {
+        // Mismo tiempo exista o no el correo (ver lib/contrasena.ts).
+        const isValid = await contrasenaValida(password, profile?.password);
+        if (!profile || !isValid) {
             return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
         }
 
