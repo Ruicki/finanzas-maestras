@@ -249,9 +249,14 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                         </div>
                         <button
                             onClick={async () => {
-                                await stopImpersonation();
-                                toast.success("Volviendo a tu perfil...");
-                                router.refresh();
+                                try {
+                                    await stopImpersonation();
+                                    toast.success("Volviendo a tu perfil...");
+                                    router.refresh();
+                                } catch {
+                                    // Sin esto, un fallo de red no daba ninguna señal.
+                                    toast.error("No se pudo salir de la vista de este perfil. Revisa tu conexión e inténtalo de nuevo.");
+                                }
                             }}
                             className="min-h-9 bg-white text-indigo-600 px-4 rounded-full text-xs font-black hover:bg-indigo-50 transition-colors"
                             aria-label="Salir de la vista de este perfil"
