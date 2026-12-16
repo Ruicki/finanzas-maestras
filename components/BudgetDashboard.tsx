@@ -140,8 +140,10 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
             await logout(); // Server Action
         } catch (error) {
             console.error("Logout failed", error);
-            // Fallback: force hard reload to login
-            window.location.href = '/login';
+            // Respaldo: ?salir=1 hace que proxy.ts borre las cookies él mismo.
+            // Antes iba a /login a secas y, con la sesión todavía válida, el
+            // proxy lo devolvía a /: el usuario creía haber salido y no.
+            window.location.href = '/login?salir=1';
         }
     };
 
