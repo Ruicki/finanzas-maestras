@@ -97,8 +97,10 @@ export default function UserSettingsModal({ isOpen, onClose, profile, onUpdate }
             toast.error("Las contraseñas no coinciden");
             return;
         }
-        if (strength < 2) {
-            toast.warning("La contraseña es muy débil");
+        // La misma regla que aplica el servidor (authSchema). Antes bastaba
+        // con 2 de 4 barras, así que "abcdefgh1" pasaba aquí y no allí.
+        if (passwords.new.length < 8 || !/[A-Z]/.test(passwords.new) || !/[a-z]/.test(passwords.new) || !/[0-9]/.test(passwords.new)) {
+            toast.error("La contraseña necesita 8 caracteres o más, con una mayúscula, una minúscula y un número");
             return;
         }
         if (!passwords.current) {

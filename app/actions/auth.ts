@@ -135,6 +135,17 @@ export async function updateProfile(profileId: number, formData: FormData) {
     try {
         await requireOwnership(profileId);
 
+        // Mismas reglas que el registro: antes aquí no se validaba nada, y el
+        // medidor de Ajustes dejaba pasar "abcdefgh1" (sin mayúscula).
+        if (email) {
+            const v = validate(authSchema.shape.email, email);
+            if (!v.success) return { error: v.error };
+        }
+        if (password) {
+            const v = validate(authSchema.shape.password, password);
+            if (!v.success) return { error: v.error };
+        }
+
         const data: { name?: string; email?: string; password?: string } = {};
         if (name) data.name = name;
         if (email) {
