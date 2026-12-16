@@ -13,13 +13,18 @@ interface KpiCardProps {
     /** Cifra principal más grande (la tarjeta ocupa el ancho en móvil). */
     hero?: boolean;
     className?: string;
+    /**
+     * La cifra aún no es fiable (p. ej. depende del mes y el mes todavía no se
+     * conoce): se muestra un esqueleto en vez de un número que luego cambia.
+     */
+    loading?: boolean;
 }
 
 /**
  * Tarjeta de indicador del dashboard. Solo presentación: recibe la cifra ya
  * calculada y formateada, así el rediseño no toca ninguna lógica de dinero.
  */
-export default function KpiCard({ label, value, valueClassName, icon, children, hero = false, className }: KpiCardProps) {
+export default function KpiCard({ label, value, valueClassName, icon, children, hero = false, className, loading = false }: KpiCardProps) {
     return (
         <section
             aria-label={label}
@@ -34,6 +39,12 @@ export default function KpiCard({ label, value, valueClassName, icon, children, 
                     {icon}
                 </div>
             </div>
+            {loading ? (
+                <div role="status" aria-label={`Cargando ${label.toLowerCase()}`} className="space-y-2">
+                    <div className={cn('animate-pulse rounded-xl bg-zinc-200/70 dark:bg-zinc-800', hero ? 'h-8 w-40' : 'h-7 w-28')} />
+                    {children && <div className="animate-pulse rounded-lg bg-zinc-200/70 dark:bg-zinc-800 h-3 w-20" />}
+                </div>
+            ) : (<>
             <p
                 className={cn(
                     'font-accent tabular-nums leading-none blur-sensitive whitespace-nowrap',
@@ -48,6 +59,7 @@ export default function KpiCard({ label, value, valueClassName, icon, children, 
                     {children}
                 </div>
             )}
+            </>)}
         </section>
     );
 }

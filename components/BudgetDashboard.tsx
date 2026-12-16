@@ -8,6 +8,7 @@ import { ensureProfileIntegrity } from '@/app/actions/onboarding';
 import MonthSelector from '@/components/dashboard/MonthSelector';
 import ExportMenu from '@/components/dashboard/ExportMenu';
 import KpiCard from '@/components/dashboard/KpiCard';
+import { skeleton } from '@/components/ui/styles';
 import { ProfileWithData } from '@/types';
 import { SettingsIcon, LogOutIcon, EyeIcon, EyeOffIcon, WalletIcon, TrendingUpIcon, DollarSignIcon, CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
 import { Briefcase, Landmark, Target, Receipt, PieChart } from 'lucide-react';
@@ -382,6 +383,10 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                         </KpiCard>
 
                         <KpiCard
+                            // Hasta que el cliente conoce la fecha, el mes es enero
+                            // de 2000 (ver currentDate): sin esto, el HTML del
+                            // servidor pintaba un instante ingresos y gastos falsos.
+                            loading={!selectedDate}
                             label="Ingresos del mes"
                             value={`+${formatMoney(totalMonthlyIncome)}`}
                             valueClassName="text-emerald-600 dark:text-emerald-400"
@@ -456,7 +461,18 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             />
                         )}
 
-                        {activeTab === 'expenses' && (
+                        {/* Gastos y Panorama filtran por mes: mientras no hay
+                            fecha real, esqueleto en vez de datos de enero de 2000. */}
+                        {!selectedDate && (activeTab === 'expenses' || activeTab === 'budgets') && (
+                            <div role="status" aria-label="Cargando el mes" className="space-y-3">
+                                <div className={`${skeleton} h-10 w-48`} />
+                                <div className={`${skeleton} h-32`} />
+                                <div className={`${skeleton} h-20`} />
+                                <div className={`${skeleton} h-20`} />
+                            </div>
+                        )}
+
+                        {selectedDate && activeTab === 'expenses' && (
                             <ExpensesTab
                                 expenses={expensesList}
                                 allExpenses={activeProfile?.expenses?.filter((e) => !esPagoDeDeuda(e)) || []}
@@ -492,7 +508,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             />
                         )}
 
-                        {activeTab === 'budgets' && (
+                        {selectedDate && activeTab === 'budgets' && (
                             <BudgetsTab
                                 categories={activeProfile.categories || []}
                                 expenses={expensesList}
