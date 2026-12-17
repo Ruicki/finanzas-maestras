@@ -1,6 +1,21 @@
 import type { Prisma } from '@prisma/client';
+import { formatMoney } from '@/lib/utils';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 type TxClient = Prisma.TransactionClient;
+
+/**
+ * Un solo mensaje para "no alcanza el saldo", en vez de que cada uno de los
+ * ~10 sitios que validan fondos invente su propia frase. "Fondos
+ * insuficientes en X (disponible: $Y)" sonaba a mensaje de sistema — un
+ * usuario real reportó que no le ayudaba a entender qué pasaba. Esta versión
+ * dice lo mismo en una frase que alguien diría: cuánto le falta, en qué cuenta.
+ */
+export function mensajeSaldoInsuficiente(nombreCuenta?: string | null, disponible?: number | null): string {
+    const sufijoNombre = nombreCuenta ? ` en "${nombreCuenta}"` : '';
+    const sufijoMonto = disponible != null ? `: tienes ${formatMoney(disponible)} disponibles` : '';
+    return `Saldo insuficiente${sufijoNombre}${sufijoMonto}`;
+}
 
 /**
  * Decrementa el saldo de una cuenta solo si alcanza para cubrir el monto, en una
@@ -21,7 +36,7 @@ export async function decrementAccountBalance(
         data: { balance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error(`Fondos insuficientes${accountName ? ` en la cuenta "${accountName}"` : ''}`);
+        throw new ErrorDeUsuario(mensajeSaldoInsuficiente(accountName));
     }
 }
 
@@ -43,7 +58,7 @@ export async function decrementCreditCardBalance(
         data: { balance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error(message);
+        throw new ErrorDeUsuario(message);
     }
 }
 
@@ -57,6 +72,6 @@ export async function decrementLoanBalance(
         data: { currentBalance: { decrement: amount } },
     });
     if (count === 0) {
-        throw new Error('El pago excede el saldo actual del préstamo');
+        throw new ErrorDeUsuario('El pago excede el saldo actual del préstamo');
     }
 }

@@ -9,6 +9,7 @@ import {
     calculateNextPaymentSplit,
     calculateLoanPayoffDate,
     calculatePayoffImpact,
+    simularAmortizacion,
     getBestPurchaseDay,
     roundToCents,
 } from '../lib/financial-engine';
@@ -51,6 +52,24 @@ describe('calculateSalary', () => {
     it('handles bonuses correctly', () => {
         const result = calculateSalary(1500, 500, 'monthly', 0, taxStrategy);
         expect(result.bonus).toBe(500);
+    });
+
+    it('en quincenal cada pago descuenta la mitad que el mes ($750 por quincena = $1,500 al mes)', () => {
+        const mensual = calculateSalary(1500, 0, 'monthly', 0, taxStrategy);
+        const quincena = calculateSalary(750, 0, 'biweekly', 0, taxStrategy);
+        // Antes: SS 146.25 e ISR 156.25 por quincena (más que el mes entero).
+        // Cada parte se redondea a centavos (9.375 → 9.38): tolerancia de 1 centavo.
+        const centavo = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(0.0051);
+        centavo(quincena.socialSec, mensual.socialSec / 2);
+        centavo(quincena.eduIns, mensual.eduIns / 2);
+        centavo(quincena.incomeTax, mensual.incomeTax / 2);
+        expect(quincena.netVal * 2).toBeCloseTo(mensual.netVal, 1);
+    });
+
+    it('en quincenal los días faltados se descuentan sobre 15 días', () => {
+        const result = calculateSalary(750, 0, 'biweekly', 3, taxStrategy);
+        expect(result.grossAfterAbsence).toBe(600);
+        expect(result.socialSec).toBeCloseTo(600 * 0.0975, 2);
     });
 });
 
@@ -249,6 +268,34 @@ describe('calculatePayoffImpact', () => {
     it('returns null when no payoff possible', () => {
         const result = calculatePayoffImpact(100000, 12, 500, 100);
         expect(result).toBeNull();
+    });
+
+    it('el ahorro es el de una amortización mes a mes', () => {
+        // Calculado a mano mes a mes (interés redondeado al centavo).
+        expect(calculatePayoffImpact(10000, 12, 200, 100)).toMatchObject({ monthsSaved: 29, interestSaved: 1707.4 });
+        // La estimación anterior decía $190.
+        expect(calculatePayoffImpact(15000, 9, 350, 50)).toMatchObject({ monthsSaved: 7, interestSaved: 484.54 });
+        expect(calculatePayoffImpact(5000, 18, 150, 50)).toMatchObject({ monthsSaved: 15, interestSaved: 669.64 });
+    });
+});
+
+describe('simularAmortizacion', () => {
+    it('sin interés: saldo entre cuota, la última parcial', () => {
+        expect(simularAmortizacion(1000, 0, 300)).toEqual({ meses: 4, interesTotal: 0 });
+    });
+
+    it('cuenta el interés de cada mes', () => {
+        // 1000 al 12 %: 10.00 el primer mes (queda 500), 5.00 el segundo.
+        expect(simularAmortizacion(1000, 12, 510)).toEqual({ meses: 2, interesTotal: 15 });
+    });
+
+    it('null si la cuota no cubre el interés, o si es cero', () => {
+        expect(simularAmortizacion(100000, 12, 1000)).toBeNull();
+        expect(simularAmortizacion(1000, 12, 0)).toBeNull();
+    });
+
+    it('saldo cero: nada que pagar', () => {
+        expect(simularAmortizacion(0, 12, 100)).toEqual({ meses: 0, interesTotal: 0 });
     });
 });
 

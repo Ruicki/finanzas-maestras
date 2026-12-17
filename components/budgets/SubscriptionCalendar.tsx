@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { formatMoney } from '@/lib/utils';
+import { businessToday } from '@/lib/dates';
 
 interface Subscription {
     name: string;
@@ -22,7 +23,10 @@ const RECURRENCE_LABELS: Record<string, string> = {
 export default function SubscriptionCalendar({ subscriptions }: SubscriptionCalendarProps) {
     if (subscriptions.length === 0) return null;
 
-    const today = new Date().getDate();
+    // Timezone de negocio (Panamá), no la del dispositivo — mismo criterio
+    // que GAS-07 (Fase 26): sin esto, cerca de la medianoche el calendario
+    // puede marcar "hoy" en el día equivocado según dónde se mire.
+    const today = businessToday().getDate();
 
     // Group by day (each subscription individually)
     const subsByDay: Record<number, Subscription[]> = {};
@@ -47,15 +51,15 @@ export default function SubscriptionCalendar({ subscriptions }: SubscriptionCale
     return (
         <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Calendario de Cobros</p>
-                <p className="text-[10px] text-zinc-400">{activeDays.length} días con cobros</p>
+                <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">Calendario de Cobros</p>
+                <p className="text-[10px] text-zinc-600 dark:text-zinc-300">{activeDays.length} días con cobros</p>
             </div>
 
             {/* Calendar Grid */}
             <div className="grid grid-cols-7 gap-1.5">
                 {/* Day labels */}
                 {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => (
-                    <div key={d} className="text-center text-[9px] font-bold text-zinc-400 py-1">{d}</div>
+                    <div key={d} className="text-center text-[9px] font-bold text-zinc-600 dark:text-zinc-300 py-1">{d}</div>
                 ))}
 
                 {/* Calendar days (1-31) */}
@@ -79,7 +83,7 @@ export default function SubscriptionCalendar({ subscriptions }: SubscriptionCale
                             }`}
                             title={hasSubs ? `${day}: ${subsByDay[day].map(s => `${s.name} (${RECURRENCE_LABELS[s.recurrenceType ?? ''] || 'Mensual'})`).join(', ')} - ${formatMoney(dayTotal)}/mes` : `Día ${day}`}
                         >
-                            <span className={`text-[10px] font-bold mb-0.5 ${hasSubs ? 'text-indigo-600 dark:text-indigo-400' : isToday ? 'text-zinc-900 dark:text-white' : 'text-zinc-400'}`}>
+                            <span className={`text-[10px] font-bold mb-0.5 ${hasSubs ? 'text-indigo-600 dark:text-indigo-400' : isToday ? 'text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300'}`}>
                                 {day}
                             </span>
                             {hasSubs && (
@@ -97,12 +101,12 @@ export default function SubscriptionCalendar({ subscriptions }: SubscriptionCale
                         {activeDays.slice(0, 8).map(day => (
                             <div key={day} className="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800 px-2 py-1 rounded-lg">
                                 <span className="text-[10px] font-bold text-indigo-500">Día {day}</span>
-                                <span className="text-[10px] text-zinc-500">{subsByDay[day].map((s) => s.name).join(', ')}</span>
+                                <span className="text-[10px] text-zinc-600 dark:text-zinc-300">{subsByDay[day].map((s) => s.name).join(', ')}</span>
                                 <span className="text-[10px] font-bold text-zinc-700 dark:text-zinc-300">{formatMoney(totalPerDay[day])}</span>
                             </div>
                         ))}
                         {activeDays.length > 8 && (
-                            <span className="text-[10px] text-zinc-400 py-1">+{activeDays.length - 8} más</span>
+                            <span className="text-[10px] text-zinc-600 dark:text-zinc-300 py-1">+{activeDays.length - 8} más</span>
                         )}
                     </div>
                 </div>

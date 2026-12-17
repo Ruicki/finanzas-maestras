@@ -10,12 +10,33 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { signSession, verifySession, requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { validate, authSchema } from '@/lib/validators/schemas';
-import { z } from 'zod';
+import { contrasenaValida } from '@/lib/contrasena';
+import { normalizarCorreo } from '@/lib/email';
+import { buscarPerfilPorCorreo, correoEnUso } from '@/lib/perfil-por-correo';
+import { validate, authSchema, claimSchema } from '@/lib/validators/schemas';
 
 const SESSION_COOKIE = 'auth_session';
 const IMPERSONATE_COOKIE = 'impersonate_id';
 const BCRYPT_ROUNDS = 12;
+
+const SIETE_DIAS = 60 * 60 * 24 * 7;
+const UNA_HORA = 60 * 60;
+
+/**
+ * Las mismas opciones para las cookies de sesión y de suplantación (estaban
+ * copiadas cuatro veces). `sameSite: 'lax'` explícito: sin él, el valor por
+ * defecto depende del navegador; con `lax` la cookie no viaja en peticiones
+ * POST iniciadas desde otro sitio.
+ */
+function opcionesDeCookie(maxAge: number) {
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax' as const,
+        maxAge,
+        path: '/',
+    };
+}
 
 export async function login(formData: FormData) {
     const email = formData.get('email') as string;
@@ -25,23 +46,18 @@ export async function login(formData: FormData) {
         return { error: 'Por favor ingrese correo y contraseña' };
     }
 
-    const rateLimit = await checkRateLimit(`login:${email}`);
+    const rateLimit = await checkRateLimit(`login:${normalizarCorreo(email)}`);
     if (!rateLimit.allowed) {
         return { error: `Demasiados intentos. Intenta de nuevo en ${Math.ceil(rateLimit.retryAfterMs / 60000)} minutos` };
     }
 
     try {
-        const profile = await prisma.profile.findUnique({
-            where: { email },
-        });
+        const profile = await buscarPerfilPorCorreo(email);
 
-        if (!profile || !profile.password) {
-            return { error: 'Credenciales inválidas' };
-        }
+        // Mismo tiempo exista o no el correo (ver lib/contrasena.ts).
+        const isValid = await contrasenaValida(password, profile?.password);
 
-        const isValid = await bcrypt.compare(password, profile.password);
-
-        if (!isValid) {
+        if (!profile || !isValid) {
             return { error: 'Credenciales inválidas' };
         }
 
@@ -52,12 +68,7 @@ export async function login(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7, // 7 días
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -70,12 +81,16 @@ export async function login(formData: FormData) {
 export async function logout() {
     const cookieStore = await cookies();
     cookieStore.delete(SESSION_COOKIE);
+    // También la de suplantación, como hace /login?salir=1 (proxy.ts): si no,
+    // seguía viva hasta una hora y el siguiente admin que entrara en este
+    // navegador empezaba viendo el perfil que suplantaba el anterior.
+    cookieStore.delete(IMPERSONATE_COOKIE);
     redirect('/login');
 }
 
 export async function register(formData: FormData) {
     const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
+    const email = normalizarCorreo((formData.get('email') as string) ?? '');
     const password = formData.get('password') as string;
 
     const validation = validate(authSchema, { name, email, password });
@@ -87,8 +102,7 @@ export async function register(formData: FormData) {
     }
 
     try {
-        const existing = await prisma.profile.findUnique({ where: { email } });
-        if (existing) return { error: 'Este correo ya está registrado' };
+        if (await correoEnUso(email)) return { error: 'Este correo ya está registrado' };
 
         const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
@@ -111,12 +125,7 @@ export async function register(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7,
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -128,31 +137,54 @@ export async function register(formData: FormData) {
 
 export async function updateProfile(profileId: number, formData: FormData) {
     const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
+    const correoEscrito = formData.get('email') as string;
+    const email = correoEscrito ? normalizarCorreo(correoEscrito) : correoEscrito;
     const password = formData.get('password') as string;
     const currentPassword = formData.get('currentPassword') as string;
 
     try {
         await requireOwnership(profileId);
 
+        // Mismas reglas que el registro: antes aquí no se validaba nada, y el
+        // medidor de Ajustes dejaba pasar "abcdefgh1" (sin mayúscula).
+        if (email) {
+            const v = validate(authSchema.shape.email, email);
+            if (!v.success) return { error: v.error };
+        }
+        if (password) {
+            const v = validate(authSchema.shape.password, password);
+            if (!v.success) return { error: v.error };
+        }
+        // Mismo tope que el registro (100): antes el nombre no tenía límite aquí.
+        if (name) {
+            const v = validate(authSchema.shape.name, name);
+            if (!v.success) return { error: v.error };
+        }
+
         const data: { name?: string; email?: string; password?: string } = {};
         if (name) data.name = name;
-        if (email) {
+
+        // Cambiar la contraseña **o el correo** (que es con lo que se entra)
+        // exige confirmar la contraseña actual. Sin esto, cualquiera con la
+        // sesión abierta (p. ej. un dispositivo compartido) podía cambiar el
+        // correo y dejar al dueño sin poder entrar; antes solo se pedía para
+        // la contraseña.
+        const actual = email || password
+            ? await prisma.profile.findUnique({ where: { id: profileId } })
+            : null;
+        if ((email || password) && !actual) return { error: 'Perfil no encontrado' };
+        const cambiaCorreo = Boolean(email) && email !== actual?.email;
+        if ((cambiaCorreo || password) && actual?.password) {
+            const isValid = currentPassword && await bcrypt.compare(currentPassword, actual.password);
+            if (!isValid) return { error: 'La contraseña actual no es correcta' };
+        }
+
+        if (cambiaCorreo) {
             // Verificar unicidad si el correo cambia
-            const existing = await prisma.profile.findUnique({ where: { email } });
-            if (existing && existing.id !== profileId) return { error: 'Este correo ya está en uso' };
+            if (await correoEnUso(email, profileId)) return { error: 'Este correo ya está en uso' };
             data.email = email;
         }
         if (password) {
-            // Cambiar la contraseña exige confirmar la actual — sin esto, cualquiera
-            // con la sesión abierta (ej. un dispositivo compartido) podría tomar la
-            // cuenta con solo abrir Ajustes.
-            const profile = await prisma.profile.findUnique({ where: { id: profileId } });
-            if (!profile) return { error: 'Perfil no encontrado' };
-            if (profile.password) {
-                const isValid = currentPassword && await bcrypt.compare(currentPassword, profile.password);
-                if (!isValid) return { error: 'La contraseña actual no es correcta' };
-            }
             data.password = await bcrypt.hash(password, BCRYPT_ROUNDS);
         }
 
@@ -202,12 +234,16 @@ export async function generateAccessCode(profileId: number) {
 
 export async function claimProfile(formData: FormData) {
     const rawCode = formData.get('code') as string;
-    const email = formData.get('email') as string;
+    const correoEscrito = formData.get('email') as string;
+    const email = correoEscrito ? normalizarCorreo(correoEscrito) : correoEscrito;
     const password = formData.get('password') as string;
 
     if (!rawCode || !email || !password) {
         return { error: 'Todos los campos son obligatorios' };
     }
+
+    const datosValidos = validate(claimSchema, { email, password });
+    if (!datosValidos.success) return { error: datosValidos.error };
 
     const rateLimit = await checkRateLimit(`claim:${email}`);
     if (!rateLimit.allowed) {
@@ -229,21 +265,27 @@ export async function claimProfile(formData: FormData) {
         }
 
         // verificar unicidad del correo (a menos que sea el mismo perfil)
-        const existingEmail = await prisma.profile.findUnique({ where: { email } });
-        if (existingEmail && existingEmail.id !== profile.id) {
+        if (await correoEnUso(email, profile.id)) {
             return { error: 'Este correo ya está en uso por otro usuario.' };
         }
 
         const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
-        await prisma.profile.update({
-            where: { id: profile.id },
+        // Consumir el código en la misma sentencia que lo comprueba: con
+        // leer y luego escribir, dos personas con el mismo código pasaban las
+        // dos, la última sobrescribía correo y contraseña y ambas recibían
+        // sesión. Ahora solo la primera encuentra el código todavía puesto.
+        const { count } = await prisma.profile.updateMany({
+            where: { id: profile.id, accessCode: code },
             data: {
                 email,
                 password: hashedPassword,
-                accessCode: null // Consumir el código
-            }
+                accessCode: null,
+            },
         });
+        if (count === 0) {
+            return { error: 'Código inválido o expirado. Pide uno nuevo al administrador.' };
+        }
 
         // Inicio de sesión automático seguro
         const token = await signSession({
@@ -252,12 +294,7 @@ export async function claimProfile(formData: FormData) {
         });
 
         const cookieStore = await cookies();
-        cookieStore.set(SESSION_COOKIE, token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7,
-            path: '/',
-        });
+        cookieStore.set(SESSION_COOKIE, token, opcionesDeCookie(SIETE_DIAS));
 
         return { success: true };
 
@@ -268,7 +305,8 @@ export async function claimProfile(formData: FormData) {
 }
 
 export async function resetPassword(profileId: number, newPassword: string) {
-    const pwdValidation = validate(z.object({ password: z.string().min(8).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/) }), { password: newPassword });
+    // La misma política (y los mismos mensajes, en español) que el registro.
+    const pwdValidation = validate(authSchema.shape.password, newPassword);
     if (!pwdValidation.success) return { error: pwdValidation.error };
 
     try {
@@ -298,17 +336,12 @@ export async function startImpersonation(targetId: number) {
         return { error: 'Solo los administradores pueden realizar esta acción' };
     }
 
-    cookieStore.set(IMPERSONATE_COOKIE, targetId.toString(), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 60 * 60,
-        path: '/',
-    });
+    cookieStore.set(IMPERSONATE_COOKIE, targetId.toString(), opcionesDeCookie(UNA_HORA));
 
     revalidatePath('/');
     // Dynamic import to break circular dependency auth ↔ audit
-    const { logAction } = await import('./audit');
-    await logAction('IMPERSONATE_START', `Impersonación iniciada para ID: ${targetId}`, targetId);
+    const { registrarAuditoria } = await import('@/lib/auditoria');
+    await registrarAuditoria('IMPERSONATE_START', `Impersonación iniciada para ID: ${targetId}`, targetId);
     return { success: true };
 }
 

@@ -7,11 +7,12 @@ type CreditCard = ProfileWithData['creditCards'][number];
 type Loan = ProfileWithData['loans'][number];
 type Account = ProfileWithData['accounts'][number];
 import { CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
-import { Building } from 'lucide-react';
+import { Building, CheckCircle2, Trash2 } from 'lucide-react';
+import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import EmptyState from '@/components/shared/EmptyState';
 import { toast } from 'sonner';
-import { createLoan, deleteLoan, payLoan, updateLoan, CreateLoanInput } from '@/app/actions/debts';
-import { createCreditCard, deleteCreditCard, payCreditCard, updateCreditCardDetails } from '@/app/actions/budget';
+import { createLoan, deleteLoan, payLoan, updateLoan, getLoanPayments, deleteLoanPayment, CreateLoanInput, PagoDePrestamo } from '@/app/actions/debts';
+import { createCreditCard, deleteCreditCard, payCreditCard, updateCreditCardDetails, getCreditCardPayments, deleteCreditCardPayment, PagoDeTarjeta } from '@/app/actions/budget';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import UltimateCreditCard from '@/components/cards/UltimateCreditCard';
@@ -22,12 +23,15 @@ import CreditCardWizard from '@/components/shared/CreditCardWizard';
 import DebtFreedomHeader from '@/components/debts/DebtFreedomHeader';
 import DebtWizard from '@/components/debts/DebtWizard';
 import LoanPaymentModal from '@/components/debts/LoanPaymentModal';
+import DebtHistoryModal from '@/components/debts/DebtHistoryModal';
 import {
     esPrestamoBancario,
     calcularFechaDeLibertad,
     calcularDeudaTotal,
     cuentaPreferidaParaPagar,
 } from '@/lib/debts';
+import { mensajeDeError } from '@/lib/error-usuario';
+import { formatMoney } from '@/lib/utils';
 
 type DebtsTabProps = {
     creditCards: CreditCard[];
@@ -57,7 +61,14 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
     const [paymentModal, setPaymentModal] = useState<{ isOpen: boolean; type: 'CARD' | 'LOAN'; id: number; name: string; maxAmount: number } | null>(null);
     const [payingCard, setPayingCard] = useState<CreditCard | null>(null);
 
-    useScrollLock(isWizardOpen || !!paymentModal?.isOpen);
+    // Modal de Historial de pagos — antes no existía ninguna vista de esto,
+    // y el usuario llegó a pagar la misma deuda dos veces por no poder
+    // comprobar si ya la había pagado.
+    const [historyModal, setHistoryModal] = useState<{ nombre: string; tipo: 'LOAN' | 'CARD'; id: number } | null>(null);
+    const [historyPagos, setHistoryPagos] = useState<(PagoDePrestamo | PagoDeTarjeta)[]>([]);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+
+    useScrollLock(isWizardOpen || !!paymentModal?.isOpen || !!historyModal);
 
     const [paymentAmount, setPaymentAmount] = useState('');
     const [paymentAccountId, setPaymentAccountId] = useState('');
@@ -156,10 +167,15 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
 
     // --- CÁLCULOS GLOBALES ---
-    // Las cuentas viven en lib/debts.ts, con pruebas: de aquí sale la fecha que
-    // la app le enseña a alguien como el día que sale de deudas.
-    const { total: totalDebt } = calcularDeudaTotal(loans, creditCards);
-    const freedomDate = calcularFechaDeLibertad(loans, creditCards);
+    // Un préstamo pagado (paidOffAt) ya no se borra — se conserva para que su
+    // historial siga siendo accesible — así que hay que separarlo del resto
+    // para no contarlo como deuda activa ni mostrarlo junto a lo que sí falta
+    // pagar. Las cuentas viven en lib/debts.ts, con pruebas: de aquí sale la
+    // fecha que la app le enseña a alguien como el día que sale de deudas.
+    const prestamosActivos = loans.filter(l => !l.paidOffAt);
+    const prestamosPagados = loans.filter(l => l.paidOffAt);
+    const { total: totalDebt } = calcularDeudaTotal(prestamosActivos, creditCards);
+    const freedomDate = calcularFechaDeLibertad(prestamosActivos, creditCards);
 
     // --- MANEJADORES: CREAR / EDITAR ---
     async function handleSave() {
@@ -167,7 +183,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
         setSubmitting(true);
         try {
             if (wizardType === 'CARD') {
-                if (!cardForm.name || !cardForm.limit) { toast.error("Nombre y Límite requeridos"); return; }
+                if (!cardForm.name.trim() || !(parseFloat(cardForm.limit) > 0)) { toast.error("Escribe un nombre y un límite mayor a $0"); return; }
 
                 const cardData = {
                     name: cardForm.name,
@@ -238,7 +254,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             setIsWizardOpen(false);
             resetForms();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error guardando registro");
+            toast.error(mensajeDeError(error, "Error guardando registro"));
         } finally {
             setSubmitting(false);
         }
@@ -260,7 +276,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                 else await deleteLoan(id);
                 onUpdate();
                 toast.success("Eliminado correctamente");
-            } catch (error) { toast.error(error instanceof Error ? error.message : "Error al eliminar"); }
+            } catch (error) { toast.error(mensajeDeError(error, "Error al eliminar")); }
         });
     }
 
@@ -281,8 +297,10 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
     }
 
     async function handlePay() {
-        if (!paymentModal || !paymentAmount) {
-            toast.warning("Ingresa un monto");
+        // La casilla de dinero vale "0.00" por defecto (texto no vacío): hay
+        // que mirar el número, no si hay texto.
+        if (!paymentModal || !(parseFloat(paymentAmount) > 0)) {
+            toast.warning("Ingresa un monto mayor a $0");
             return;
         }
         setSubmitting(true);
@@ -303,9 +321,56 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             closePaymentModal();
             toast.success("Pago registrado");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error en el pago");
+            toast.error(mensajeDeError(error, "Error en el pago"));
         } finally {
             setSubmitting(false);
+        }
+    }
+
+    async function openLoanHistory(loan: Loan) {
+        setHistoryModal({ nombre: loan.name, tipo: 'LOAN', id: loan.id });
+        setLoadingHistory(true);
+        try {
+            setHistoryPagos(await getLoanPayments(loan.id));
+        } catch (error) {
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
+            setHistoryPagos([]);
+        } finally {
+            setLoadingHistory(false);
+        }
+    }
+
+    async function openCardHistory(card: CreditCard) {
+        setHistoryModal({ nombre: card.name, tipo: 'CARD', id: card.id });
+        setLoadingHistory(true);
+        try {
+            setHistoryPagos(await getCreditCardPayments(card.id));
+        } catch (error) {
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
+            setHistoryPagos([]);
+        } finally {
+            setLoadingHistory(false);
+        }
+    }
+
+    // Corregir (borrar) un pago ya registrado: devuelve el monto al saldo de
+    // la deuda y a la cuenta de origen. Se refresca tanto el modal (vuelve a
+    // pedir la lista) como el resto del dashboard (onUpdate, el saldo de la
+    // tarjeta/préstamo cambió).
+    async function handleEliminarPago(pagoId: number) {
+        if (!historyModal) return;
+        try {
+            if (historyModal.tipo === 'LOAN') {
+                await deleteLoanPayment(pagoId);
+                setHistoryPagos(await getLoanPayments(historyModal.id));
+            } else {
+                await deleteCreditCardPayment(pagoId);
+                setHistoryPagos(await getCreditCardPayments(historyModal.id));
+            }
+            onUpdate();
+            toast.success('Pago corregido');
+        } catch (error) {
+            toast.error(mensajeDeError(error, 'No se pudo corregir el pago'));
         }
     }
 
@@ -318,12 +383,12 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
 
         toast.promise(payLoan(loan.id, amount, candidate.id).then(() => onUpdate()), {
             loading: 'Procesando Abono Rápido...',
-            success: `Abonados $${amount} a ${loan.name}`,
-            error: (error) => error instanceof Error ? error.message : 'Error al abonar',
+            success: `Abonaste ${formatMoney(amount)} a ${loan.name}`,
+            error: (error) => mensajeDeError(error, 'Error al abonar'),
         });
     }
     return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pt-6">
+        <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500 md:pt-2">
             <DebtFreedomHeader
                 deudaTotal={totalDebt}
                 fechaLibertad={freedomDate}
@@ -332,14 +397,14 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
             />
 
             {/* --- SECCIÓN ULTIMATE LOANS --- */}
-            {loans.length > 0 && (
-                <div className="space-y-6">
-                    <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                        <Building className="text-indigo-500 lucide-animated" /> Mis Préstamos
+            {prestamosActivos.length > 0 && (
+                <section className="space-y-3 md:space-y-4">
+                    <h3 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                        <Building className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" /> Mis préstamos
                     </h3>
 
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                        {loans.map(loan => {
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-5">
+                        {prestamosActivos.map(loan => {
                             const isBank = esPrestamoBancario(loan);
                             if (isBank) {
                                 return (
@@ -349,6 +414,7 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                                         onPay={() => openPaymentModal('LOAN', loan.id, loan.name, Number(loan.currentBalance))}
                                         onDelete={() => handleDelete(loan.id, 'LOAN')}
                                         onEdit={() => openEditLoan(loan)}
+                                        onHistory={() => openLoanHistory(loan)}
                                     />
                                 );
                             } else {
@@ -360,21 +426,66 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                                         onDelete={() => handleDelete(loan.id, 'LOAN')}
                                         onQuickPay={(l, amount) => quickPay(l, amount)}
                                         onEdit={() => openEditLoan(loan)}
+                                        onHistory={() => openLoanHistory(loan)}
                                     />
                                 );
                             }
                         })}
+                    </div>
+                </section>
+            )}
+
+            {/* --- PRÉSTAMOS PAGADOS --- */}
+            {/* Antes, pagar un préstamo del todo lo borraba y con él su historial
+                de pagos, sin forma de volver a verlo. Ahora se conserva marcado
+                (paidOffAt) y aparece aquí, separado de la deuda activa. */}
+            {prestamosPagados.length > 0 && (
+                <div className="space-y-3">
+                    <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-500 flex items-center gap-2">
+                        <CheckCircle2 size={16} className="text-emerald-700 dark:text-emerald-400" /> Préstamos pagados
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {prestamosPagados.map(loan => (
+                            <div
+                                key={loan.id}
+                                className="flex items-center justify-between rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 px-4 py-3"
+                            >
+                                <div>
+                                    <p className="font-medium text-zinc-700 dark:text-zinc-300">{loan.name}</p>
+                                    <p className="text-xs text-zinc-500 dark:text-zinc-500">
+                                        Pagado el {formatEnTimezonaDeNegocio(loan.paidOffAt, { day: 'numeric', month: 'long', year: 'numeric' })}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                        onClick={() => openLoanHistory(loan)}
+                                        className="min-h-11 px-3 rounded-xl text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                                    >
+                                        Historial
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(loan.id, 'LOAN')}
+                                        aria-label={`Eliminar ${loan.name} de la lista de préstamos pagados`}
+                                        className="inline-flex items-center justify-center size-11 rounded-xl text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
             )}
 
 
             {/* --- SECCIÓN DE TARJETAS (Existente) --- */}
-            <div className="space-y-6 pt-8 border-t border-zinc-200 dark:border-zinc-800">
-                <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2 opacity-50">
-                    <CardIcon /> Tarjetas de Crédito
+            <section className="space-y-3 md:space-y-4 pt-6 border-t border-zinc-200 dark:border-zinc-800">
+                {/* Antes llevaba opacity-50: el título de la sección se leía apagado,
+                    como deshabilitado, con contraste insuficiente. */}
+                <h3 className="text-lg md:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                    <CardIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" /> Tarjetas de crédito
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                     {creditCards.length === 0 && loans.length === 0 && (
                         <EmptyState
                             icon={<CardIcon />}
@@ -394,11 +505,12 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                                 onPay={(c) => setPayingCard(c)}
                                 onDelete={(id) => handleDelete(id, 'CARD')}
                                 onEdit={() => openEditCard(card)}
+                                onHistory={() => openCardHistory(card)}
                             />
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
 
             {isWizardOpen && (
                 <DebtWizard
@@ -459,6 +571,16 @@ export default function DebtsTab({ creditCards, loans, accounts, profileId, prof
                         toast.success("Pago registrado");
                     }}
                     onClose={() => setPayingCard(null)}
+                />
+            )}
+
+            {historyModal && (
+                <DebtHistoryModal
+                    nombre={historyModal.nombre}
+                    pagos={historyPagos}
+                    cargando={loadingHistory}
+                    onClose={() => { setHistoryModal(null); setHistoryPagos([]); }}
+                    onEliminarPago={handleEliminarPago}
                 />
             )}
 

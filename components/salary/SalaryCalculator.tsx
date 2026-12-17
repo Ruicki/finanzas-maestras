@@ -9,6 +9,8 @@ type Account = ProfileWithData['accounts'][number];
 import { useRouter } from 'next/navigation';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { formatDateOnly } from '@/lib/dates';
+import { formatMoney } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 interface FormData {
     grossVal: number;
@@ -128,7 +130,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
         } catch (error) {
             console.error(error);
-            toast.error('Hubo un error al guardar el cálculo');
+            toast.error(mensajeDeError(error, 'No se pudo guardar el salario'));
         } finally {
             setLoading(false);
         }
@@ -160,12 +162,12 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
             <div className="space-y-6">
                 {/* ENTRADA EMPRESA */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Empresa o Entidad
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🏢</span>
-                        <input
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏢</span>
+                        <input aria-label="Empresa o Entidad"
                             type="text"
                             name="company"
                             value={form.company}
@@ -178,12 +180,12 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                 {/* ENTRADA SALARIO */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Salario {frequency === 'monthly' ? 'Mensual' : 'Quincenal'}
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">$</span>
-                        <SmartMoneyInput
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
+                        <SmartMoneyInput aria-label="Salario"
                             value={form.grossVal || ''}
                             onMoneyChange={(val) => setForm(prev => ({ ...prev, grossVal: parseFloat(val) || 0 }))}
                             className="w-full pl-12 pr-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 focus:bg-white dark:focus:bg-zinc-800 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none font-medium text-lg text-zinc-900 dark:text-gray-100 placeholder-zinc-400 dark:placeholder-zinc-500"
@@ -195,12 +197,12 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                 {/* ENTRADA BONOS */}
                 <div className="flex flex-col md:flex-row gap-4">
                     <div className="relative group/input flex-1">
-                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                             Bonos / Extras
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">$</span>
-                            <SmartMoneyInput
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">$</span>
+                            <SmartMoneyInput aria-label="Bonos / Extras"
                                 value={form.bonus || ''}
                                 onMoneyChange={(val) => setForm(prev => ({ ...prev, bonus: parseFloat(val) || 0 }))}
                                 className="w-full pl-12 pr-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 focus:bg-white dark:focus:bg-zinc-800 focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 transition-all outline-none font-medium text-lg text-zinc-900 dark:text-gray-100 placeholder-zinc-400 dark:placeholder-zinc-500"
@@ -211,13 +213,13 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                     {/* ENTRADA DÍAS FALTADOS */}
                     <div className="relative group/input flex-1">
-                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-red-400 transition-colors">
+                        <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-red-400 transition-colors">
                             Días Faltados
                         </label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">📅</span>
-                            <input
-                                type="number"
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">📅</span>
+                            <input aria-label="Días Faltados"
+                                type="number" inputMode="numeric"
                                 name="absentDays"
                                 value={form.absentDays || ''}
                                 onChange={handleChange}
@@ -230,12 +232,12 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                 {/* ENTRADA FECHA DE PAGO */}
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Fecha de Pago
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🗓️</span>
-                        <input
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🗓️</span>
+                        <input aria-label="Fecha de Pago"
                             type="date"
                             name="paymentDate"
                             value={mounted ? form.paymentDate : ''}
@@ -246,12 +248,12 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                 </div>
 
                 <div className="relative group/input">
-                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-500 dark:text-zinc-400 group-hover/input:text-cyan-500 transition-colors">
+                    <label className="block text-sm font-bold uppercase tracking-wider mb-2 text-zinc-600 dark:text-zinc-300 group-hover/input:text-cyan-500 transition-colors">
                         Cuenta de Depósito <span className="text-red-400 normal-case">*Requerida para guardar</span>
                     </label>
                     <div className="relative">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 font-semibold text-lg">🏦</span>
-                        <select
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-500 font-semibold text-lg">🏦</span>
+                        <select aria-label="Cuenta de depósito"
                             name="accountId"
                             value={form.accountId}
                             onChange={handleChange}
@@ -301,14 +303,14 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             {/* Salario Bruto */}
                             <div className="flex justify-between text-zinc-900 dark:text-zinc-100 font-semibold">
                                 <span>Salario Bruto</span>
-                                <span>${result.gross.toFixed(2)}</span>
+                                <span>{formatMoney(result.gross)}</span>
                             </div>
 
                             {/* Ausencias (solo si > 0) */}
                             {result.absentDays > 0 && (
-                                <div className="flex justify-between text-red-500 dark:text-red-400 pl-4">
+                                <div className="flex justify-between text-red-700 dark:text-red-400 pl-4">
                                     <span>- Ausencias ({result.absentDays} día{result.absentDays > 1 ? 's' : ''})</span>
-                                    <span>-${(result.gross - result.grossAfterAbsence).toFixed(2)}</span>
+                                    <span>-{formatMoney(result.gross - result.grossAfterAbsence)}</span>
                                 </div>
                             )}
 
@@ -316,22 +318,22 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             {result.absentDays > 0 && (
                                 <div className="flex justify-between text-zinc-700 dark:text-zinc-300 border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-2 font-semibold">
                                     <span>= Base para cálculo</span>
-                                    <span>${result.grossAfterAbsence.toFixed(2)}</span>
+                                    <span>{formatMoney(result.grossAfterAbsence)}</span>
                                 </div>
                             )}
 
                             <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
 
                             {/* Seguro Social */}
-                            <div className="flex justify-between text-red-600 dark:text-red-400">
+                            <div className="flex justify-between text-red-700 dark:text-red-400">
                                 <span>Seguro Social (9.75%)</span>
-                                <span>-${result.socialSec.toFixed(2)}</span>
+                                <span>-{formatMoney(result.socialSec)}</span>
                             </div>
 
                             {/* Seguro Educativo */}
-                            <div className="flex justify-between text-red-600 dark:text-red-400">
+                            <div className="flex justify-between text-red-700 dark:text-red-400">
                                 <span>Seguro Educativo (1.25%)</span>
-                                <span>-${result.eduIns.toFixed(2)}</span>
+                                <span>-{formatMoney(result.eduIns)}</span>
                             </div>
 
                             {/* ISR - solo aparece si aplica */}
@@ -343,19 +345,19 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                     >
                                         <span className="flex items-center gap-1.5">
                                             ISR ({(result.isrRateUsed * 100).toFixed(0)}%)
-                                            <span className="text-xs text-zinc-400 dark:text-zinc-500">ⓘ</span>
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-500">ⓘ</span>
                                         </span>
-                                        <span>-${result.incomeTax.toFixed(2)}</span>
+                                        <span>-{formatMoney(result.incomeTax)}</span>
                                     </button>
                                     {tooltip === 'isr' && (
                                         <div className="mt-2 p-3 bg-zinc-200 dark:bg-zinc-800 rounded-xl text-xs space-y-1.5 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
                                             <div className="flex justify-between">
                                                 <span>Salario mensual</span>
-                                                <span>${result.grossAfterAbsence.toFixed(2)}</span>
+                                                <span>{formatMoney(result.grossAfterAbsence)}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span>× 13 (con décimo)</span>
-                                                <span>${(result.grossAfterAbsence * 13).toFixed(2)}</span>
+                                                <span>{formatMoney(result.grossAfterAbsence * 13)}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span>- Exención</span>
@@ -363,15 +365,15 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                             </div>
                                             <div className="flex justify-between font-semibold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1">
                                                 <span>= Base imponible</span>
-                                                <span>${result.annualISRBase.toFixed(2)}</span>
+                                                <span>{formatMoney(result.annualISRBase)}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span>× Tasa {(result.isrRateUsed * 100).toFixed(0)}%</span>
-                                                <span>${result.annualISRTax.toFixed(2)}/año</span>
+                                                <span>{formatMoney(result.annualISRTax)}/año</span>
                                             </div>
-                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-red-600 dark:text-red-400">
+                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-red-700 dark:text-red-400">
                                                 <span>= ISR mensual</span>
-                                                <span>${result.incomeTax.toFixed(2)}</span>
+                                                <span>{formatMoney(result.incomeTax)}</span>
                                             </div>
                                         </div>
                                     )}
@@ -382,9 +384,9 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
 
                             {/* Bonos */}
                             {result.bonus > 0 && (
-                                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                                     <span>+ Bonos</span>
-                                    <span>+${result.bonus.toFixed(2)}</span>
+                                    <span>+{formatMoney(result.bonus)}</span>
                                 </div>
                             )}
 
@@ -393,27 +395,27 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                 <div className="relative">
                                     <button
                                         onClick={() => setTooltip(tooltip === 'decimo' ? null : 'decimo')}
-                                        className="w-full flex justify-between text-yellow-600 dark:text-yellow-400 font-bold hover:bg-yellow-500/5 rounded-lg px-1 -mx-1 py-1 transition-colors text-left"
+                                        className="w-full flex justify-between text-amber-700 dark:text-amber-400 font-bold hover:bg-yellow-500/5 rounded-lg px-1 -mx-1 py-1 transition-colors text-left"
                                     >
                                         <span className="flex items-center gap-1.5">
                                             + Décimo Tercer Mes 🎁
-                                            <span className="text-xs text-zinc-400 dark:text-zinc-500">ⓘ</span>
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-500">ⓘ</span>
                                         </span>
-                                        <span>+${result.decimo.toFixed(2)}</span>
+                                        <span>+{formatMoney(result.decimo)}</span>
                                     </button>
                                     {tooltip === 'decimo' && (
                                         <div className="mt-2 p-3 bg-zinc-200 dark:bg-zinc-800 rounded-xl text-xs space-y-1.5 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
                                             <div className="flex justify-between">
                                                 <span>Salario mensual ÷ 3</span>
-                                                <span>${result.decimoGross.toFixed(2)}</span>
+                                                <span>{formatMoney(result.decimoGross)}</span>
                                             </div>
                                             <div className="flex justify-between">
                                                 <span>- Seguro Social (7.25%)</span>
-                                                <span>-${(result.decimoGross * 0.0725).toFixed(2)}</span>
+                                                <span>-{formatMoney(result.decimoGross * 0.0725)}</span>
                                             </div>
-                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-yellow-600 dark:text-yellow-400">
+                                            <div className="flex justify-between font-bold border-t border-dashed border-zinc-300 dark:border-zinc-600 pt-1 text-amber-700 dark:text-amber-400">
                                                 <span>= Décimo neto</span>
-                                                <span>${result.decimo.toFixed(2)}</span>
+                                                <span>{formatMoney(result.decimo)}</span>
                                             </div>
                                         </div>
                                     )}
@@ -425,7 +427,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             {/* Total Deducciones */}
                             <div className="flex justify-between text-red-800 dark:text-red-300 font-bold">
                                 <span>TOTAL DEDUCCIONES</span>
-                                <span>-${(result.socialSec + result.eduIns + result.incomeTax).toFixed(2)}</span>
+                                <span>-{formatMoney(result.socialSec + result.eduIns + result.incomeTax)}</span>
                             </div>
 
                             <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
@@ -433,7 +435,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                             {/* Neto */}
                             <div className="flex justify-between text-lg font-black text-emerald-700 dark:text-emerald-400">
                                 <span>= NETO RECIBIDO</span>
-                                <span>${result.net.toFixed(2)}</span>
+                                <span>{formatMoney(result.net)}</span>
                             </div>
                         </div>
 
@@ -443,7 +445,7 @@ export default function SalaryCalculator({ onSave, profileId, accounts, isEmbedd
                                 Disponible en Mano
                             </p>
                             <p className="text-4xl md:text-6xl font-black text-orange-600 dark:text-orange-400 tracking-tighter">
-                                ${result.net.toFixed(2)}
+                                {formatMoney(result.net)}
                             </p>
 
                             {result.isDecimoIncluded && (

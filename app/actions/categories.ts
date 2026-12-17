@@ -1,10 +1,13 @@
 'use server';
 
 import { prisma } from "@/lib/prisma";
-import { Category } from "@prisma/client";
+import { serializeCategory } from "./budget/serializers";
+import { assertMontoNoNegativo } from "@/lib/montos";
 import { revalidatePath } from "next/cache";
 import { requireOwnership } from "@/lib/auth-utils";
 import { CATEGORIAS_POR_DEFECTO } from "@/lib/perfil-nuevo";
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 export async function initializeDefaultCategories(profileId: number) {
     await requireOwnership(profileId);
@@ -27,11 +30,6 @@ export async function initializeDefaultCategories(profileId: number) {
     revalidatePath('/');
 }
 
-// Helper para serializar categorías
-const serializeCategory = (cat: Category) => ({
-    ...cat,
-    monthlyLimit: cat.monthlyLimit ? Number(cat.monthlyLimit) : null
-});
 
 export async function getCategories(profileId: number) {
     await requireOwnership(profileId);
@@ -55,6 +53,8 @@ export async function getCategories(profileId: number) {
 export async function createCategory(
     profileId: number, name: string, icon: string, color: string, type: string,
 ) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
+    for (const [v, c] of [[icon, 'El icono'], [color, 'El color'], [type, 'El tipo']] as const) assertLargoMaximo(v, c, LARGO.corto);
     await requireOwnership(profileId);
     const category = await prisma.category.create({
         data: {
@@ -72,8 +72,10 @@ export async function createCategory(
 export async function updateCategory(
     id: number, name: string, icon: string, color: string, type: string,
 ) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
+    for (const [v, c] of [[icon, 'El icono'], [color, 'El color'], [type, 'El tipo']] as const) assertLargoMaximo(v, c, LARGO.corto);
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     // `Expense.category` guarda el nombre como texto además de la relación.
@@ -108,7 +110,7 @@ export async function updateCategory(
 
 export async function deleteCategory(id: number) {
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     await prisma.expense.updateMany({
@@ -121,8 +123,9 @@ export async function deleteCategory(id: number) {
 }
 
 export async function updateCategoryLimit(id: number, limit: number | null) {
+    if (limit !== null) assertMontoNoNegativo(limit, 'El límite no puede ser negativo');
     const existing = await prisma.category.findUnique({ where: { id } });
-    if (!existing) throw new Error('Categoría no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(existing.profileId);
 
     await prisma.category.update({

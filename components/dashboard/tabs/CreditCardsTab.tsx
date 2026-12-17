@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ProfileWithData } from '@/types';
+import { formatMoney } from '@/lib/utils';
 import { deleteCreditCard, payCreditCard, updateCreditCardDetails } from '@/app/actions/budget';
 import { toast } from 'sonner';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
@@ -11,6 +12,7 @@ import UltimateCreditCard from '@/components/cards/UltimateCreditCard';
 import CreditCardWizard from '@/components/shared/CreditCardWizard';
 import PaymentModal from '@/components/shared/PaymentModal';
 import { createCreditCard } from '@/app/actions/budget';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type CreditCard = ProfileWithData['creditCards'][number];
 type Account = ProfileWithData['accounts'][number];
@@ -55,7 +57,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                 onUpdate();
                 toast.success("Tarjeta eliminada");
             } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Error eliminando tarjeta");
+                toast.error(mensajeDeError(error, "Error eliminando tarjeta"));
             }
         });
     }
@@ -74,29 +76,29 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <TrendingDownIcon size={14} className="text-red-500" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Deuda Total</span>
+                        <TrendingDownIcon size={14} className="text-red-700 dark:text-red-400" />
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Deuda Total</span>
                     </div>
-                    <p className="text-xl font-black text-red-500">${totalDebt.toFixed(2)}</p>
+                    <p className="text-xl font-black text-red-700 dark:text-red-400">{formatMoney(totalDebt)}</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
                         <CreditCardIcon size={14} className="text-blue-500" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Disponible</span>
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Disponible</span>
                     </div>
-                    <p className="text-xl font-black text-blue-500">${totalAvailable.toFixed(2)}</p>
+                    <p className="text-xl font-black text-blue-500">{formatMoney(totalAvailable)}</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <BadgePercentIcon size={14} className="text-amber-500" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Utilización</span>
+                        <BadgePercentIcon size={14} className="text-amber-700 dark:text-amber-400" />
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Utilización</span>
                     </div>
-                    <p className={`text-xl font-black ${avgUtilization > 75 ? 'text-red-500' : avgUtilization > 30 ? 'text-amber-500' : 'text-emerald-500'}`}>{avgUtilization.toFixed(0)}%</p>
+                    <p className={`text-xl font-black ${avgUtilization > 75 ? 'text-red-700 dark:text-red-400' : avgUtilization > 30 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{avgUtilization.toFixed(0)}%</p>
                 </div>
                 <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
                     <div className="flex items-center gap-2 mb-2">
-                        <CreditCardIcon size={14} className="text-zinc-400" />
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">Tarjetas</span>
+                        <CreditCardIcon size={14} className="text-zinc-500" />
+                        <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tarjetas</span>
                     </div>
                     <p className="text-xl font-black text-zinc-900 dark:text-white">{creditCards.length}</p>
                 </div>
@@ -106,7 +108,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
             <div className="flex flex-col md:flex-row justify-between items-end gap-4 mb-2">
                 <div>
                     <h3 className="text-xl md:text-2xl font-bold text-zinc-800 dark:text-zinc-100 mb-1">Tus Tarjetas</h3>
-                    <p className="text-zinc-500 text-sm">Gestiona tus límites y fechas de corte.</p>
+                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Gestiona tus límites y fechas de corte.</p>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -168,7 +170,7 @@ export default function CreditCardsTab({ creditCards, accounts, profileId, profi
                     <div className="col-span-1 md:col-span-2 text-center py-20 text-zinc-600 bg-zinc-100 dark:bg-zinc-900/20 rounded-4xl border border-dashed border-zinc-200 dark:border-zinc-800">
                         <p className="text-4xl mb-4">💳</p>
                         <p className="text-xl font-bold text-zinc-900 dark:text-white">Sin tarjetas registradas</p>
-                        <p className="text-sm mt-2 text-zinc-500">Agrega tus tarjetas para visualizar deudas y fechas de corte.</p>
+                        <p className="text-sm mt-2 text-zinc-600 dark:text-zinc-300">Agrega tus tarjetas para visualizar deudas y fechas de corte.</p>
                         <button
                             onClick={() => setShowWizard(true)}
                             className="mt-6 px-6 py-3 bg-indigo-600 dark:bg-white text-white dark:text-zinc-900 rounded-xl font-bold hover:scale-105 transition-transform"

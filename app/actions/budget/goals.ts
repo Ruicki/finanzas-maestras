@@ -1,10 +1,15 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { Goal } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum, toNumOrNull } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
+import { errorDeFechaDeMovimiento, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { decrementAccountBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── GOALS ─────────────────────────────────────────────────────────────────
 
@@ -34,12 +39,29 @@ function serializeGoal<T extends Goal>(goal: T) {
     };
 }
 
+function validarFechaLimite(deadline: Date | string | null | undefined) {
+    const error = errorDeFechaDeMovimiento(deadline);
+    if (error) throw new ErrorDeUsuario(error.replace('La fecha', 'La fecha límite'));
+}
+
+function validarMontosDeMeta(data: Partial<CreateGoalInput>) {
+    if (data.targetAmount !== undefined) assertMontoPositivo(data.targetAmount, 'El objetivo de la meta debe ser mayor a cero');
+    // currentAmount crea la cuenta de ahorro con ese saldo: negativo dejaría
+    // una cuenta en rojo que no salió de ningún lado.
+    if (data.currentAmount !== undefined) assertMontoNoNegativo(data.currentAmount, 'Lo ahorrado no puede ser negativo');
+    assertOpcionalEnRango(data.contributionAmount, 0, MONTO_MAXIMO, 'El aporte no puede ser negativo');
+}
+
 export async function createGoal(data: CreateGoalInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.notes, 'Las notas', LARGO.notas);
     await requireOwnership(data.profileId);
+    validarMontosDeMeta(data);
+    validarFechaLimite(data.deadline);
     const initialAmount = data.currentAmount ?? 0;
 
     if (data.sourceAccountId && data.destinationAccountId && data.sourceAccountId === data.destinationAccountId) {
-        throw new Error('La cuenta de origen y destino no pueden ser la misma');
+        throw new ErrorDeUsuario('La cuenta de origen y destino no pueden ser la misma');
     }
 
     const goal = await prisma.$transaction(async (tx) => {
@@ -48,13 +70,13 @@ export async function createGoal(data: CreateGoalInput) {
         // real de otro usuario al confirmar/retirar/reclamar esta meta.
         if (data.sourceAccountId) {
             const sourceAccount = await tx.account.findUnique({ where: { id: data.sourceAccountId } });
-            if (!sourceAccount) throw new Error('Cuenta origen no encontrada');
-            if (sourceAccount.profileId !== data.profileId) throw new Error('La cuenta origen no pertenece a este perfil');
+            if (!sourceAccount) throw new ErrorDeUsuario('Cuenta origen no encontrada');
+            if (sourceAccount.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta origen no pertenece a este perfil');
         }
         if (data.destinationAccountId) {
             const destAccount = await tx.account.findUnique({ where: { id: data.destinationAccountId } });
-            if (!destAccount) throw new Error('Cuenta destino no encontrada');
-            if (destAccount.profileId !== data.profileId) throw new Error('La cuenta destino no pertenece a este perfil');
+            if (!destAccount) throw new ErrorDeUsuario('Cuenta destino no encontrada');
+            if (destAccount.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta destino no pertenece a este perfil');
         }
 
         // Toda meta debe estar respaldada por una cuenta real (para que el dinero
@@ -99,24 +121,28 @@ export async function createGoal(data: CreateGoalInput) {
 }
 
 export async function updateGoal(id: number, data: Partial<CreateGoalInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.notes, 'Las notas', LARGO.notas);
     const existing = await prisma.goal.findUnique({ where: { id } });
-    if (!existing) throw new Error('Meta no encontrada');
+    if (!existing) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(existing.profileId);
+    validarMontosDeMeta(data);
+    validarFechaLimite(data.deadline);
 
     const newSourceId = data.sourceAccountId !== undefined ? data.sourceAccountId : existing.sourceAccountId;
     const newDestId = data.destinationAccountId !== undefined ? data.destinationAccountId : existing.destinationAccountId;
     if (newSourceId && newDestId && newSourceId === newDestId) {
-        throw new Error('La cuenta de origen y destino no pueden ser la misma');
+        throw new ErrorDeUsuario('La cuenta de origen y destino no pueden ser la misma');
     }
     if (data.sourceAccountId !== undefined && data.sourceAccountId !== null) {
         const sourceAccount = await prisma.account.findUnique({ where: { id: data.sourceAccountId } });
-        if (!sourceAccount) throw new Error('Cuenta origen no encontrada');
-        if (sourceAccount.profileId !== existing.profileId) throw new Error('La cuenta origen no pertenece a este perfil');
+        if (!sourceAccount) throw new ErrorDeUsuario('Cuenta origen no encontrada');
+        if (sourceAccount.profileId !== existing.profileId) throw new ErrorDeUsuario('La cuenta origen no pertenece a este perfil');
     }
     if (data.destinationAccountId !== undefined && data.destinationAccountId !== null) {
         const destAccount = await prisma.account.findUnique({ where: { id: data.destinationAccountId } });
-        if (!destAccount) throw new Error('Cuenta destino no encontrada');
-        if (destAccount.profileId !== existing.profileId) throw new Error('La cuenta destino no pertenece a este perfil');
+        if (!destAccount) throw new ErrorDeUsuario('Cuenta destino no encontrada');
+        if (destAccount.profileId !== existing.profileId) throw new ErrorDeUsuario('La cuenta destino no pertenece a este perfil');
     }
 
     const goal = await prisma.$transaction(async (tx) => {
@@ -187,7 +213,7 @@ export async function updateGoal(id: number, data: Partial<CreateGoalInput>) {
 
 export async function toggleGoalPaused(id: number): Promise<void> {
     const goal = await prisma.goal.findUnique({ where: { id } });
-    if (!goal) throw new Error('Meta no encontrada');
+    if (!goal) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(goal.profileId);
     await prisma.goal.update({
         where: { id },
@@ -198,10 +224,10 @@ export async function toggleGoalPaused(id: number): Promise<void> {
 
 export async function deleteGoal(id: number): Promise<void> {
     const goal = await prisma.goal.findUnique({ where: { id } });
-    if (!goal) throw new Error('Meta no encontrada');
+    if (!goal) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(goal.profileId);
     if (Number(goal.currentAmount) > 0) {
-        throw new Error('No se puede eliminar una meta con dinero. Usa deleteGoalWithReclaim para reclamar los fondos primero.');
+        throw new ErrorDeUsuario('No se puede eliminar una meta con dinero. Usa deleteGoalWithReclaim para reclamar los fondos primero.');
     }
     await prisma.goal.delete({ where: { id } });
     revalidatePath('/');
@@ -213,18 +239,18 @@ export async function deleteGoalWithReclaim(
 ): Promise<void> {
     await prisma.$transaction(async (tx) => {
         const goal = await tx.goal.findUnique({ where: { id } });
-        if (!goal) throw new Error('Meta no encontrada');
+        if (!goal) throw new ErrorDeUsuario('Meta no encontrada');
         await requireOwnership(goal.profileId);
 
         if (Number(goal.currentAmount) > 0) {
             const targetAccount = await tx.account.findUnique({ where: { id: targetAccountId } });
-            if (!targetAccount) throw new Error('Cuenta destino no encontrada.');
-            if (targetAccount.profileId !== goal.profileId) throw new Error('La cuenta destino no pertenece a este perfil.');
+            if (!targetAccount) throw new ErrorDeUsuario('Cuenta destino no encontrada.');
+            if (targetAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta destino no pertenece a este perfil.');
 
             if (goal.destinationAccountId) {
                 const savingsAccount = await tx.account.findUnique({ where: { id: goal.destinationAccountId } });
-                if (!savingsAccount) throw new Error('Cuenta de ahorro no encontrada.');
-                if (savingsAccount.profileId !== goal.profileId) throw new Error('La cuenta de ahorro no pertenece a este perfil.');
+                if (!savingsAccount) throw new ErrorDeUsuario('Cuenta de ahorro no encontrada.');
+                if (savingsAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta de ahorro no pertenece a este perfil.');
 
                 await tx.account.update({
                     where: { id: goal.destinationAccountId },
@@ -251,33 +277,33 @@ export async function handleGoalTransaction(
     note?: string,
 ) {
     const goal = await prisma.goal.findUnique({ where: { id: goalId } });
-    if (!goal) throw new Error('Meta no encontrada');
+    if (!goal) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(goal.profileId);
-    if (amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    assertMontoPositivo(amount);
 
     const updatedGoal = await prisma.$transaction(async (tx) => {
         if (type === 'DEPOSIT') {
             const sourceAccountId = accountId || goal.sourceAccountId;
-            if (!sourceAccountId) throw new Error('Se requiere una cuenta de origen.');
+            if (!sourceAccountId) throw new ErrorDeUsuario('Se requiere una cuenta de origen.');
 
             const sourceAccount = await tx.account.findUnique({ where: { id: sourceAccountId } });
-            if (!sourceAccount) throw new Error('Cuenta origen no encontrada.');
-            if (sourceAccount.profileId !== goal.profileId) throw new Error('La cuenta origen no pertenece a este perfil.');
-            if (Number(sourceAccount.balance) < amount) throw new Error('Fondos insuficientes.');
+            if (!sourceAccount) throw new ErrorDeUsuario('Cuenta origen no encontrada.');
+            if (sourceAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta origen no pertenece a este perfil.');
+            if (Number(sourceAccount.balance) < amount) throw new ErrorDeUsuario(mensajeSaldoInsuficiente(sourceAccount.name, Number(sourceAccount.balance)));
             if (sourceAccount.lockDate && new Date(sourceAccount.lockDate) > new Date()) {
-                throw new Error(`Cuenta bloqueada hasta ${sourceAccount.lockDate.toLocaleDateString()}`);
+                throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(sourceAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
             }
 
-            await tx.account.update({
-                where: { id: sourceAccountId },
-                data: { balance: { decrement: amount } },
-            });
+            // Resta condicionada (WHERE balance >= amount): la comprobación de
+            // arriba da el mensaje con el saldo, pero solo esta cierra la
+            // carrera de dos aportes a la vez.
+            await decrementAccountBalance(tx, sourceAccountId, amount, sourceAccount.name);
 
             const destAccountId = goal.destinationAccountId;
             if (destAccountId) {
                 const destAccount = await tx.account.findUnique({ where: { id: destAccountId } });
-                if (!destAccount) throw new Error('Cuenta de ahorro no encontrada.');
-                if (destAccount.profileId !== goal.profileId) throw new Error('La cuenta de ahorro no pertenece a este perfil.');
+                if (!destAccount) throw new ErrorDeUsuario('Cuenta de ahorro no encontrada.');
+                if (destAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta de ahorro no pertenece a este perfil.');
 
                 await tx.account.update({
                     where: { id: destAccountId },
@@ -286,31 +312,28 @@ export async function handleGoalTransaction(
             }
         } else {
             if (Number(goal.currentAmount) < amount)
-                throw new Error('No puedes retirar más de lo ahorrado.');
+                throw new ErrorDeUsuario('No puedes retirar más de lo ahorrado.');
 
             const destAccountId = accountId;
-            if (!destAccountId) throw new Error('Debes seleccionar una cuenta de destino.');
+            if (!destAccountId) throw new ErrorDeUsuario('Debes seleccionar una cuenta de destino.');
 
             const destAccount = await tx.account.findUnique({ where: { id: destAccountId } });
-            if (!destAccount) throw new Error('Cuenta destino no encontrada.');
-            if (destAccount.profileId !== goal.profileId) throw new Error('La cuenta destino no pertenece a este perfil.');
+            if (!destAccount) throw new ErrorDeUsuario('Cuenta destino no encontrada.');
+            if (destAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta destino no pertenece a este perfil.');
             if (destAccount.lockDate && new Date(destAccount.lockDate) > new Date()) {
-                throw new Error(`Cuenta bloqueada hasta ${destAccount.lockDate.toLocaleDateString()}`);
+                throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(destAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
             }
 
             if (goal.destinationAccountId) {
                 const savingsAccount = await tx.account.findUnique({ where: { id: goal.destinationAccountId } });
-                if (!savingsAccount) throw new Error('Cuenta de ahorro no encontrada.');
-                if (savingsAccount.profileId !== goal.profileId) throw new Error('La cuenta de ahorro no pertenece a este perfil.');
-                if (Number(savingsAccount.balance) < amount) throw new Error('Fondos insuficientes en la cuenta de ahorro.');
+                if (!savingsAccount) throw new ErrorDeUsuario('Cuenta de ahorro no encontrada.');
+                if (savingsAccount.profileId !== goal.profileId) throw new ErrorDeUsuario('La cuenta de ahorro no pertenece a este perfil.');
+                if (Number(savingsAccount.balance) < amount) throw new ErrorDeUsuario(mensajeSaldoInsuficiente(savingsAccount.name, Number(savingsAccount.balance)));
                 if (savingsAccount.lockDate && new Date(savingsAccount.lockDate) > new Date()) {
-                    throw new Error(`Cuenta de ahorro bloqueada hasta ${savingsAccount.lockDate.toLocaleDateString()}`);
+                    throw new ErrorDeUsuario(`Cuenta de ahorro bloqueada hasta ${formatEnTimezonaDeNegocio(savingsAccount.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
                 }
 
-                await tx.account.update({
-                    where: { id: goal.destinationAccountId },
-                    data: { balance: { decrement: amount } },
-                });
+                await decrementAccountBalance(tx, goal.destinationAccountId, amount, savingsAccount.name);
             }
 
             await tx.account.update({
@@ -330,15 +353,21 @@ export async function handleGoalTransaction(
             },
         });
 
-        const newAmount =
-            type === 'DEPOSIT'
-                ? Number(goal.currentAmount) + amount
-                : Number(goal.currentAmount) - amount;
-
-        return tx.goal.update({
-            where: { id: goalId },
-            data: { currentAmount: newAmount },
+        // Incremento/decremento en la base, no "lo leído ± monto": con el valor
+        // absoluto, dos aportes de $50 a la vez sobre $100 dejaban la meta en
+        // $150 mientras las cuentas movían $100.
+        if (type === 'DEPOSIT') {
+            return tx.goal.update({
+                where: { id: goalId },
+                data: { currentAmount: { increment: amount } },
+            });
+        }
+        const { count } = await tx.goal.updateMany({
+            where: { id: goalId, currentAmount: { gte: amount } },
+            data: { currentAmount: { decrement: amount } },
         });
+        if (count === 0) throw new ErrorDeUsuario('No puedes retirar más de lo ahorrado.');
+        return tx.goal.findUniqueOrThrow({ where: { id: goalId } });
     });
 
     revalidatePath('/');
@@ -347,7 +376,7 @@ export async function handleGoalTransaction(
 
 export async function getGoalTransactions(goalId: number) {
     const goal = await prisma.goal.findUnique({ where: { id: goalId } });
-    if (!goal) throw new Error('Meta no encontrada');
+    if (!goal) throw new ErrorDeUsuario('Meta no encontrada');
     await requireOwnership(goal.profileId);
 
     const transactions = await prisma.goalTransaction.findMany({

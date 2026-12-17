@@ -3,11 +3,13 @@
 import { prisma } from '@/lib/prisma';
 import { reportError } from '@/lib/logger';
 import { revalidatePath } from 'next/cache';
-import { logAction } from '../audit';
+import { registrarAuditoria } from '@/lib/auditoria';
 import { toNum, toNumOrNull, serializeCreditCard } from './serializers';
 import { requireAuth, requireOwnership } from '@/lib/auth-utils';
 import { COLOR_THEME_IDS, type ColorThemeId } from '@/lib/color-themes';
 import { datosInicialesDelPerfil } from '@/lib/perfil-nuevo';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── PROFILES ──────────────────────────────────────────────────────────────
 
@@ -16,7 +18,7 @@ import { datosInicialesDelPerfil } from '@/lib/perfil-nuevo';
 // leer los datos de otro perfil.
 export async function getProfiles() {
     const { role } = await requireAuth();
-    if (role !== 'ADMIN') throw new Error('Acceso denegado: solo administradores');
+    if (role !== 'ADMIN') throw new ErrorDeUsuario('Acceso denegado: solo administradores');
 
     const profiles = await prisma.profile.findMany({
         include: {
@@ -139,7 +141,7 @@ export async function getProfileById(id: number) {
 
 export async function getGlobalStats() {
     const auth = await requireAuth();
-    if (auth.role !== 'ADMIN') throw new Error('Acceso denegado: solo administradores');
+    if (auth.role !== 'ADMIN') throw new ErrorDeUsuario('Acceso denegado: solo administradores');
 
     const [profilesCount, totalMoney, totalDebt, totalExpenses] = await prisma.$transaction([
         prisma.profile.count(),
@@ -160,8 +162,9 @@ export async function getGlobalStats() {
 }
 
 export async function createProfile(name: string) {
+    assertLargoMaximo(name, 'El nombre', LARGO.nombre);
     const { role } = await requireAuth();
-    if (role !== 'ADMIN') throw new Error('Acceso denegado: solo administradores');
+    if (role !== 'ADMIN') throw new ErrorDeUsuario('Acceso denegado: solo administradores');
 
     // Mismo estado inicial que un registro normal: antes un perfil creado por
     // un administrador llegaba vacio y solo se completaba cuando su dueño
@@ -169,7 +172,7 @@ export async function createProfile(name: string) {
     const profile = await prisma.profile.create({
         data: { name, ...datosInicialesDelPerfil },
     });
-    await logAction('CREATE_PROFILE', `Nombre: ${name}`, profile.id);
+    await registrarAuditoria('CREATE_PROFILE', `Nombre: ${name}`, profile.id);
     revalidatePath('/');
 }
 
@@ -184,7 +187,7 @@ export async function updateColorTheme(profileId: number, theme: string): Promis
     await requireOwnership(profileId);
 
     if (!(COLOR_THEME_IDS as string[]).includes(theme)) {
-        throw new Error(`Tema de color desconocido: ${theme}`);
+        throw new ErrorDeUsuario(`Tema de color desconocido: ${theme}`);
     }
 
     await prisma.profile.update({
@@ -196,7 +199,7 @@ export async function updateColorTheme(profileId: number, theme: string): Promis
 
 export async function deleteProfile(id: number) {
     const { role } = await requireAuth();
-    if (role !== 'ADMIN') throw new Error('Acceso denegado: solo administradores');
+    if (role !== 'ADMIN') throw new ErrorDeUsuario('Acceso denegado: solo administradores');
 
     await prisma.$transaction(async (tx) => {
         // Nullificar FKs primero
@@ -232,7 +235,7 @@ export async function deleteProfile(id: number) {
 
         await tx.profile.delete({ where: { id } });
     });
-    await logAction('DELETE_PROFILE', `Perfil ID: ${id} eliminado`, id);
+    await registrarAuditoria('DELETE_PROFILE', `Perfil ID: ${id} eliminado`, id);
     revalidatePath('/');
 }
 
@@ -278,7 +281,8 @@ export async function resetProfileData(id: number) {
         });
         revalidatePath('/');
     } catch (error) {
+        if (error instanceof ErrorDeUsuario) throw error;
         reportError(error, { accion: 'resetear datos del perfil', profileId: id });
-        throw new Error('Error al resetear los datos del perfil');
+        throw new ErrorDeUsuario('Error al resetear los datos del perfil');
     }
 }

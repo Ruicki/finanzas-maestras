@@ -1,16 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import ModalShell from '@/components/ui/ModalShell';
+import { categoryChipClass } from '@/lib/category-colors';
 // import { Account, CreditCard, Category } from '@prisma/client';
 import { ProfileWithData } from '@/types';
 import { createExpense, updateExpense } from '@/app/actions/budget';
 import { getCategories } from '@/app/actions/categories';
 import { toast } from 'sonner';
-import { CreditCardIcon, WalletIcon, CalendarIcon, SaveIcon, XIcon } from '@animateicons/react/lucide';
+import { CreditCardIcon, WalletIcon, CalendarIcon, SaveIcon } from '@animateicons/react/lucide';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { parseDateOnly, formatDateOnly } from '@/lib/dates';
+import { formatMoney, formatMontoConSimbolo } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 type CreditCard = ProfileWithData['creditCards'][number];
@@ -172,7 +176,7 @@ export default function ExpenseWizard({
             // suscripción duplicada, etc.) se perdía detrás de un texto
             // genérico — reportado en vivo tras un caso de suscripciones
             // duplicadas donde el usuario necesitaba ver justo ese mensaje.
-            const mensaje = error instanceof Error ? error.message : "Hubo un error al guardar el gasto";
+            const mensaje = mensajeDeError(error, "Hubo un error al guardar el gasto");
             toast.error(mensaje);
         }
     };
@@ -182,19 +186,17 @@ export default function ExpenseWizard({
     // Pasos de Renderizado
     const renderStep1_Categories = () => (
         <div className="space-y-6">
-            <h2 className="text-2xl font-black text-center mb-2 text-zinc-900 dark:text-white">¿Qué estás pagando?</h2>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[60dvh] overflow-y-auto p-1">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-1">
                 {categories.filter(cat => cat.type !== 'SAVING').map(cat => (
                     <button
                         key={cat.id}
                         onClick={() => handleCategorySelect(cat.id)}
-                        className={`p-4 rounded-3xl border-2 border-zinc-100 dark:border-zinc-800 hover:border-purple-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-all group flex flex-col items-center gap-3`}
+                        className="min-h-24 p-4 rounded-3xl border border-zinc-200 dark:border-zinc-800 hover:border-indigo-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors group flex flex-col items-center justify-center gap-2.5"
                     >
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform bg-zinc-100 dark:bg-zinc-800 ${cat.color} bg-opacity-10`}>
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform ${categoryChipClass(cat.color)}`}>
                             <CategoryIcon iconName={cat.icon} size={24} />
                         </div>
-                        <span className="font-bold text-sm text-zinc-700 dark:text-zinc-300">{cat.name}</span>
+                        <span className="font-bold text-sm text-center text-zinc-800 dark:text-zinc-200 break-words">{cat.name}</span>
                     </button>
                 ))}
             </div>
@@ -213,17 +215,17 @@ export default function ExpenseWizard({
             <div className="flex items-center justify-between">
                 <button
                     onClick={() => setStep(1)}
-                    className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-bold text-sm px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                    className="inline-flex items-center gap-2 min-h-11 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-bold text-sm px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                 >
                     ← Volver
                 </button>
-                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full mr-12">
+                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full min-w-0">
                     {(() => {
                         const cat = categories.find(c => c.id === categoryId);
                         if (!cat) return null;
                         return (
                             <>
-                                <span className={cat.color}><CategoryIcon iconName={cat.icon} size={24} /></span>
+                                <span className={cat.color}><CategoryIcon iconName={cat.icon} size={18} /></span>
                                 <span className="text-sm font-bold text-zinc-700 dark:text-zinc-300">{cat.name}</span>
                             </>
                         );
@@ -241,9 +243,9 @@ export default function ExpenseWizard({
 
             {/* Input Principal */}
             <div className="text-center space-y-4">
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400">Monto del Gasto</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">Monto del Gasto</label>
                 <div className="relative inline-block w-full max-w-[280px]">
-                    <SmartMoneyInput
+                    <SmartMoneyInput aria-label="Monto del gasto"
                         value={amount}
                         onMoneyChange={setAmount}
                         autoFocus
@@ -258,10 +260,10 @@ export default function ExpenseWizard({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-4">
                     <div className="relative">
-                        <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Descripción</label>
-                        <input
+                        <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Descripción</label>
+                        <input aria-label="Descripción"
                             type="text"
-                            value={name}
+                            value={name} maxLength={200}
                             onChange={e => { setName(e.target.value); setShowSuggestions(true); }}
                             onFocus={() => setShowSuggestions(true)}
                             onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
@@ -277,7 +279,7 @@ export default function ExpenseWizard({
                                         onMouseDown={() => { setName(suggestion); setShowSuggestions(false); }}
                                         className="w-full text-left px-4 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-colors flex items-center gap-2"
                                     >
-                                        <span className="text-zinc-400">↩</span> {suggestion}
+                                        <span className="text-zinc-600 dark:text-zinc-300">↩</span> {suggestion}
                                     </button>
                                 ))}
                             </div>
@@ -288,18 +290,18 @@ export default function ExpenseWizard({
                 <div className="space-y-4">
                     {/* Selector de Método de Pago */}
                     <div>
-                        <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Método de Pago</label>
+                        <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Método de Pago</label>
                         <div className="flex bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl">
                             <button
                                 onClick={() => setPaymentMethod('CASH')}
-                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CASH' ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-400 hover:text-zinc-600'}`}
+                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CASH' ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-600'}`}
                             >
                                 <WalletIcon className="w-4 h-4" />
                                 Efectivo/Débito
                             </button>
                             <button
                                 onClick={() => setPaymentMethod('CREDIT')}
-                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CREDIT' ? 'bg-white dark:bg-zinc-800 shadow-sm text-purple-600 dark:text-purple-400' : 'text-zinc-400 hover:text-zinc-600'}`}
+                                className={`flex-1 py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition-all ${paymentMethod === 'CREDIT' ? 'bg-white dark:bg-zinc-800 shadow-sm text-purple-600 dark:text-purple-400' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-600'}`}
                             >
                                 <CreditCardIcon className="w-4 h-4" />
                                 Crédito
@@ -311,29 +313,29 @@ export default function ExpenseWizard({
                     <div>
                         {paymentMethod === 'CASH' ? (
                             <div className="animate-in fade-in slide-in-from-right-4">
-                                <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Cuenta de Origen</label>
-                                <select
+                                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Cuenta de Origen</label>
+                                <select aria-label="Cuenta de Origen"
                                     value={accountId}
                                     onChange={e => setAccountId(e.target.value)}
                                     className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-emerald-500/50 appearance-none text-zinc-800 dark:text-zinc-200 transition-all"
                                 >
                                     <option value="" disabled>Seleccionar Cuenta...</option>
                                     {accounts.filter(acc => acc.purpose !== 'SAVINGS').map(acc => (
-                                        <option key={acc.id} value={acc.id}>{acc.name} ({acc.symbol || '$'}{acc.balance.toFixed(2)})</option>
+                                        <option key={acc.id} value={acc.id}>{acc.name} ({formatMontoConSimbolo(acc.balance, acc.symbol)})</option>
                                     ))}
                                 </select>
                             </div>
                         ) : (
                             <div className="animate-in fade-in slide-in-from-right-4">
-                                <label className="block text-xs font-bold text-zinc-500 uppercase mb-2 pl-1">Tarjeta de Crédito</label>
-                                <select
+                                <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2 pl-1">Tarjeta de Crédito</label>
+                                <select aria-label="Tarjeta de Crédito"
                                     value={cardId}
                                     onChange={e => setCardId(e.target.value)}
                                     className="w-full bg-zinc-50 dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 rounded-2xl px-5 py-4 font-bold outline-none focus:ring-2 ring-purple-500/50 appearance-none text-zinc-800 dark:text-zinc-200 transition-all"
                                 >
                                     <option value="" disabled>Seleccionar Tarjeta...</option>
                                     {creditCards.map(card => (
-                                        <option key={card.id} value={card.id}>{card.name} (Disp: ${(card.limit - card.balance - (card.balance * ((card.insuranceRate || 0.25) / 100))).toFixed(2)})</option>
+                                        <option key={card.id} value={card.id}>{card.name} (Disp: {formatMoney(card.limit - card.balance - (card.balance * ((card.insuranceRate || 0.25) / 100)))})</option>
                                     ))}
                                 </select>
                             </div>
@@ -345,11 +347,11 @@ export default function ExpenseWizard({
             {/* Fecha y Recurrencia - Sección destacada */}
             <div className="bg-zinc-50 dark:bg-zinc-900 rounded-3xl p-5 border border-zinc-100 dark:border-zinc-800 space-y-4">
                 <div>
-                    <label className="flex items-center gap-2 text-xs font-bold text-zinc-500 uppercase mb-3 pl-1">
+                    <label className="flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-3 pl-1">
                         <CalendarIcon className="w-4 h-4" />
                         Fecha del Gasto
                     </label>
-                    <input
+                    <input aria-label="Fecha del Gasto"
                         type="date"
                         value={date}
                         onChange={e => setDate(e.target.value)}
@@ -361,9 +363,13 @@ export default function ExpenseWizard({
                     <div className="flex items-center justify-between bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-5 py-4">
                         <div className="flex flex-col">
                             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Gasto recurrente</span>
-                            <span className="text-xs text-zinc-400">Se repite automáticamente</span>
+                            <span className="text-xs text-zinc-600 dark:text-zinc-300">Se repite automáticamente</span>
                         </div>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isRecurring}
+                            aria-label="Gasto recurrente"
                             onClick={() => setIsRecurring(!isRecurring)}
                             className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${isRecurring ? 'bg-purple-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                         >
@@ -376,9 +382,13 @@ export default function ExpenseWizard({
                     <div className="flex items-center justify-between bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-500/30 rounded-2xl px-5 py-4">
                         <div className="flex flex-col pr-4">
                             <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Es una proyección</span>
-                            <span className="text-xs text-zinc-400">Aún no ha pasado: no descuenta el saldo hasta que lo confirmes.</span>
+                            <span className="text-xs text-zinc-600 dark:text-zinc-300">Aún no ha pasado: no descuenta el saldo hasta que lo confirmes.</span>
                         </div>
                         <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isProjected}
+                            aria-label="Es una proyección"
                             onClick={() => setIsProjected(!isProjected)}
                             className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${isProjected ? 'bg-amber-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                         >
@@ -412,12 +422,15 @@ export default function ExpenseWizard({
                         <div className="flex items-center justify-between mt-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3">
                             <div className="flex flex-col pr-3">
                                 <span className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Cobro automático</span>
-                                <span className="text-xs text-zinc-400">
+                                <span className="text-xs text-zinc-600 dark:text-zinc-300">
                                     {autoCharge ? 'Se descuenta solo el día de cobro (débito directo).' : 'No se descuenta sola: se descuenta cuando tú marques "Pagado" en Suscripciones.'}
                                 </span>
                             </div>
                             <button
                                 type="button"
+                                role="switch"
+                                aria-checked={autoCharge}
+                                aria-label="Cobro automático"
                                 onClick={() => setAutoCharge(!autoCharge)}
                                 className={`w-14 h-8 rounded-full transition-colors relative shrink-0 ${autoCharge ? 'bg-purple-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                             >
@@ -426,11 +439,11 @@ export default function ExpenseWizard({
                         </div>
 
                         <div className="mt-4">
-                            <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">
+                            <label className="block text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase mb-2">
                                 Días de gracia (opcional)
                             </label>
-                            <input
-                                type="number"
+                            <input aria-label="Días de gracia (opcional)"
+                                type="number" inputMode="numeric"
                                 min={0}
                                 max={60}
                                 value={graceDays}
@@ -438,7 +451,7 @@ export default function ExpenseWizard({
                                 placeholder="Ej. 16 (ej. factura de datos: cobra el 22, pagas hasta el 7-9)"
                                 className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:ring-2 ring-purple-500/50 transition-all"
                             />
-                            <p className="text-[11px] text-zinc-400 mt-1.5">
+                            <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-1.5">
                                 Días extra para pagar sin que se marque como vencido. Déjalo vacío si se cobra directo (ej. Netflix).
                             </p>
                         </div>
@@ -459,18 +472,13 @@ export default function ExpenseWizard({
     );
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 md:top-6 md:right-6 p-2 bg-zinc-100 dark:bg-zinc-900 rounded-full text-zinc-400 hover:text-red-500 transition-colors z-10"
-                >
-                    <XIcon className="w-6 h-6" />
-                </button>
-
-                {step === 1 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep1_Categories()}</div>}
-                {step === 2 && <div className="p-6 md:p-8 overflow-y-auto flex-1">{renderStep2_Details()}</div>}
-            </div>
-        </div>
+        <ModalShell
+            onClose={onClose}
+            title={step === 1 ? '¿Qué estás pagando?' : (isEditing ? 'Editar gasto' : 'Nuevo gasto')}
+            maxWidthClass="sm:max-w-2xl"
+        >
+            {step === 1 && renderStep1_Categories()}
+            {step === 2 && renderStep2_Details()}
+        </ModalShell>
     );
 }

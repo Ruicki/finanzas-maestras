@@ -1,4 +1,4 @@
-import { parseDateOnly, formatDateOnly, businessMonthKey, clampDayToMonth, addMonthsClamped } from '../lib/dates';
+import { parseDateOnly, formatDateOnly, businessMonthKey, clampDayToMonth, addMonthsClamped, formatEnTimezonaDeNegocio } from '../lib/dates';
 
 describe('parseDateOnly / formatDateOnly (round trip de <input type="date">)', () => {
     it('un string YYYY-MM-DD siempre vuelve al mismo dia, sin importar la timezone de quien lo lea', () => {
@@ -39,6 +39,29 @@ describe('businessMonthKey', () => {
     });
 });
 
+describe('formatEnTimezonaDeNegocio', () => {
+    it('muestra el dia de Panama, no el de UTC, cerca de medianoche', () => {
+        // 19 oct 11:30pm Panama (UTC-5) = 20 oct 04:30 UTC. Un
+        // toLocaleDateString() crudo en un servidor que corre en UTC (Vercel)
+        // mostraria "20" — el mismo bug que hizo que un gasto apareciera en un
+        // dia en Cuentas y pareciera faltar en Gastos.
+        const lateNightInPanama = new Date('2026-10-20T04:30:00.000Z');
+        expect(formatEnTimezonaDeNegocio(lateNightInPanama, { day: 'numeric', month: 'short' }))
+            .toBe('19 oct');
+    });
+
+    it('conserva hora y minuto en la timezone de negocio', () => {
+        const d = new Date('2026-10-17T12:03:00.000Z'); // 07:03am en Panama
+        expect(formatEnTimezonaDeNegocio(d, { hour: '2-digit', minute: '2-digit', hour12: false }))
+            .toBe('07:03');
+    });
+
+    it('da string vacio sin fecha, en vez de reventar', () => {
+        expect(formatEnTimezonaDeNegocio(null, { day: 'numeric' })).toBe('');
+        expect(formatEnTimezonaDeNegocio(undefined, { day: 'numeric' })).toBe('');
+    });
+});
+
 describe('clampDayToMonth', () => {
     it('recorta dias que no existen en el mes destino (31 en un mes de 30, 29/30/31 en febrero)', () => {
         expect(clampDayToMonth(31, 2026, 3)).toBe(30); // abril (mes index 3) tiene 30 dias
@@ -72,5 +95,25 @@ describe('addMonthsClamped', () => {
         expect(result.getFullYear()).toBe(2027);
         expect(result.getMonth()).toBe(1); // febrero 2027
         expect(result.getDate()).toBe(28);
+    });
+});
+
+describe('errorDeFechaDeMovimiento', () => {
+    const { errorDeFechaDeMovimiento } = jest.requireActual('@/lib/dates');
+
+    it('sin fecha no es error (se usa la de hoy)', () => {
+        expect(errorDeFechaDeMovimiento(undefined)).toBeNull();
+        expect(errorDeFechaDeMovimiento('')).toBeNull();
+    });
+
+    it('acepta una fecha normal, como Date o como texto', () => {
+        expect(errorDeFechaDeMovimiento(new Date(Date.UTC(2026, 11, 16, 12)))).toBeNull();
+        expect(errorDeFechaDeMovimiento('2026-12-16T12:00:00Z')).toBeNull();
+    });
+
+    it('rechaza fechas inválidas y años mal tecleados', () => {
+        expect(errorDeFechaDeMovimiento('no-es-fecha')).toBe('La fecha no es válida');
+        expect(errorDeFechaDeMovimiento('0202-12-16T12:00:00Z')).toMatch(/año/);
+        expect(errorDeFechaDeMovimiento(new Date(Date.UTC(20260, 0, 1)))).toMatch(/año/);
     });
 });

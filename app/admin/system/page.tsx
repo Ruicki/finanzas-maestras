@@ -4,6 +4,7 @@ import { exportDatabase, toggleMaintenanceMode } from "@/app/actions/system";
 import { Database, Download, ShieldAlert, Lock, Upload, FileJson } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { mensajeDeError } from '@/lib/error-usuario';
 
 export default function SystemPage() {
     const [exporting, setExporting] = useState(false);
@@ -27,7 +28,7 @@ export default function SystemPage() {
 
             toast.success("Backup generado y descargado correctamente");
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al generar backup");
+            toast.error(mensajeDeError(error, "Error al generar backup"));
         } finally {
             setExporting(false);
         }
@@ -42,7 +43,7 @@ export default function SystemPage() {
                 description: "Por ahora solo queda registrado en el log — todavía no bloquea el acceso real."
             });
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al cambiar estado");
+            toast.error(mensajeDeError(error, "Error al cambiar estado"));
         }
     };
 
@@ -54,7 +55,7 @@ export default function SystemPage() {
                     <span className="font-bold uppercase tracking-wider text-sm">Sistema</span>
                 </div>
                 <h1 className="text-3xl font-black text-white">Mantenimiento y Datos</h1>
-                <p className="text-zinc-400">Gestiona la integridad y disponibilidad de la plataforma.</p>
+                <p className="text-zinc-600 dark:text-zinc-300">Gestiona la integridad y disponibilidad de la plataforma.</p>
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -68,7 +69,7 @@ export default function SystemPage() {
                             <FileJson size={24} />
                         </div>
                         <h3 className="text-xl font-bold text-white mb-2">Backup Completo (JSON)</h3>
-                        <p className="text-zinc-500 text-sm mb-8 leading-relaxed">
+                        <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-8 leading-relaxed">
                             Genera un archivo JSON (sin encriptar) con toda la información de usuarios, transacciones, deudas y configuraciones. Contiene datos sensibles — guárdalo en un lugar seguro. No incluye contraseñas ni códigos de acceso.
                         </p>
                     </div>
@@ -102,14 +103,14 @@ export default function SystemPage() {
                             {maintenance ? <Lock size={24} /> : <ShieldAlert size={24} />}
                         </div>
                         <h3 className="text-xl font-bold text-white mb-2">Modo Mantenimiento</h3>
-                        <p className="text-zinc-500 text-sm mb-8 leading-relaxed">
+                        <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-8 leading-relaxed">
                             <span className="text-amber-400 font-bold">Aún no bloquea el acceso real.</span> Por ahora solo registra el cambio de estado en el log de auditoría — falta implementar la verificación en el resto de la app para que otros usuarios queden realmente bloqueados.
                         </p>
                     </div>
 
                     <button
                         onClick={handleMaintenance}
-                        className={`relative z-10 w-full py-4 font-black rounded-xl transition-all flex items-center justify-center gap-2 border-2 ${maintenance ? 'bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20' : 'bg-transparent border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white'}`}
+                        className={`relative z-10 w-full py-4 font-black rounded-xl transition-all flex items-center justify-center gap-2 border-2 ${maintenance ? 'bg-amber-500 border-amber-500 text-white shadow-lg shadow-amber-500/20' : 'bg-transparent border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:border-zinc-500 hover:text-white'}`}
                     >
                         {maintenance ? "DESACTIVAR MANTENIMIENTO" : "ACTIVAR MANTENIMIENTO"}
                     </button>

@@ -36,3 +36,18 @@ export function serializeCreditCard<T extends CreditCard>(card: T) {
         lateFee: toNumOrNull(card.lateFee),
     };
 }
+
+/**
+ * Categoría lista para cruzar al cliente. Antes vivía en actions/categories.ts
+ * y solo convertía `monthlyLimit`: `rolloverBalance` (Decimal, añadido después)
+ * viajaba como objeto Decimal y React lo rechaza ("Only plain objects can be
+ * passed to Client Components"). Pasaba al crear, editar y listar categorías
+ * —este último cada vez que se abría "Nuevo gasto" sin categorías cargadas.
+ */
+export function serializeCategory<T extends { monthlyLimit: Numeric; rolloverBalance: Numeric }>(cat: T) {
+    return {
+        ...cat,
+        monthlyLimit: toNumOrNull(cat.monthlyLimit),
+        rolloverBalance: toNum(cat.rolloverBalance),
+    };
+}

@@ -1,5 +1,17 @@
 import { Decimal, DecimalValue, toMoney } from './decimal';
-import { clampDayToMonth, addMonthsClamped } from './dates';
+import { clampDayToMonth, addMonthsClamped, businessToday } from './dates';
+
+/**
+ * Un día del calendario de Panamá, anclado al mediodía UTC como
+ * `parseDateOnly`. Con `new Date(año, mes, día)` (medianoche local) el
+ * servidor, que corre en UTC, fabricaba el 20 a las 00:00 UTC, y
+ * `formatEnTimezonaDeNegocio` lo mostraba como el 19: el aviso "Corte en N
+ * días (fecha)" salía un día atrás en el HTML del servidor y no coincidía con
+ * el del navegador.
+ */
+function diaAncla(year: number, month: number, day: number): Date {
+    return new Date(Date.UTC(year, month, day, 12));
+}
 
 export interface FinancialCreditCard {
     limit: number;
@@ -19,10 +31,10 @@ export function roundToCents(val: number): number {
  * Strategy: The best day is the day IMMEDIATELY after the cutoff day.
  */
 export function getBestPurchaseDay(cutoffDay: number): { date: Date; daysRemaining: number } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let bestDayDate: Date;
 
@@ -30,10 +42,10 @@ export function getBestPurchaseDay(cutoffDay: number): { date: Date; daysRemaini
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectiveCutoff = clampDayToMonth(cutoffDay, targetYear, targetMonth % 12);
-        bestDayDate = new Date(targetYear, targetMonth % 12, effectiveCutoff + 1);
+        bestDayDate = diaAncla(targetYear, targetMonth % 12, effectiveCutoff + 1);
     } else {
         const effectiveCutoff = clampDayToMonth(cutoffDay, currentYear, currentMonth);
-        bestDayDate = new Date(currentYear, currentMonth, effectiveCutoff + 1);
+        bestDayDate = diaAncla(currentYear, currentMonth, effectiveCutoff + 1);
     }
 
     const diffTime = bestDayDate.getTime() - today.getTime();
@@ -94,24 +106,24 @@ export function calculateMonthlyCharges(balance: number, monthlyRate: number, in
 }
 
 export function getDaysToCutoff(cutoffDay: number): { days: number; date: Date; status: 'normal' | 'warning' | 'urgent' | 'passed' } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let nextCutoffDate: Date;
     let days: number;
 
     const effectiveCutoffThisMonth = clampDayToMonth(cutoffDay, currentYear, currentMonth);
     if (currentDay <= effectiveCutoffThisMonth) {
-        nextCutoffDate = new Date(currentYear, currentMonth, effectiveCutoffThisMonth);
+        nextCutoffDate = diaAncla(currentYear, currentMonth, effectiveCutoffThisMonth);
         days = effectiveCutoffThisMonth - currentDay;
     } else {
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectiveCutoffNextMonth = clampDayToMonth(cutoffDay, targetYear, targetMonth % 12);
-        nextCutoffDate = new Date(targetYear, targetMonth % 12, effectiveCutoffNextMonth);
-        days = Math.ceil((nextCutoffDate.getTime() - new Date(currentYear, currentMonth, currentDay).getTime()) / 86400000);
+        nextCutoffDate = diaAncla(targetYear, targetMonth % 12, effectiveCutoffNextMonth);
+        days = Math.ceil((nextCutoffDate.getTime() - diaAncla(currentYear, currentMonth, currentDay).getTime()) / 86400000);
     }
 
     let status: 'normal' | 'warning' | 'urgent' | 'passed';
@@ -124,21 +136,21 @@ export function getDaysToCutoff(cutoffDay: number): { days: number; date: Date; 
 }
 
 export function getDaysToPayment(paymentDay: number): { days: number; date: Date } {
-    const today = new Date();
-    const currentDay = today.getDate();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const today = businessToday();
+    const currentDay = today.getUTCDate();
+    const currentMonth = today.getUTCMonth();
+    const currentYear = today.getUTCFullYear();
 
     let nextPaymentDate: Date;
 
     const effectivePaymentDayThisMonth = clampDayToMonth(paymentDay, currentYear, currentMonth);
     if (currentDay <= effectivePaymentDayThisMonth) {
-        nextPaymentDate = new Date(currentYear, currentMonth, effectivePaymentDayThisMonth);
+        nextPaymentDate = diaAncla(currentYear, currentMonth, effectivePaymentDayThisMonth);
     } else {
         const targetMonth = currentMonth + 1;
         const targetYear = currentYear + Math.floor(targetMonth / 12);
         const effectivePaymentDayNextMonth = clampDayToMonth(paymentDay, targetYear, targetMonth % 12);
-        nextPaymentDate = new Date(targetYear, targetMonth % 12, effectivePaymentDayNextMonth);
+        nextPaymentDate = diaAncla(targetYear, targetMonth % 12, effectivePaymentDayNextMonth);
     }
 
     const diffTime = nextPaymentDate.getTime() - today.getTime();
@@ -203,37 +215,53 @@ export function calculateLoanPayoffDate(balance: number, annualRate: number, mon
 }
 
 /**
- * Calculates how much interest and time you save with an extra payment.
+ * Amortización mes a mes, como la cobra el banco: el interés del mes se
+ * redondea al centavo sobre el saldo y luego se aplica la cuota (la última,
+ * solo lo que falte). `null` si nunca se termina de pagar: la cuota no cubre
+ * el interés, o pasaría de `maxMeses` (100 años).
+ */
+export function simularAmortizacion(
+    balance: number,
+    annualRate: number,
+    monthlyPayment: number,
+    maxMeses = 1200,
+): { meses: number; interesTotal: number } | null {
+    if (!(balance > 0)) return { meses: 0, interesTotal: 0 };
+    if (!(monthlyPayment > 0) || !Number.isFinite(annualRate)) return null;
+    const tasaMensual = new Decimal(annualRate).dividedBy(100).dividedBy(12);
+    const cuota = new Decimal(monthlyPayment);
+    let saldo = new Decimal(balance);
+    let interesTotal = new Decimal(0);
+    let meses = 0;
+    while (saldo.greaterThan(0)) {
+        if (meses >= maxMeses) return null;
+        const interes = new Decimal(toMoney(saldo.times(tasaMensual)));
+        if (interes.greaterThanOrEqualTo(cuota)) return null;
+        interesTotal = interesTotal.plus(interes);
+        saldo = Decimal.max(0, saldo.plus(interes).minus(cuota));
+        meses++;
+    }
+    return { meses, interesTotal: toMoney(interesTotal) };
+}
+
+/**
+ * Cuánto interés y cuántos meses ahorras pagando `extraPayment` más cada mes.
+ *
+ * Antes lo estimaba con meses de 30 días entre dos fechas y contando cuotas
+ * completas hasta el final, y se desviaba mucho: con $15,000 al 9 % y $350/mes,
+ * +$50 decía "ahorras $190" cuando el ahorro real es $484.54. Ahora compara dos
+ * amortizaciones mes a mes.
  */
 export function calculatePayoffImpact(balance: number, annualRate: number, monthlyPayment: number, extraPayment: number) {
-    const regularPayoff = calculateLoanPayoffDate(balance, annualRate, monthlyPayment);
-    const boostedPayoff = calculateLoanPayoffDate(balance, annualRate, monthlyPayment + extraPayment);
+    const regular = simularAmortizacion(balance, annualRate, monthlyPayment);
+    const conExtra = simularAmortizacion(balance, annualRate, monthlyPayment + extraPayment);
 
-    if (!regularPayoff || !boostedPayoff) return null;
-
-    const today = new Date();
-    const MS_PER_MONTH = 1000 * 60 * 60 * 24 * 30;
-
-    // Calculate regular interest
-    // Simplification: Total Paid = NumPayments * MonthlyPayment
-    // Total Interest = Total Paid - Principal
-
-    const timeSavedMonths = new Decimal(regularPayoff.getTime() - boostedPayoff.getTime()).dividedBy(MS_PER_MONTH);
-    const regularMonths = new Decimal(regularPayoff.getTime() - today.getTime()).dividedBy(MS_PER_MONTH);
-    const boostedMonths = new Decimal(boostedPayoff.getTime() - today.getTime()).dividedBy(MS_PER_MONTH);
-
-    const totalPaidRegular = regularMonths.times(monthlyPayment);
-    const totalPaidBoosted = boostedMonths.times(monthlyPayment + extraPayment);
-
-    const interestRegular = Decimal.max(0, totalPaidRegular.minus(balance));
-    const interestBoosted = Decimal.max(0, totalPaidBoosted.minus(balance));
-
-    const interestSaved = Decimal.max(0, interestRegular.minus(interestBoosted));
+    if (!regular || !conExtra) return null;
 
     return {
-        newDate: boostedPayoff,
-        monthsSaved: Math.round(timeSavedMonths.toNumber()),
-        interestSaved: toMoney(interestSaved)
+        newDate: addMonthsClamped(new Date(), conExtra.meses),
+        monthsSaved: regular.meses - conExtra.meses,
+        interestSaved: toMoney(Decimal.max(0, new Decimal(regular.interesTotal).minus(conExtra.interesTotal))),
     };
 }
 
@@ -257,11 +285,11 @@ export function calculateSalary(
     const absenceDeduction = dailyRate.times(absentDays);
     const grossAfterAbsenceD = Decimal.max(0, grossValD.minus(absenceDeduction));
 
-    // We pass the "After Absence" adjusted monthly gross to the tax strategy for a fair calculation
-    const monthlyGrossAfterAbsence = frequency === 'biweekly' ? grossAfterAbsenceD.times(2) : grossAfterAbsenceD;
-
-    // Use Strategy to get tax breakdown
-    const taxBreakdown = taxStrategy.calculateTaxes(monthlyGrossAfterAbsence.toNumber(), frequency);
+    // La estrategia recibe el bruto DEL PERÍODO y la frecuencia: ella misma
+    // anualiza (×2 en quincenal) y reparte el ISR por pago. Antes se le pasaba
+    // el bruto ya mensualizado (×2), así que en quincenal el Seguro Social y
+    // el Educativo salían del mes entero y el ISR se anualizaba al doble.
+    const taxBreakdown = taxStrategy.calculateTaxes(grossAfterAbsenceD.toNumber(), frequency);
 
     // Final calculations
     const totalDeductions = taxBreakdown.totalTaxes;

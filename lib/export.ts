@@ -1,9 +1,33 @@
 import type { DatosExportables } from "@/app/actions/export";
+import { formatEnTimezonaDeNegocio } from "@/lib/dates";
 
-export const downloadCSV = (content: string, fileName: string) => {
+export const downloadCSV = async (content: string, fileName: string): Promise<void> => {
     // El BOM hace que Excel abra el archivo en UTF-8; sin el, los acentos y la
     // ñ salen rotos, que es justo lo que pasa con nombres como "Nómina".
     const blob = new Blob(["﻿" + content], { type: 'text/csv;charset=utf-8;' });
+
+    // En el celular, un <a download> muchas veces no descarga nada: lo abre
+    // como texto plano sin saltos de línea reales, ilegible, en vez de
+    // ofrecer guardarlo. Donde el navegador soporta compartir archivos
+    // (Web Share, mayoría de navegadores móviles), se ofrece el selector
+    // nativo de apps (Archivos, Drive, Sheets, WhatsApp...) para abrirlo o
+    // guardarlo bien. En escritorio esta API normalmente no soporta
+    // archivos, así que cae solo al <a download> de siempre.
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+        const file = new File([blob], fileName, { type: 'text/csv' });
+        if (navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file] });
+                return;
+            } catch (err) {
+                // El usuario cerró el selector de apps sin elegir ninguna: no es
+                // un error, no hay nada más que hacer.
+                if (err instanceof Error && err.name === 'AbortError') return;
+                // Cualquier otro fallo del share sheet: seguir con la descarga de siempre.
+            }
+        }
+    }
+
     const link = document.createElement("a");
     if (link.download !== undefined) {
         const url = URL.createObjectURL(blob);
@@ -17,20 +41,35 @@ export const downloadCSV = (content: string, fileName: string) => {
     }
 };
 
+/**
+ * Un texto que empieza por = + - @ (o tabulador / retorno) lo ejecuta Excel o
+ * Google Sheets como fórmula al abrir el archivo: un gasto llamado
+ * `=HYPERLINK("http://…")` se volvía un enlace activo. Se antepone un
+ * apóstrofo, como recomienda OWASP ("CSV injection"). Solo a textos: los
+ * montos van como número y un -650 sigue siendo -650.
+ */
+const PARECE_FORMULA = /^[=+\-@\t\r]/;
+
 const escapeCSV = (str: string | null | undefined | number | boolean | Date): string => {
     if (str === null || str === undefined) return "";
-    const stringified = String(str);
-    if (stringified.includes(",") || stringified.includes("\n") || stringified.includes('"')) {
+    let stringified = String(str);
+    if (typeof str === 'string' && PARECE_FORMULA.test(stringified)) {
+        stringified = `'${stringified}`;
+    }
+    if (/[",\n\r]/.test(stringified)) {
         return `"${stringified.replace(/"/g, '""')}"`;
     }
     return stringified;
 };
 
-const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "";
-    const d = new Date(date);
-    return new Intl.DateTimeFormat('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-};
+/**
+ * Día en la zona de negocio (Panamá), como pide `lib/dates.ts`. Antes usaba la
+ * zona del navegador: un gasto de las 21:00 de Panamá (02:00 UTC del día
+ * siguiente) salía con otra fecha según dónde se exportara. Y una fecha
+ * inválida lanzaba RangeError y tumbaba la exportación entera.
+ */
+const formatDate = (date: Date | string | null | undefined) =>
+    formatEnTimezonaDeNegocio(date, { year: 'numeric', month: '2-digit', day: '2-digit' });
 
 const fila = (celdas: (string | number | boolean | Date | null | undefined)[]) =>
     celdas.map(escapeCSV).join(",");

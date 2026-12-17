@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import { MONTO_MAXIMO } from '@/lib/montos';
+import { errorDeFechaDeMovimiento } from '@/lib/dates';
+
+// Mensajes por defecto de zod en español. Sin esto, un error sin texto propio
+// (p. ej. un monto enviado como texto a la API móvil) llegaba al usuario como
+// "Invalid input: expected number, received string".
+z.config(z.locales.es());
 
 export const accountSchema = z.object({
     name: z.string().min(1, 'Nombre requerido').max(100),
@@ -85,9 +92,62 @@ export const loanSchema = z.object({
 
 export const authSchema = z.object({
     email: z.string().email('Correo inválido'),
-    password: z.string().min(8, 'Mínimo 8 caracteres').regex(/[A-Z]/, 'Debe contener al menos 1 mayúscula').regex(/[a-z]/, 'Debe contener al menos 1 minúscula').regex(/[0-9]/, 'Debe contener al menos 1 número'),
-    name: z.string().min(1, 'Nombre requerido').max(100).optional(),
+    password: z.string().min(8, 'Mínimo 8 caracteres').regex(/[A-Z]/, 'Debe contener al menos 1 mayúscula').regex(/[a-z]/, 'Debe contener al menos 1 minúscula').regex(/[0-9]/, 'Debe contener al menos 1 número')
+        // bcrypt solo mira los primeros 72 bytes: dos frases largas que solo
+        // difieren al final serían la misma contraseña. Mejor decirlo.
+        .refine((p) => new TextEncoder().encode(p).length <= 72, 'Máximo 72 caracteres'),
+    name: z.string().min(1, 'Nombre requerido').max(100, 'El nombre admite como máximo 100 caracteres').optional(),
 });
+
+/**
+ * Canje de código de acceso (estrenar perfil o recuperar el acceso). Antes
+ * no validaba nada: se podía fijar "a" como contraseña o un correo mal
+ * escrito, saltándose la política que sí exigen el registro y el cambio de
+ * contraseña desde Ajustes.
+ */
+export const claimSchema = authSchema.pick({ email: true, password: true });
+
+export const loginSchema = z.object({
+    email: z.string().email('Correo inválido'),
+    password: z.string().min(1, 'Contraseña requerida'),
+});
+
+// ─── API móvil (widget de alta rápida) ─────────────────────────────────────
+
+export const quickExpenseSchema = z.object({
+    amount: z.number().positive('Monto debe ser positivo').max(MONTO_MAXIMO, 'El monto es demasiado alto (máximo $99,999,999.99)'),
+    name: z.string().trim().min(1).max(200).optional(),
+    accountId: z.number().int().positive().optional(),
+    categoryId: z.number().int().positive().optional(),
+});
+
+export const quickIncomeSchema = z.object({
+    amount: z.number().positive('Monto debe ser positivo').max(MONTO_MAXIMO, 'El monto es demasiado alto (máximo $99,999,999.99)'),
+    name: z.string().trim().min(1).max(200).optional(),
+    accountId: z.number().int().positive().optional(),
+});
+
+/**
+ * Salario (crear y editar). Antes el servidor no validaba nada: un bruto,
+ * bono o días faltados negativos —o NaN— llegaban al cálculo, y el neto se
+ * sumaba a la cuenta. Los límites salen de las columnas Decimal(10,2).
+ */
+export const salarySchema = z.object({
+    grossVal: z.number().finite('Salario inválido').min(0, 'El salario no puede ser negativo').max(99999999, 'Salario demasiado alto'),
+    bonus: z.number().finite('Bono inválido').min(0, 'El bono no puede ser negativo').max(99999999, 'Bono demasiado alto'),
+    frequency: z.enum(['monthly', 'biweekly']),
+    absentDays: z.number().int('Los días faltados deben ser un número entero').min(0, 'Los días faltados no pueden ser negativos'),
+    paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha de pago inválida')
+        // El formato no basta: "2026-13-01", "2026-02-31" (JS lo convierte en
+        // 3 de marzo sin avisar) o un año "0202" también lo cumplen.
+        .refine((f) => {
+            const d = new Date(`${f}T12:00:00Z`);
+            return errorDeFechaDeMovimiento(d) === null && d.toISOString().slice(0, 10) === f;
+        }, 'Fecha de pago inválida: revisa el día y el año (entre 2000 y 2100)'),
+}).refine(
+    d => d.absentDays <= (d.frequency === 'biweekly' ? 15 : 30),
+    { message: 'Hay más días faltados que días en el período', path: ['absentDays'] },
+);
 
 export function validate<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; error: string } {
     const result = schema.safeParse(data);

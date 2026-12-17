@@ -23,12 +23,12 @@ export function NetWorthCard({ accounts, creditCards, loans }: NetWorthCardProps
         <Card className="shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Patrimonio Neto</CardTitle>
-                <span className={isPositive ? "text-green-500 font-bold" : "text-red-500 font-bold"}>
+                <span className={isPositive ? "text-green-500 font-bold" : "text-red-700 dark:text-red-400 font-bold"}>
                     {isPositive ? "▲" : "▼"}
                 </span>
             </CardHeader>
             <CardContent>
-                <div className={`text-2xl font-bold ${isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                <div className={`text-2xl font-bold ${isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
                     {formatCurrency(netWorth)}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">

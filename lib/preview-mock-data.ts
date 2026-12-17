@@ -10,11 +10,11 @@ export function buildMockProfile(): ProfileWithData {
     const day = (d: number) => new Date(Date.UTC(y, m, d, 12, 0, 0));
 
     const categories = [
-        { id: 1, name: 'Comida', icon: 'UtensilsCrossed', color: 'text-orange-500', type: 'VARIABLE', monthlyLimit: 500, isRollover: false, rolloverBalance: 0 },
+        { id: 1, name: 'Comida', icon: 'ShoppingBag', color: 'text-orange-500', type: 'VARIABLE', monthlyLimit: 500, isRollover: false, rolloverBalance: 0 },
         { id: 2, name: 'Transporte', icon: 'Car', color: 'text-blue-500', type: 'FIXED', monthlyLimit: 150, isRollover: false, rolloverBalance: 0 },
-        { id: 3, name: 'Suscripciones', icon: 'Repeat', color: 'text-purple-500', type: 'LUXURY', monthlyLimit: 60, isRollover: false, rolloverBalance: 0 },
+        { id: 3, name: 'Suscripciones', icon: 'CreditCard', color: 'text-purple-500', type: 'LUXURY', monthlyLimit: 60, isRollover: false, rolloverBalance: 0 },
         { id: 4, name: 'Vivienda', icon: 'Home', color: 'text-emerald-500', type: 'FIXED', monthlyLimit: 700, isRollover: false, rolloverBalance: 0 },
-        { id: 5, name: 'Ocio', icon: 'Gamepad2', color: 'text-pink-500', type: 'LUXURY', monthlyLimit: 120, isRollover: true, rolloverBalance: 0 },
+        { id: 5, name: 'Ocio', icon: 'Gamepad', color: 'text-pink-500', type: 'LUXURY', monthlyLimit: 120, isRollover: true, rolloverBalance: 0 },
         { id: 6, name: 'Salud', icon: 'HeartPulse', color: 'text-red-500', type: 'VARIABLE', monthlyLimit: 90, isRollover: false, rolloverBalance: 0 },
     ].map((c) => ({ ...c, profileId: 1, createdAt: day(1), budgets: [] }));
 
@@ -120,7 +120,7 @@ export function buildMockProfile(): ProfileWithData {
     ];
 
     const incomes = [
-        { id: 1, name: 'Freelance diseño', amount: 350, type: 'ONE_TIME', frequency: null, durationMonths: null, accountId: 2, date: day(7), icon: 'Laptop' },
+        { id: 1, name: 'Freelance diseño', amount: 350, type: 'ONE_TIME', frequency: null, durationMonths: null, accountId: 2, date: day(7), icon: 'Briefcase' },
         { id: 2, name: 'Alquiler cuarto', amount: 200, type: 'RECURRING', frequency: 'MONTHLY', durationMonths: null, accountId: 2, date: null, icon: 'Home' },
     ].map((i) => ({ ...i, profileId: 1, createdAt: day(1) }));
 

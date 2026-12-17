@@ -1,13 +1,18 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertEnteroOpcionalEnRango, assertMontoPositivo } from '@/lib/montos';
 import { Account } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
-import { decrementAccountBalance, decrementCreditCardBalance } from '@/lib/ledger';
-import { businessToday, businessMonthKey } from '@/lib/dates';
+import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
+import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio, errorDeFechaDeMovimiento } from '@/lib/dates';
+import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
+import { formatMoney } from '@/lib/utils';
 
 // ─── EXPENSES ──────────────────────────────────────────────────────────────
 
@@ -36,9 +41,9 @@ async function resolverNombreCategoria(
     if (categoryId == null) return textoDeRespaldo?.trim() || 'Sin categoría';
 
     const categoria = await tx.category.findUnique({ where: { id: categoryId } });
-    if (!categoria) throw new Error('Categoría no encontrada');
+    if (!categoria) throw new ErrorDeUsuario('Categoría no encontrada');
     if (categoria.profileId !== profileId) {
-        throw new Error('La categoría no pertenece a este perfil');
+        throw new ErrorDeUsuario('La categoría no pertenece a este perfil');
     }
     return categoria.name;
 }
@@ -72,9 +77,9 @@ async function verificarSuscripcionDuplicada(
     });
     const duplicada = existentes.find((e) => e.name.trim().toLowerCase() === nombreNormalizado);
     if (duplicada) {
-        throw new Error(
-            `Ya tenés una suscripción llamada "${duplicada.name}". Editá esa en vez de crear otra — ` +
-            `si de verdad son dos servicios distintos, usá un nombre que las diferencie (ej. "Internet — Casa" vs "Internet — Oficina").`,
+        throw new ErrorDeUsuario(
+            `Ya tienes una suscripción llamada "${duplicada.name}". Edita esa en vez de crear otra — ` +
+            `si de verdad son dos servicios distintos, usa un nombre que las diferencie (ej. "Internet — Casa" vs "Internet — Oficina").`,
         );
     }
 }
@@ -104,7 +109,14 @@ export interface CreateExpenseInput {
 }
 
 export async function createExpense(data: CreateExpenseInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
+    assertLargoMaximo(data.category, 'La categoría', LARGO.nombre);
     await requireOwnership(data.profileId);
+    // Antes sin comprobación: un monto negativo sumaba dinero a la cuenta.
+    assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
+    assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
     const isProjected = data.isProjected ?? false;
     // La plantilla de una suscripción/gasto recurrente es solo una definición
     // ("esto se cobra el día X de cada ciclo"): no es ella misma un cobro, así
@@ -116,21 +128,21 @@ export async function createExpense(data: CreateExpenseInput) {
     if (!isProjected) {
         if (data.accountId) {
             const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-            if (!account) throw new Error('Cuenta no encontrada');
-            if (account.profileId !== data.profileId) throw new Error('La cuenta no pertenece a este perfil');
+            if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+            if (account.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
             if (!esPlantillaRecurrente) {
                 if (account.lockDate && new Date(account.lockDate) > new Date()) {
-                    throw new Error(`Cuenta bloqueada hasta ${account.lockDate.toLocaleDateString()}`);
+                    throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
                 }
                 if (Number(account.balance) < data.amount) {
-                    throw new Error(`Fondos insuficientes en la cuenta "${account.name}" (disponible: $${Number(account.balance).toFixed(2)})`);
+                    throw new ErrorDeUsuario(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
                 }
             }
         }
         if (data.linkedCardId) {
             const card = await prisma.creditCard.findUnique({ where: { id: data.linkedCardId } });
-            if (!card) throw new Error('Tarjeta no encontrada');
-            if (card.profileId !== data.profileId) throw new Error('La tarjeta no pertenece a este perfil');
+            if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
+            if (card.profileId !== data.profileId) throw new ErrorDeUsuario('La tarjeta no pertenece a este perfil');
         }
     }
 
@@ -188,9 +200,15 @@ export async function createExpense(data: CreateExpenseInput) {
 }
 
 export async function updateExpense(id: number, data: Partial<CreateExpenseInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
+    assertLargoMaximo(data.category, 'La categoría', LARGO.nombre);
     const oldExpense = await prisma.expense.findUnique({ where: { id } });
-    if (!oldExpense) throw new Error('Gasto no encontrado');
+    if (!oldExpense) throw new ErrorDeUsuario('Gasto no encontrado');
     await requireOwnership(oldExpense.profileId);
+    if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
+    assertEnteroOpcionalEnRango(data.graceDays, 0, 60, 'Los días de gracia deben ser un número entero entre 0 y 60');
 
     const newAmount = data.amount !== undefined ? data.amount : Number(oldExpense.amount);
     const newAccountId = data.accountId !== undefined ? data.accountId : oldExpense.accountId;
@@ -209,21 +227,21 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
 
     if (data.accountId !== undefined && data.accountId !== null) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== oldExpense.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== oldExpense.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
         if (vaAMoverDinero && account.lockDate && new Date(account.lockDate) > new Date()) {
-            throw new Error(`Cuenta bloqueada hasta ${account.lockDate.toLocaleDateString()}`);
+            throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
         }
     }
     if (data.linkedCardId !== undefined && data.linkedCardId !== null) {
         const card = await prisma.creditCard.findUnique({ where: { id: data.linkedCardId } });
-        if (!card) throw new Error('Tarjeta no encontrada');
-        if (card.profileId !== oldExpense.profileId) throw new Error('La tarjeta no pertenece a este perfil');
+        if (!card) throw new ErrorDeUsuario('Tarjeta no encontrada');
+        if (card.profileId !== oldExpense.profileId) throw new ErrorDeUsuario('La tarjeta no pertenece a este perfil');
     }
 
     if (vaAMoverDinero && newAccountId) {
         const targetAccount = await prisma.account.findUnique({ where: { id: newAccountId } });
-        if (!targetAccount) throw new Error('Cuenta no encontrada');
+        if (!targetAccount) throw new ErrorDeUsuario('Cuenta no encontrada');
         // Si es la misma cuenta que ya tenía Y el estado viejo ya había
         // tomado ese dinero, primero se revierte el monto viejo (igual que
         // hace la transacción de abajo) antes de aplicar el nuevo.
@@ -232,7 +250,7 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
             (vieneDeMoverDinero && oldExpense.accountId === newAccountId ? Number(oldExpense.amount) : 0) -
             newAmount;
         if (projectedBalance < 0) {
-            throw new Error(`Fondos insuficientes en la cuenta "${targetAccount.name}" (disponible: $${Number(targetAccount.balance).toFixed(2)})`);
+            throw new ErrorDeUsuario(mensajeSaldoInsuficiente(targetAccount.name, Number(targetAccount.balance)));
         }
     }
 
@@ -263,7 +281,7 @@ export async function updateExpense(id: number, data: Partial<CreateExpenseInput
                         tx,
                         oldExpense.linkedCardId,
                         Number(oldExpense.amount),
-                        `No se puede editar "${oldExpense.name}": el cargo de $${Number(oldExpense.amount).toFixed(2)} a la tarjeta ya fue pagado, asi que no queda saldo que revertir.`,
+                        `No se puede editar "${oldExpense.name}": el cargo de ${formatMoney(Number(oldExpense.amount))} a la tarjeta ya fue pagado, así que no queda saldo que revertir.`,
                     );
                 }
             }
@@ -321,7 +339,7 @@ export async function deleteExpense(id: number): Promise<void> {
     try {
         await prisma.$transaction(async (tx) => {
             const expense = await tx.expense.findUnique({ where: { id } });
-            if (!expense) throw new Error('Gasto no encontrado');
+            if (!expense) throw new ErrorDeUsuario('Gasto no encontrado');
             await requireOwnership(expense.profileId);
 
             // Si nunca se confirmó, nunca movió dinero real: no hay nada que revertir.
@@ -344,7 +362,7 @@ export async function deleteExpense(id: number): Promise<void> {
                         tx,
                         expense.linkedCardId,
                         Number(expense.amount),
-                        `No se puede borrar "${expense.name}": el cargo de $${Number(expense.amount).toFixed(2)} a la tarjeta ya fue pagado, asi que no queda saldo que revertir. Si el pago fue un error, corrigelo desde la tarjeta y vuelve a intentarlo.`,
+                        `No se puede borrar "${expense.name}": el cargo de ${formatMoney(Number(expense.amount))} a la tarjeta ya fue pagado, así que no queda saldo que revertir. Si el pago fue un error, corrigelo desde la tarjeta y vuelve a intentarlo.`,
                     );
                 }
             }
@@ -366,15 +384,15 @@ export async function deleteExpense(id: number): Promise<void> {
  */
 export async function confirmExpense(id: number) {
     const expense = await prisma.expense.findUnique({ where: { id } });
-    if (!expense) throw new Error('Gasto no encontrado');
+    if (!expense) throw new ErrorDeUsuario('Gasto no encontrado');
     await requireOwnership(expense.profileId);
-    if (!expense.isProjected) throw new Error('Este gasto ya está confirmado');
+    if (!expense.isProjected) throw new ErrorDeUsuario('Este gasto ya está confirmado');
 
     if (expense.accountId) {
         const account = await prisma.account.findUnique({ where: { id: expense.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
         if (account.lockDate && new Date(account.lockDate) > new Date()) {
-            throw new Error(`Cuenta bloqueada hasta ${account.lockDate.toLocaleDateString()}`);
+            throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
         }
     }
 
@@ -387,7 +405,7 @@ export async function confirmExpense(id: number) {
                 where: { id, isProjected: true },
                 data: { isProjected: false, confirmedAt: new Date() },
             });
-            if (count === 0) throw new Error('Este gasto ya fue confirmado');
+            if (count === 0) throw new ErrorDeUsuario('Este gasto ya fue confirmado');
 
             if (expense.linkedCardId) {
                 await tx.creditCard.update({
@@ -415,9 +433,11 @@ export interface ProcessRecurringResult {
     errors: string[];
 }
 
-function isPaidThisCycle(lastPaidAt: Date | null, today: Date): boolean {
-    if (!lastPaidAt) return false;
-    return businessMonthKey(lastPaidAt) === businessMonthKey(today);
+/** Un ciclo se guarda a mediodia UTC, igual que el resto de fechas de negocio. */
+function toStoredDate(cycle: Date): Date {
+    const month = String(cycle.getMonth() + 1).padStart(2, '0');
+    const day = String(cycle.getDate()).padStart(2, '0');
+    return parseDateOnly(`${cycle.getFullYear()}-${month}-${day}`);
 }
 
 /**
@@ -440,8 +460,6 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
     // medianoche el cron cobra con hasta ~1 día de adelanto/atraso respecto
     // al calendario real del usuario.
     const today = businessToday();
-    const currentDay = today.getDate();
-    const daysInCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
 
     const result: ProcessRecurringResult = {
         processed: 0,
@@ -467,42 +485,32 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
         for (const expense of recurringExpenses) {
             result.processed++;
 
-            // Check if today is the due date (recortado al ultimo dia del mes si aplica)
-            const effectiveDueDay = Math.min(expense.dueDate!, daysInCurrentMonth);
-            if (effectiveDueDay === currentDay) {
-                // Si ya se marco como pagado manualmente este mes, no duplicar el cobro
-                if (isPaidThisCycle(expense.lastPaidAt, today)) continue;
+            // Se cobra el dia del ciclo. Si ese dia fallo (sin fondos o cuenta
+            // bloqueada), se reintenta a diario hasta que llegue el ciclo siguiente.
+            const cycle = getMostRecentDueDate(expense, today);
+            const dueToday = cycle.getMonth() === today.getMonth()
+                && cycle.getFullYear() === today.getFullYear()
+                && cycle.getDate() === today.getDate();
+            const retry = expense.failedCycle !== null
+                && businessMonthKey(expense.failedCycle) === businessMonthKey(toStoredDate(cycle));
 
-                // Check if this frequency should fire this month
-                const freq = expense.recurrenceType || 'MONTHLY';
-                const createdMonth = expense.createdAt.getMonth(); // 0-11
-                const currentMonth = today.getMonth(); // 0-11
-                const monthsSinceCreation = (today.getFullYear() - expense.createdAt.getFullYear()) * 12 + (currentMonth - createdMonth);
-
-                let shouldProcess = false;
-                if (freq === 'MONTHLY') {
-                    shouldProcess = true;
-                } else if (freq === 'QUARTERLY') {
-                    shouldProcess = monthsSinceCreation % 3 === 0;
-                } else if (freq === 'SEMIANNUAL') {
-                    shouldProcess = monthsSinceCreation % 6 === 0;
-                } else if (freq === 'ANNUAL') {
-                    shouldProcess = monthsSinceCreation % 12 === 0;
-                } else {
-                    shouldProcess = true; // Default to monthly
-                }
-
-                if (!shouldProcess) continue;
+            if ((dueToday || retry) && !isCyclePaid(expense, cycle)) {
+                const markFailed = () => prisma.expense.update({
+                    where: { id: expense.id },
+                    data: { failedCycle: toStoredDate(cycle) },
+                });
                 try {
                     // Check if account is locked
                     if (expense.account?.lockDate && new Date(expense.account.lockDate) > today) {
                         result.errors.push(`Cuenta bloqueada para gasto "${expense.name}"`);
+                        await markFailed();
                         continue;
                     }
 
                     // No dejar la cuenta en negativo por un cobro automático
                     if (expense.account && Number(expense.account.balance) < Number(expense.amount)) {
                         result.errors.push(`Fondos insuficientes en "${expense.account.name}" para cobrar "${expense.name}"`);
+                        await markFailed();
                         continue;
                     }
 
@@ -521,7 +529,28 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                     });
                     if (alreadyProcessed) continue;
 
-                    await prisma.$transaction(async (tx) => {
+                    const cobrado = await prisma.$transaction(async (tx) => {
+                        // Primero, marcar el ciclo como pagado con la condición en
+                        // el WHERE (comprobar y marcar en una sola sentencia). Con
+                        // leer y luego escribir, dos ejecuciones del cron a la vez
+                        // veían las dos "sin pagar" y cobraban dos veces de la
+                        // cuenta. Postgres bloquea la fila y la segunda ya no
+                        // cumple la condición. Los ciclos se guardan a mediodía UTC,
+                        // así que "pagado este ciclo" es "desde el día 1 del mes
+                        // del ciclo a las 00:00 UTC".
+                        const inicioDelCiclo = new Date(Date.UTC(cycle.getFullYear(), cycle.getMonth(), 1));
+                        const marcado = await tx.expense.updateMany({
+                            where: {
+                                id: expense.id,
+                                OR: [
+                                    { lastPaidCycle: null },
+                                    { lastPaidCycle: { lt: inicioDelCiclo } },
+                                ],
+                            },
+                            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
+                        });
+                        if (marcado.count === 0) return false;
+
                         // Create new expense entry (copy of the recurring template)
                         await tx.expense.create({
                             data: {
@@ -540,12 +569,13 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                             },
                         });
 
-                        // Deduct from account if linked
+                        // Resta condicionada (WHERE balance >= monto): la
+                        // comprobación de fondos de arriba no cubre un gasto que
+                        // el usuario haga mientras corre el cron. Si no alcanza,
+                        // la transacción entera se deshace (también la marca de
+                        // ciclo pagado) y el ciclo queda como fallido abajo.
                         if (expense.accountId) {
-                            await tx.account.update({
-                                where: { id: expense.accountId },
-                                data: { balance: { decrement: expense.amount } },
-                            });
+                            await decrementAccountBalance(tx, expense.accountId, Number(expense.amount), expense.account?.name);
                         }
 
                         // Add to credit card balance if linked
@@ -556,16 +586,17 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                             });
                         }
 
-                        // Sincronizar el estado Pagado/Pendiente de la UI con el cobro automatico
-                        await tx.expense.update({
-                            where: { id: expense.id },
-                            data: { lastPaidAt: today },
-                        });
+                        // El estado Pagado/Pendiente de la UI ya quedó sincronizado
+                        // arriba, al marcar el ciclo.
+                        return true;
                     });
 
-                    result.created++;
+                    if (cobrado) result.created++;
                 } catch (error) {
                     result.errors.push(`Error procesando gasto "${expense.name}": ${error}`);
+                    // Como cuando faltan fondos: queda pendiente y se reintenta
+                    // a diario hasta el ciclo siguiente.
+                    await markFailed().catch(() => undefined);
                 }
             }
         }
@@ -596,13 +627,14 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
  */
 export async function markSubscriptionPaid(expenseId: number): Promise<void> {
     const template = await prisma.expense.findUnique({ where: { id: expenseId } });
-    if (!template) throw new Error('Gasto no encontrado');
-    if (!template.isRecurring) throw new Error('Este gasto no es una suscripción');
+    if (!template) throw new ErrorDeUsuario('Gasto no encontrado');
+    if (!template.isRecurring) throw new ErrorDeUsuario('Este gasto no es una suscripción');
     await requireOwnership(template.profileId);
 
     const today = businessToday();
-    if (isPaidThisCycle(template.lastPaidAt, today)) {
-        throw new Error('Esta suscripción ya está marcada como pagada este ciclo');
+    const cycle = getCurrentCycle(template, today);
+    if (isCyclePaid(template, cycle)) {
+        throw new ErrorDeUsuario('Esta suscripción ya está marcada como pagada este ciclo');
     }
 
     const amount = Number(template.amount);
@@ -610,12 +642,12 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
     let account: Account | null = null;
     if (template.accountId) {
         account = await prisma.account.findUnique({ where: { id: template.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
         if (account.lockDate && new Date(account.lockDate) > today) {
-            throw new Error(`Cuenta bloqueada hasta ${account.lockDate.toLocaleDateString()}`);
+            throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
         }
         if (Number(account.balance) < amount) {
-            throw new Error(`Fondos insuficientes en "${account.name}" (disponible: $${Number(account.balance).toFixed(2)})`);
+            throw new ErrorDeUsuario(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
         }
     }
 
@@ -648,7 +680,7 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
 
         await tx.expense.update({
             where: { id: expenseId },
-            data: { lastPaidAt: today },
+            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
         });
     });
 
@@ -668,18 +700,17 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
  */
 export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
     const template = await prisma.expense.findUnique({ where: { id: expenseId } });
-    if (!template) throw new Error('Gasto no encontrado');
-    if (!template.isRecurring) throw new Error('Este gasto no es una suscripción');
+    if (!template) throw new ErrorDeUsuario('Gasto no encontrado');
+    if (!template.isRecurring) throw new ErrorDeUsuario('Este gasto no es una suscripción');
     await requireOwnership(template.profileId);
 
-    const today = businessToday();
-    if (!isPaidThisCycle(template.lastPaidAt, today)) {
-        await prisma.expense.update({ where: { id: expenseId }, data: { lastPaidAt: null } });
-        revalidatePath('/');
-        return;
-    }
+    const cycle = getCurrentCycle(template, businessToday());
+    if (!isCyclePaid(template, cycle) || !template.lastPaidAt) return;
 
-    const cicloActual = businessMonthKey(today);
+    // Al deshacer, queda cubierto hasta el ciclo anterior al que se deshace.
+    const beforeCycle = new Date(cycle.getFullYear(), cycle.getMonth(), cycle.getDate() - 1);
+    const previousCycle = toStoredDate(getMostRecentDueDate(template, beforeCycle));
+    const paidMonth = businessMonthKey(template.lastPaidAt);
     const candidatas = await prisma.expense.findMany({
         where: {
             profileId: template.profileId,
@@ -691,7 +722,7 @@ export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
         orderBy: { createdAt: 'desc' },
         take: 5,
     });
-    const copiaReal = candidatas.find(e => businessMonthKey(e.createdAt) === cicloActual);
+    const copiaReal = candidatas.find(e => businessMonthKey(e.createdAt) === paidMonth);
 
     await prisma.$transaction(async (tx) => {
         if (copiaReal) {
@@ -712,7 +743,7 @@ export async function markSubscriptionUnpaid(expenseId: number): Promise<void> {
 
         await tx.expense.update({
             where: { id: expenseId },
-            data: { lastPaidAt: null },
+            data: { lastPaidAt: null, lastPaidCycle: previousCycle },
         });
     });
 

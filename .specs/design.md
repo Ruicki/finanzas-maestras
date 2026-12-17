@@ -108,3 +108,38 @@ Ningún componente fija un hex ni `bg-black`. Los seis temas se derivan de
 `--t-accent`, `--t-surface` y `--t-dark`, y la gama decorativa rota el tono del
 acento con un desfase por familia, comprimible por tema con `--t-hue-spread`.
 Un color fijo rompe cinco temas de los seis.
+
+## Propuesta: bandeja "Por confirmar" (pendiente de aprobación, sin programar)
+
+### Objetivo
+Que los movimientos de Yappy y Lulubit lleguen solos a la app, sin claves del banco,
+y que ningún saldo cambie sin confirmación del usuario.
+
+### Flujo
+1. Un Google Apps Script en el Gmail del usuario corre cada hora y lee solo los
+   remitentes `notificaciones@yappy.com.pa` y `noreply@lulubit.app`.
+2. Extrae tipo, monto, fecha, contraparte y número de confirmación.
+3. Los envía a `POST /api/movimientos` con un token propio.
+4. La app los guarda como pendientes; el usuario elige cuenta y categoría y confirma o descarta.
+
+### Datos
+Modelo nuevo `PendingMovement`: `id`, `profileId`, `source`, `externalId`, `kind`
+(`INCOME` | `EXPENSE` | `CRYPTO_BUY` | `DEPOSIT`), `amount`, `asset`, `quantity`,
+`occurredAt`, `counterparty`, `status` (`PENDING` | `CONFIRMED` | `DISCARDED`).
+Único por (`profileId`, `source`, `externalId`) para no duplicar.
+
+### Seguridad
+- El token vive en variables de Vercel y en Script Properties; nunca en el repositorio.
+- El token solo permite crear pendientes: no lee datos ni mueve saldos.
+- Validación con Zod y límite de peticiones. Confirmar exige sesión y `requireOwnership`,
+  dentro de `prisma.$transaction`.
+- No se guarda el cuerpo del correo.
+
+### Etapas
+1. Modelo, endpoint y pruebas.
+2. Pantalla de bandeja.
+3. Script de Gmail para Yappy.
+4. Lulubit y vista de inversiones (incluye activos manuales, como ganado).
+
+### Fuera de alcance
+Banistmo y PagoyUso (no se encontraron correos con montos) y CMF (estado de cuenta mensual).

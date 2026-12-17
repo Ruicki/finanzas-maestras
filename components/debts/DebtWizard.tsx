@@ -1,10 +1,13 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 
 import React, { useState } from 'react';
-import { XIcon, TriangleAlertIcon } from '@animateicons/react/lucide';
+import { TriangleAlertIcon } from '@animateicons/react/lucide';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { adjustLoanBalance, type CreateLoanInput } from '@/app/actions/debts';
 import { toast } from 'sonner';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 /** Lo que el formulario simplificado de tarjeta mantiene en pantalla. */
 export interface CardFormState {
@@ -112,31 +115,42 @@ export default function DebtWizard({
             setIsAdjusting(false);
             onSaldoAjustado?.();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo corregir el saldo');
+            toast.error(mensajeDeError(error, 'No se pudo corregir el saldo'));
         } finally {
             setSavingAdjust(false);
         }
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-surface dark:bg-zinc-900 w-full max-w-lg rounded-3xl p-8 shadow-2xl relative animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col overflow-y-auto">
-                <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-zinc-100 dark:bg-zinc-800 rounded-full hover:bg-zinc-200"><XIcon size={20} /></button>
-
-                <h3 className="text-2xl font-black mb-1">
-                    {editando
-                        ? (tipo === 'CARD' ? 'Editar Tarjeta' : 'Editar Préstamo')
-                        : (tipo === 'CARD' ? 'Nueva Tarjeta' : 'Nuevo Préstamo')}
-                </h3>
-                <p className="text-zinc-500 text-sm font-bold mb-6">Registra tu pasivo para tomar control.</p>
+        <ModalShell
+            onClose={onClose}
+            title={editando
+                ? (tipo === 'CARD' ? 'Editar tarjeta' : 'Editar préstamo')
+                : (tipo === 'CARD' ? 'Nueva tarjeta' : 'Nuevo préstamo')}
+            subtitle="Registra tu pasivo para tomar control."
+            footer={
+                <button
+                    onClick={onGuardar}
+                    disabled={guardando}
+                    aria-busy={guardando}
+                    className={tipo === 'CARD'
+                        ? 'w-full min-h-12 inline-flex items-center justify-center rounded-2xl font-bold text-base text-white bg-pink-600 hover:bg-pink-700 transition-colors disabled:opacity-50 disabled:pointer-events-none'
+                        : modoPrestamo === 'BANK'
+                            ? `${btnPrimary} w-full min-h-12 text-base`
+                            : 'w-full min-h-12 inline-flex items-center justify-center rounded-2xl font-bold text-base text-white bg-amber-600 hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:pointer-events-none'}
+                >
+                    {guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Crear registro')}
+                </button>
+            }
+        >
 
                 {/* LOAN MODE SWITCHER */}
                 {tipo === 'LOAN' && (
                     <div className="flex p-1 bg-zinc-100 dark:bg-zinc-800 rounded-xl mb-6">
-                        <button onClick={() => onModoPrestamo('BANK')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'BANK' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>
+                        <button onClick={() => onModoPrestamo('BANK')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'BANK' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>
                             🏛️ Banco / Entidad
                         </button>
-                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600' : 'text-zinc-400'}`}>
+                        <button onClick={() => onModoPrestamo('FRIEND')} className={`flex-1 py-2 rounded-lg text-sm font-black transition-all ${modoPrestamo === 'FRIEND' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'text-zinc-600 dark:text-zinc-300'}`}>
                             👤 Amigo / Familia
                         </button>
                     </div>
@@ -148,7 +162,7 @@ export default function DebtWizard({
                         {!isAdjusting ? (
                             <button
                                 onClick={() => { setCorrectionBalance((loanForm.currentBalance ?? 0).toString()); setIsAdjusting(true); }}
-                                className="flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-amber-500 transition-colors"
+                                className="flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:text-amber-500 transition-colors"
                             >
                                 <TriangleAlertIcon className="w-3.5 h-3.5" />
                                 ¿El saldo no coincide con el banco? Corrígelo aquí
@@ -161,8 +175,8 @@ export default function DebtWizard({
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                     <div className="relative flex-1">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">$</span>
-                                        <SmartMoneyInput
+                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
+                                        <SmartMoneyInput aria-label="Saldo real de la deuda"
                                             value={correctionBalance}
                                             onMoneyChange={setCorrectionBalance}
                                             className="w-full bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 pl-7 font-bold outline-none focus:ring-2 ring-amber-400"
@@ -171,10 +185,10 @@ export default function DebtWizard({
                                     </div>
                                     <input
                                         type="text"
-                                        value={adjustmentReason}
+                                        value={adjustmentReason} maxLength={500}
                                         onChange={e => setAdjustmentReason(e.target.value)}
                                         className="flex-1 bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-400"
-                                        placeholder="Razón (ej: pago hecho por error)"
+                                        aria-label="Razón de la corrección" placeholder="Razón (ej: pago hecho por error)"
                                     />
                                 </div>
                                 <div className="flex justify-end gap-2">
@@ -200,10 +214,10 @@ export default function DebtWizard({
                 {tipo === 'CARD' ? (
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="text" placeholder="Nombre (Ej: Visa)" value={cardForm.name} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
+                            <input type="text" aria-label="Nombre de la tarjeta" placeholder="Nombre (Ej: Visa)" value={cardForm.name} maxLength={100} onChange={e => setCardForm({ ...cardForm, name: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-zinc-300" />
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
-                                <SmartMoneyInput
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
+                                <SmartMoneyInput aria-label="Límite de la tarjeta"
                                     placeholder="Límite"
                                     value={cardForm.limit}
                                     onMoneyChange={(val) => setCardForm({ ...cardForm, limit: val })}
@@ -212,10 +226,10 @@ export default function DebtWizard({
                             </div>
                         </div>
                         <div>
-                            <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
+                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Deuda Anterior (Opcional)</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
-                                <SmartMoneyInput
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
+                                <SmartMoneyInput aria-label="Deuda anterior (opcional)"
                                     placeholder="0.00"
                                     value={cardForm.initialBalance}
                                     onMoneyChange={(val) => setCardForm({ ...cardForm, initialBalance: val })}
@@ -224,18 +238,18 @@ export default function DebtWizard({
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <input type="number" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
-                            <input type="number" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none" />
+                            <input type="number" aria-label="Día de corte" placeholder="Día Corte" value={cardForm.cutoffDay} onChange={e => setCardForm({ ...cardForm, cutoffDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold" />
+                            <input type="number" aria-label="Día de pago" placeholder="Día Pago" value={cardForm.paymentDay} onChange={e => setCardForm({ ...cardForm, paymentDay: e.target.value })} className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold" />
                         </div>
                         <div className="relative">
                             <input
-                                type="number"
-                                placeholder="Tasa Interés"
+                                type="number" inputMode="decimal"
+                                aria-label="Tasa de interés" placeholder="Tasa Interés"
                                 value={cardForm.interestRate}
                                 onChange={e => setCardForm({ ...cardForm, interestRate: e.target.value })}
-                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                         </div>
                     </div>
                 ) : (
@@ -244,30 +258,31 @@ export default function DebtWizard({
                         {/* Common Fields */}
                         <div className="space-y-4">
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">
                                     {modoPrestamo === 'BANK' ? "Institución Financiera" : "Nombre del Prestamista"}
                                 </label>
                                 <input
                                     type="text"
+                                    aria-label={modoPrestamo === 'BANK' ? "Institución financiera" : "Nombre del prestamista"}
                                     placeholder={modoPrestamo === 'BANK' ? "Ej: Banco General" : "Ej: Mamá, Tío Juan"}
-                                    value={loanForm.name}
+                                    value={loanForm.name} maxLength={100}
                                     onChange={e => setLoanForm({ ...loanForm, name: e.target.value, lender: e.target.value })}
                                     className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-indigo-500/20"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Monto Total de la Deuda</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
-                                    <SmartMoneyInput
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
+                                    <SmartMoneyInput aria-label="Monto total de la deuda"
                                         placeholder="0.00"
                                         value={loanForm.totalAmount}
                                         onMoneyChange={(val) => setLoanForm({ ...loanForm, totalAmount: parseFloat(val) })}
                                         className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none border-2 border-transparent focus:border-indigo-500/20"
                                     />
                                 </div>
-                                <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">
+                                <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">
                                     La cantidad original que te prestaron.
                                 </p>
                             </div>
@@ -278,52 +293,52 @@ export default function DebtWizard({
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
                                         <div className="flex items-center justify-between ml-1 mb-1">
-                                            <label className="text-xs font-bold text-zinc-500 uppercase">Tasa</label>
+                                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tasa</label>
                                             <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Mensual</button>
-                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Anual</button>
+                                                <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                             </div>
                                         </div>
                                         <div className="relative">
-                                            <SmartMoneyInput
+                                            <SmartMoneyInput aria-label="Tasa de interés"
                                                 placeholder="0.0"
                                                 value={tasaMostrada || ''}
                                                 onMoneyChange={handleTasaChange}
-                                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                         </div>
                                         {tasaAnual > 0 && (
-                                            <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">{tasaEquivalente}</p>
+                                            <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">{tasaEquivalente}</p>
                                         )}
                                     </div>
                                     <div>
-                                        <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo</label>
+                                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo</label>
                                         <div className="relative">
-                                            <input
-                                                type="number"
+                                            <input aria-label="Plazo"
+                                                type="number" inputMode="numeric"
                                                 placeholder="12"
-                                                value={loanForm.termMonths}
-                                                onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
-                                                className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                value={loanForm.termMonths || ''}
+                                                onChange={e => setLoanForm({ ...loanForm, termMonths: e.target.value === '' ? 0 : parseInt(e.target.value, 10) })}
+                                                className="w-full p-3 pr-12 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                             />
-                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-400">Meses</span>
+                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-xs text-zinc-600 dark:text-zinc-300">Meses</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
+                                    <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Cuota Mensual (Letra)</label>
                                     <div className="relative">
-                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
-                                        <SmartMoneyInput
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">$</span>
+                                        <SmartMoneyInput aria-label="Cuota mensual"
                                             placeholder="0.00"
                                             value={loanForm.monthlyPayment || ''}
                                             onMoneyChange={(val) => setLoanForm({ ...loanForm, monthlyPayment: parseFloat(val) })}
-                                            className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                            className="w-full p-3 pl-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                         />
                                     </div>
-                                    <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">
+                                    <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">
                                         Lo que pagas mensualmente al banco.
                                     </p>
                                 </div>
@@ -335,6 +350,10 @@ export default function DebtWizard({
                                 <div className="flex items-center justify-between bg-zinc-50 dark:bg-zinc-800 p-3 rounded-xl">
                                     <span className="text-sm font-bold text-zinc-600 dark:text-zinc-300">¿Cobra Intereses?</span>
                                     <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={amigoConInteres}
+                                        aria-label="¿Cobra intereses?"
                                         onClick={() => onAmigoConInteres(!amigoConInteres)}
                                         className={`w-12 h-7 rounded-full transition-colors relative ${amigoConInteres ? 'bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                                     >
@@ -346,34 +365,34 @@ export default function DebtWizard({
                                     <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-1">
                                         <div>
                                             <div className="flex items-center justify-between ml-1 mb-1">
-                                                <label className="text-xs font-bold text-zinc-500 uppercase">Tasa Aprox.</label>
+                                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase">Tasa Aprox.</label>
                                                 <div className="flex bg-zinc-100 dark:bg-zinc-800 rounded-md p-0.5">
-                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Mensual</button>
-                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-400'}`}>Anual</button>
+                                                    <button type="button" onClick={() => setRateUnit('MONTHLY')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'MONTHLY' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Mensual</button>
+                                                    <button type="button" onClick={() => setRateUnit('ANNUAL')} className={`px-2.5 py-1.5 rounded text-[11px] font-black transition-all ${rateUnit === 'ANNUAL' ? 'bg-white dark:bg-zinc-700 shadow-xs' : 'text-zinc-600 dark:text-zinc-300'}`}>Anual</button>
                                                 </div>
                                             </div>
                                             <div className="relative">
-                                                <SmartMoneyInput
+                                                <SmartMoneyInput aria-label="Tasa de interés"
                                                     placeholder="0.0"
                                                     value={tasaMostrada || ''}
                                                     onMoneyChange={handleTasaChange}
-                                                    className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                    className="w-full p-3 pr-8 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                                 />
-                                                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-400">%</span>
+                                                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-zinc-500">%</span>
                                             </div>
                                             {tasaAnual > 0 && (
-                                                <p className="text-[10px] text-zinc-400 font-medium ml-1 mt-1">{tasaEquivalente}</p>
+                                                <p className="text-[10px] text-zinc-600 dark:text-zinc-300 font-medium ml-1 mt-1">{tasaEquivalente}</p>
                                             )}
                                         </div>
                                         <div>
-                                            <label className="text-xs font-bold text-zinc-500 uppercase ml-1 mb-1 block">Plazo Estimado</label>
+                                            <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase ml-1 mb-1 block">Plazo Estimado</label>
                                             <div className="relative">
-                                                <input
-                                                    type="number"
+                                                <input aria-label="Plazo Estimado"
+                                                    type="number" inputMode="numeric"
                                                     placeholder="Meses"
-                                                    value={loanForm.termMonths}
-                                                    onChange={e => setLoanForm({ ...loanForm, termMonths: parseFloat(e.target.value) })}
-                                                    className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold outline-none"
+                                                    value={loanForm.termMonths || ''}
+                                                    onChange={e => setLoanForm({ ...loanForm, termMonths: e.target.value === '' ? 0 : parseInt(e.target.value, 10) })}
+                                                    className="w-full p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl font-bold"
                                                 />
                                             </div>
                                         </div>
@@ -384,10 +403,6 @@ export default function DebtWizard({
                     </div>
                 )}
 
-                <button onClick={onGuardar} disabled={guardando} className={`w-full mt-6 py-4 rounded-xl font-black text-lg hover:scale-[1.02] transition-transform text-white ${tipo === 'CARD' ? 'bg-pink-500' : modoPrestamo === 'BANK' ? 'bg-indigo-600' : 'bg-amber-500'}`}>
-                    {guardando ? 'Guardando...' : (editando ? 'Guardar Cambios' : 'Crear Registro')}
-                </button>
-            </div>
-        </div>
+        </ModalShell>
     );
 }

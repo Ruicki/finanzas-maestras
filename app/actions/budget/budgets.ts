@@ -3,6 +3,8 @@
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { requireOwnership } from '@/lib/auth-utils';
+import { errorDePresupuestoMensual } from '@/lib/budgets';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 // ─── PRESUPUESTO POR MES (CATEGORY BUDGET) ────────────────────────────────
 // Permite asignar un límite de gasto distinto a cada categoría por mes
@@ -17,10 +19,13 @@ export interface CategoryBudgetInput {
 }
 
 export async function setCategoryBudget(data: CategoryBudgetInput) {
+    const motivo = errorDePresupuestoMensual(data.year, data.month, Number(data.limit) || 0);
+    if (motivo) return { success: false as const, error: motivo };
+
     const category = await prisma.category.findUnique({
         where: { id: data.categoryId },
     });
-    if (!category) throw new Error('Categoría no encontrada');
+    if (!category) throw new ErrorDeUsuario('Categoría no encontrada');
     await requireOwnership(category.profileId);
 
     const limit = Number(data.limit) || 0;
@@ -54,5 +59,5 @@ export async function setCategoryBudget(data: CategoryBudgetInput) {
     }
 
     revalidatePath('/');
-    return { success: true };
+    return { success: true as const };
 }

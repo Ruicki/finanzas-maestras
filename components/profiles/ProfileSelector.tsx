@@ -25,12 +25,12 @@ export default function ProfileSelector({ profiles, onSelect }: ProfileSelectorP
                                 {profile.name.charAt(0).toUpperCase()}
                             </span>
                         </div>
-                        <span className="text-zinc-400 text-xl font-medium group-hover:text-white transition-colors">
+                        <span className="text-zinc-600 dark:text-zinc-300 text-xl font-medium group-hover:text-white transition-colors">
                             {profile.name}
                         </span>
                         {/* Insignia de Admin */}
                         {profile.role === 'ADMIN' && (
-                            <span className="bg-amber-500/20 text-amber-500 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/50 mt-1">
+                            <span className="bg-amber-500/20 text-amber-700 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/50 mt-1">
                                 ADMIN
                             </span>
                         )}

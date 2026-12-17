@@ -69,9 +69,13 @@ export function ColorThemeProvider({ children }: { children: React.ReactNode }) 
         }
     };
 
-    useEffect(() => {
-        document.documentElement.setAttribute('data-color-theme', colorTheme);
-    }, [colorTheme]);
+    // No hay un efecto que copie `colorTheme` al DOM: el atributo ya lo dejan
+    // los scripts de arranque y lo actualiza setColorTheme. Ese efecto existía
+    // y, al montar, escribía el valor INICIAL del estado (el tema por defecto)
+    // encima del tema de la cuenta que app/page.tsx acababa de aplicar. En
+    // producción eso era un parpadeo a "marino"; en desarrollo (Strict Mode
+    // repite los efectos) el primer efecto volvía a leer ya "marino" del DOM y
+    // el tema de la cuenta se perdía del todo.
 
     return (
         <ColorThemeContext.Provider value={{ colorTheme, setColorTheme }}>

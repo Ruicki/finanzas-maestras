@@ -1,17 +1,20 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { getProfileById } from '@/app/actions/budget';
 import { logout, stopImpersonation } from '@/app/actions/auth';
 import { ensureProfileIntegrity } from '@/app/actions/onboarding';
 import MonthSelector from '@/components/dashboard/MonthSelector';
 import ExportMenu from '@/components/dashboard/ExportMenu';
+import KpiCard from '@/components/dashboard/KpiCard';
+import { skeleton } from '@/components/ui/styles';
 import { ProfileWithData } from '@/types';
 import { SettingsIcon, LogOutIcon, EyeIcon, EyeOffIcon, WalletIcon, TrendingUpIcon, DollarSignIcon, CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
-import { Briefcase, Landmark, Target } from 'lucide-react';
+import { Briefcase, Landmark, Target, Receipt, PieChart } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from 'sonner';
+import { formatMoney } from '@/lib/utils';
 import { esPagoDeDeuda } from '@/lib/expense-category';
 import { gastosVisiblesEnElMes, totalGastadoDelMes } from '@/lib/dashboard-expenses';
 import { businessMonthKey } from '@/lib/dates';
@@ -53,6 +56,17 @@ function toValidTab(tab: string | null): ValidTab {
     if (tab === 'insights') return 'budgets';
     return (VALID_TABS as readonly string[]).includes(tab ?? '') ? (tab as ValidTab) : 'accounts';
 }
+
+// Pestañas del dashboard, en orden. "budgets" se muestra como "Panorama"
+// (Presupuesto + Análisis fusionados, pedido del usuario).
+const DASHBOARD_TABS: { id: ValidTab; label: string; Icon: React.ComponentType<{ size?: number; className?: string }> }[] = [
+    { id: 'accounts', label: 'Cuentas', Icon: Landmark },
+    { id: 'incomes', label: 'Ingresos', Icon: DollarSignIcon },
+    { id: 'expenses', label: 'Gastos', Icon: Receipt },
+    { id: 'goals', label: 'Metas', Icon: Target },
+    { id: 'debts', label: 'Deudas', Icon: CardIcon },
+    { id: 'budgets', label: 'Panorama', Icon: PieChart },
+];
 
 export default function BudgetDashboard({ initialProfile, isImpersonating = false, reparacionPendiente = false }: BudgetDashboardProps) {
     const router = useRouter();
@@ -126,8 +140,10 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
             await logout(); // Server Action
         } catch (error) {
             console.error("Logout failed", error);
-            // Fallback: force hard reload to login
-            window.location.href = '/login';
+            // Respaldo: ?salir=1 hace que proxy.ts borre las cookies él mismo.
+            // Antes iba a /login a secas y, con la sesión todavía válida, el
+            // proxy lo devolvía a /: el usuario creía haber salido y no.
+            window.location.href = '/login?salir=1';
         }
     };
 
@@ -222,10 +238,10 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
     const netWorth = totalAssets + totalGoalsSaved - totalCreditDebt;
 
     return (
-        <div className={`w-full max-w-[1400px] mx-auto space-y-12 p-6 md:p-12 pb-32 ${isPrivateMode ? 'private-mode' : ''}`}>
+        <div className={`w-full max-w-[1400px] mx-auto space-y-6 md:space-y-10 px-4 py-5 sm:px-6 md:p-10 lg:p-12 pb-32 ${isPrivateMode ? 'private-mode' : ''}`}>
             {/* IMPERSONATION BANNER */}
             {isImpersonating && (
-                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-5 duration-300">
+                <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-5 duration-300">
                     <div className="bg-indigo-600 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-4 border border-indigo-400">
                         <div className="flex items-center gap-2">
                             <EyeIcon size={18} />
@@ -233,11 +249,17 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                         </div>
                         <button
                             onClick={async () => {
-                                await stopImpersonation();
-                                toast.success("Volviendo a tu perfil...");
-                                router.refresh();
+                                try {
+                                    await stopImpersonation();
+                                    toast.success("Volviendo a tu perfil...");
+                                    router.refresh();
+                                } catch {
+                                    // Sin esto, un fallo de red no daba ninguna señal.
+                                    toast.error("No se pudo salir de la vista de este perfil. Revisa tu conexión e inténtalo de nuevo.");
+                                }
                             }}
-                            className="bg-white text-indigo-600 px-3 py-1 rounded-full text-xs font-black hover:bg-indigo-50 transition-colors"
+                            className="min-h-9 bg-white text-indigo-600 px-4 rounded-full text-xs font-black hover:bg-indigo-50 transition-colors"
+                            aria-label="Salir de la vista de este perfil"
                         >
                             SALIR
                         </button>
@@ -245,30 +267,31 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                 </div>
             )}
 
-            {/* HEADER */}
-            <div className="flex flex-col md:flex-row justify-between items-center md:items-end gap-6 border-b border-zinc-200 dark:border-zinc-800 pb-10">
-                <div className="text-center md:text-left">
-                    <h1 className="font-title text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white mb-4">
-                        Finanzas Maestras
-                    </h1>
-                    <div className="flex flex-col md:flex-row md:items-center gap-4">
-                        <p className="text-zinc-500 dark:text-white/70 font-bold text-lg">Control total de tu flujo.</p>
-
-                        {/* Month Selector */}
-                        <MonthSelector
-                            currentDate={selectedDate}
-                            onMonthChange={setSelectedDate}
-                        />
+            {/* HEADER — en móvil: título + una sola fila de acciones de 44 px y el
+                selector de mes a lo ancho; en escritorio, todo en una línea. */}
+            <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-zinc-200 dark:border-zinc-800 pb-6 md:pb-8">
+                <div className="flex flex-col gap-3 min-w-0">
+                    <div>
+                        <h1 className="font-title text-2xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                            Finanzas Maestras
+                        </h1>
+                        <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 font-medium">Control total de tu flujo.</p>
                     </div>
+                    <MonthSelector
+                        currentDate={selectedDate}
+                        onMonthChange={setSelectedDate}
+                    />
                 </div>
 
-                <div className="flex flex-wrap gap-3 items-center">
+                <nav aria-label="Acciones de la cuenta" className="flex items-center gap-2 flex-wrap">
                     <button
                         onClick={() => setIsPrivateMode(!isPrivateMode)}
-                        className={`p-3 rounded-2xl border transition-all relative group overflow-hidden ${isPrivateMode ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-indigo-400'}`}
-                        title="Modo Privado (Blur)"
+                        className={`inline-flex items-center justify-center size-11 shrink-0 rounded-2xl transition-colors ${isPrivateMode ? 'bg-indigo-600 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}`}
+                        title={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos (modo privado)'}
+                        aria-label={isPrivateMode ? 'Mostrar montos' : 'Ocultar montos'}
+                        aria-pressed={isPrivateMode}
                     >
-                        {isPrivateMode ? <EyeOffIcon className="w-6 h-6" /> : <EyeIcon className="w-6 h-6" />}
+                        {isPrivateMode ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                     </button>
 
                     <ThemeToggle />
@@ -277,31 +300,34 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
 
                     <button
                         onClick={() => setShowUserSettings(true)}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2"
+                        aria-label="Ajustes"
+                        className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-2xl text-sm font-bold transition-colors"
                     >
                         <SettingsIcon className="w-5 h-5" />
-                        <span className="hidden md:inline">Ajustes</span>
+                        <span className="hidden lg:inline">Ajustes</span>
                     </button>
 
                     <button
                         onClick={handleLogout}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2"
+                        aria-label="Cerrar sesión"
+                        className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-2xl text-sm font-bold transition-colors"
                     >
                         <LogOutIcon className="w-5 h-5" />
-                        <span className="hidden md:inline">Salir</span>
+                        <span className="hidden lg:inline">Salir</span>
                     </button>
 
                     {activeProfile?.role === 'ADMIN' && (
                         <button
                             onClick={() => setShowProfileManager(true)}
-                            className="bg-indigo-600 dark:bg-white text-white dark:text-black hover:bg-zinc-800 dark:hover:bg-zinc-200 px-4 py-3 rounded-2xl font-bold transition-all flex items-center gap-2 shadow-lg hover:shadow-xl"
+                            aria-label="Gestionar perfiles"
+                            className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 lg:px-4 shrink-0 bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 rounded-2xl text-sm font-bold transition-colors shadow-sm"
                         >
-                            <Briefcase className="w-5 h-5 lucide-animated" />
-                            <span className="hidden md:inline">Gestionar</span>
+                            <Briefcase className="w-5 h-5" />
+                            <span className="hidden lg:inline">Gestionar</span>
                         </button>
                     )}
-                </div>
-            </div>
+                </nav>
+            </header>
 
             {/* MODALS */}
             {showUserSettings && (
@@ -336,102 +362,84 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
             {/* DASHBOARD CONTENT */}
             {activeProfile ? (
                 <>
-                    {/* KPI CARDS */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {/* 1. Cash Available */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <WalletIcon className="w-20 h-20 text-indigo-600 dark:text-indigo-400" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Dinero disponible</p>
-                            <p className={`font-accent text-3xl md:text-4xl tabular-nums relative z-10 blur-sensitive ${balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-500'}`}>
-                                ${balance.toFixed(2)}
-                            </p>
-                            <div className="mt-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
-                                {bankBalance > 0 && <span className="text-indigo-600 dark:text-indigo-400">Banco ${bankBalance.toFixed(0)}</span>}
-                                {cashBalance > 0 && <span className="text-emerald-600 dark:text-emerald-400">Efectivo ${cashBalance.toFixed(0)}</span>}
-                                {walletBalance > 0 && <span className="text-zinc-600 dark:text-zinc-400">Billetera ${walletBalance.toFixed(0)}</span>}
-                            </div>
-                        </div>
+                    {/* KPI CARDS — 2×2 en móvil (las dos de saldo a lo ancho),
+                        4 columnas en escritorio. Las cifras se calculan arriba;
+                        KpiCard solo las presenta. */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+                        <KpiCard
+                            hero
+                            className="col-span-2 lg:col-span-1"
+                            label="Dinero disponible"
+                            value={formatMoney(balance)}
+                            valueClassName={balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-700 dark:text-red-400'}
+                            icon={<WalletIcon className="w-4 h-4" />}
+                        >
+                            {bankBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Banco <span className="blur-sensitive">{formatMoney(bankBalance)}</span></span>}
+                            {cashBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Efectivo <span className="blur-sensitive">{formatMoney(cashBalance)}</span></span>}
+                            {walletBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Billetera <span className="blur-sensitive">{formatMoney(walletBalance)}</span></span>}
+                        </KpiCard>
 
-                        {/* 2. Net Worth */}
-                        <div className="bg-surface dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <TrendingUpIcon className={`w-20 h-20 ${netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`} />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Patrimonio Neto</p>
-                            <p className={`font-accent text-3xl md:text-4xl tabular-nums relative z-10 blur-sensitive ${netWorth >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
-                                ${netWorth.toFixed(2)}
-                            </p>
-                            <div className="mt-2 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
-                                <span className="text-emerald-600 dark:text-emerald-400">Ingresos ${totalMonthlyIncome.toFixed(0)}</span>
-                                <span className="text-zinc-300 dark:text-zinc-600">vs</span>
-                                <span className="text-red-400">Gastos ${totalExpenses.toFixed(0)}</span>
-                                <span className="text-zinc-300 dark:text-zinc-600">vs</span>
-                                <span className="text-amber-400">Deudas ${totalCreditDebt.toFixed(0)}</span>
-                            </div>
-                        </div>
+                        <KpiCard
+                            hero
+                            className="col-span-2 lg:col-span-1"
+                            label="Patrimonio neto"
+                            value={formatMoney(netWorth)}
+                            valueClassName={netWorth >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}
+                            icon={<TrendingUpIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Cuentas y metas menos deudas</span>
+                        </KpiCard>
 
-                        {/* 3. Monthly Income (Filtered) */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <DollarSignIcon className="w-20 h-20 text-emerald-600 dark:text-emerald-400" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Ingresos (Mes)</p>
-                            <p className="font-accent text-3xl md:text-4xl tabular-nums text-emerald-600 dark:text-emerald-400 relative z-10 blur-sensitive">
-                                +${totalMonthlyIncome.toFixed(2)}
-                            </p>
-                        </div>
+                        <KpiCard
+                            // Hasta que el cliente conoce la fecha, el mes es enero
+                            // de 2000 (ver currentDate): sin esto, el HTML del
+                            // servidor pintaba un instante ingresos y gastos falsos.
+                            loading={!selectedDate}
+                            label="Ingresos del mes"
+                            value={`+${formatMoney(totalMonthlyIncome)}`}
+                            valueClassName="text-emerald-700 dark:text-emerald-400"
+                            icon={<DollarSignIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Gastos <span className="text-red-700 dark:text-red-400 blur-sensitive">{formatMoney(totalExpenses)}</span></span>
+                        </KpiCard>
 
-                        {/* 4. Total Debt */}
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 rounded-4xl shadow-sm relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <TrendingUpIcon className="w-20 h-20 text-red-500" />
-                            </div>
-                            <p className="text-zinc-500 font-bold mb-1 uppercase text-xs tracking-wider">Deuda Total</p>
-                            <p className="font-accent text-3xl md:text-4xl tabular-nums text-red-500 relative z-10 blur-sensitive">
-                                -${totalCreditDebt.toFixed(2)}
-                            </p>
-                        </div>
+                        <KpiCard
+                            label="Deuda total"
+                            value={`-${formatMoney(totalCreditDebt)}`}
+                            valueClassName="text-red-700 dark:text-red-400"
+                            icon={<CardIcon className="w-4 h-4" />}
+                        >
+                            <span className="text-zinc-600 dark:text-zinc-300">Tarjetas y préstamos</span>
+                        </KpiCard>
                     </div>
 
-                    {/* TABS NAVIGATION */}
-                    <div className="bg-surface dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 backdrop-blur-xl relative md:sticky md:top-6 z-40 mb-8 md:mb-0 shadow-xl shadow-zinc-200/50 dark:shadow-none mx-auto max-w-5xl">
-                        <div className="grid grid-cols-3 md:flex md:justify-between gap-1">
-                            {/* Accounts */}
-                            <button onClick={() => updateTab('accounts')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'accounts' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <Landmark className="lucide-animated" size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Cuentas</span>
-                            </button>
-                            {/* Incomes */}
-                            <button onClick={() => updateTab('incomes')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'incomes' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <DollarSignIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Ingresos</span>
-                            </button>
-                            {/* Expenses */}
-                            <button onClick={() => updateTab('expenses')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'expenses' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <TrendingUpIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Gastos</span>
-                            </button>
-                            {/* Goals */}
-                            <button onClick={() => updateTab('goals')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'goals' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <Target className="lucide-animated" size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Metas</span>
-                            </button>
-                            {/* Debts */}
-                            <button onClick={() => updateTab('debts')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'debts' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <CardIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Deudas</span>
-                            </button>
-                            {/* Budgets + Insights fusionados (pedido del usuario: se
-                                percibían como pestañas redundantes). Análisis vive
-                                ahora como una sub-pestaña dentro de este tab. */}
-                            <button onClick={() => updateTab('budgets')} className={`flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-3 px-2 md:px-6 rounded-xl transition-all duration-300 md:flex-1 ${activeTab === 'budgets' ? 'bg-indigo-600 dark:bg-white text-white dark:text-black shadow-lg scale-[1.02]' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
-                                <TrendingUpIcon size={18} />
-                                <span className="text-[10px] md:text-sm font-bold uppercase md:normal-case tracking-wide">Panorama</span>
-                            </button>
-                        </div>
-                    </div>
+                    {/* TABS NAVIGATION — barra inferior fija en móvil (al alcance
+                        del pulgar, sin tener que volver arriba), píldora fija
+                        arriba en escritorio. */}
+                    <nav
+                        aria-label="Secciones"
+                        className="fixed inset-x-0 bottom-0 z-40 max-md:mb-0! border-t border-zinc-200 dark:border-zinc-800 bg-surface/95 dark:bg-zinc-900/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:sticky md:top-4 md:bottom-auto md:inset-x-auto md:mx-auto md:max-w-5xl md:rounded-2xl md:border md:p-1.5 md:shadow-lg md:shadow-zinc-900/5"
+                    >
+                        <ul className="grid grid-cols-6 md:flex md:gap-1">
+                            {DASHBOARD_TABS.map(({ id, label, Icon }) => {
+                                const activo = activeTab === id;
+                                return (
+                                    <li key={id} className="md:flex-1">
+                                        <button
+                                            onClick={() => updateTab(id)}
+                                            aria-current={activo ? 'page' : undefined}
+                                            className={`w-full min-h-14 md:min-h-11 flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 px-1 md:px-4 md:rounded-xl transition-colors ${activo ? 'text-indigo-600 dark:text-indigo-400 md:bg-indigo-600 md:text-white md:dark:bg-zinc-50 md:dark:text-zinc-900 md:shadow-sm' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white md:hover:bg-zinc-100 md:dark:hover:bg-zinc-800'}`}
+                                        >
+                                            <span className={`inline-flex items-center justify-center h-7 w-12 md:w-auto md:h-auto rounded-full transition-colors ${activo ? 'bg-indigo-600/12 dark:bg-indigo-400/15 md:bg-transparent md:dark:bg-transparent' : ''}`}>
+                                                <Icon size={18} />
+                                            </span>
+                                            <span className={`text-[10px] md:text-sm tracking-tight ${activo ? 'font-bold' : 'font-semibold'}`}>{label}</span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </nav>
 
                     {/* TABS CONTENT */}
                     <div className="min-h-[500px]">
@@ -461,7 +469,18 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             />
                         )}
 
-                        {activeTab === 'expenses' && (
+                        {/* Gastos y Panorama filtran por mes: mientras no hay
+                            fecha real, esqueleto en vez de datos de enero de 2000. */}
+                        {!selectedDate && (activeTab === 'expenses' || activeTab === 'budgets') && (
+                            <div role="status" aria-label="Cargando el mes" className="space-y-3">
+                                <div className={`${skeleton} h-10 w-48`} />
+                                <div className={`${skeleton} h-32`} />
+                                <div className={`${skeleton} h-20`} />
+                                <div className={`${skeleton} h-20`} />
+                            </div>
+                        )}
+
+                        {selectedDate && activeTab === 'expenses' && (
                             <ExpensesTab
                                 expenses={expensesList}
                                 allExpenses={activeProfile?.expenses?.filter((e) => !esPagoDeDeuda(e)) || []}
@@ -497,7 +516,7 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             />
                         )}
 
-                        {activeTab === 'budgets' && (
+                        {selectedDate && activeTab === 'budgets' && (
                             <BudgetsTab
                                 categories={activeProfile.categories || []}
                                 expenses={expensesList}

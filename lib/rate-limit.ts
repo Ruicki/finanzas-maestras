@@ -22,8 +22,28 @@ async function getClientIp(): Promise<string> {
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
+/**
+ * Cada correo o IP distinto crea una entrada, y antes nunca se borraban: en un
+ * servidor de larga vida (o con alguien probando correos al azar) el Map crecía
+ * sin límite. Pasado este tamaño, se descartan las ventanas ya vencidas.
+ */
+const LIMPIAR_DESDE = 1000;
+
+function limpiarVencidas(now: number) {
+    if (attempts.size < LIMPIAR_DESDE) return;
+    for (const [clave, entrada] of attempts) {
+        if (now > entrada.resetAt) attempts.delete(clave);
+    }
+}
+
+/** Solo para pruebas: cuántas entradas guarda el modo en memoria. */
+export function entradasEnMemoria(): number {
+    return attempts.size;
+}
+
 function bumpInMemory(key: string, max: number): { allowed: boolean; retryAfterMs: number } {
     const now = Date.now();
+    limpiarVencidas(now);
     const entry = attempts.get(key);
 
     if (!entry || now > entry.resetAt) {

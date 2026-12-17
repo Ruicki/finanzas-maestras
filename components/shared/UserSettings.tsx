@@ -46,17 +46,17 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <span className="bg-zinc-100 dark:bg-zinc-800 p-2 rounded-xl">⚙️</span>
                         Ajustes de Usuario
                     </h3>
-                    <button onClick={onClose} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full">
+                    <button onClick={onClose} aria-label="Cerrar" className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full">
                         <XIcon size={20} />
                     </button>
                 </div>
 
                 <form action={handleSubmit} className="p-6 space-y-5">
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                             <UserIcon size={14} /> Nombre
                         </label>
-                        <input
+                        <input aria-label="Nombre"
                             name="name"
                             defaultValue={profile.name}
                             required
@@ -65,10 +65,10 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                             <MailIcon size={14} /> Correo Electrónico
                         </label>
-                        <input
+                        <input aria-label="Correo Electrónico"
                             name="email"
                             type="email"
                             defaultValue={profile.email || ''}
@@ -81,7 +81,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                         <label className="text-xs font-bold text-orange-500 uppercase tracking-wider flex items-center gap-2">
                             <LockIcon size={14} /> Cambiar Contraseña
                         </label>
-                        <input
+                        <input aria-label="Nueva contraseña"
                             name="password"
                             type="password"
                             placeholder="Dejar en blanco para mantener actual"
@@ -91,7 +91,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
 
                     {/* ZONA DE PELIGRO */}
                     <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
-                        <h4 className="text-xs font-black text-red-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <h4 className="text-xs font-black text-red-700 dark:text-red-400 uppercase tracking-wider mb-4 flex items-center gap-2">
                             Zona de Peligro
                         </h4>
                         <button
@@ -109,7 +109,7 @@ export default function UserSettings({ profile, onClose, onUpdate }: UserSetting
                                     }
                                 }
                             }}
-                            className="w-full bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 font-bold py-3 rounded-xl border border-red-100 dark:border-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors flex items-center justify-center gap-2"
+                            className="w-full bg-red-50 dark:bg-red-900/10 text-red-700 dark:text-red-400 font-bold py-3 rounded-xl border border-red-100 dark:border-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors flex items-center justify-center gap-2"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                             Resetear Todos los Datos

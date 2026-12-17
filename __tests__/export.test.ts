@@ -123,3 +123,45 @@ describe('generateSnapshotCSV', () => {
         expect(csv).not.toContain('-400');
     });
 });
+
+describe('protección contra fórmulas en el CSV', () => {
+    it('neutraliza textos que Excel ejecutaría como fórmula', () => {
+        const csv = generateTransactionsCSV(datos({
+            gastos: [
+                { fecha, nombre: '=HYPERLINK("http://x.test","clic")', monto: 10, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+                { fecha, nombre: '+1+1', monto: 5, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+                { fecha, nombre: '@SUM(A1)', monto: 5, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false },
+            ],
+            categorias: [{ id: 1, nombre: '-Varios' }],
+        } as Partial<DatosExportables>));
+        expect(csv).toContain(`"'=HYPERLINK(""http://x.test"",""clic"")"`);
+        expect(csv).toContain(",'+1+1,");
+        expect(csv).toContain(",'@SUM(A1),");
+        expect(csv).toContain("'-Varios");
+        expect(csv).not.toMatch(/(^|,)=HYPERLINK/m);
+    });
+
+    it('no toca los montos negativos, que son números', () => {
+        const csv = generateTransactionsCSV(datos({
+            gastos: [{ fecha, nombre: 'Alquiler', monto: 650, categoriaId: 1, cuentaId: null, tarjetaId: null, proyectado: false }],
+            categorias: [{ id: 1, nombre: 'Vivienda' }],
+        } as Partial<DatosExportables>));
+        expect(csv).toContain(',-650,');
+        expect(csv).not.toContain("'-650");
+    });
+});
+
+describe('fechas del CSV', () => {
+    const gasto = (fecha: Date) => ({ fecha, nombre: 'Cena', monto: 20, categoriaId: null, cuentaId: null, tarjetaId: null, proyectado: false });
+
+    it('usan el día de Panamá: las 21:00 del 15 (02:00 UTC del 16) siguen siendo el 15', () => {
+        const csv = generateTransactionsCSV(datos({ gastos: [gasto(new Date('2026-03-16T02:00:00Z'))] }));
+        expect(csv.split('\n')[1]).toMatch(/^15\/03\/2026,/);
+    });
+
+    it('una fecha inválida deja la celda vacía en vez de romper la exportación', () => {
+        expect(() => generateTransactionsCSV(datos({ gastos: [gasto(new Date('no es fecha'))] }))).not.toThrow();
+        const csv = generateTransactionsCSV(datos({ gastos: [gasto(new Date('no es fecha'))] }));
+        expect(csv.split('\n')[1]).toMatch(/^,Gasto,/);
+    });
+});

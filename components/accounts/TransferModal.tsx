@@ -1,12 +1,16 @@
 'use client';
+import ModalShell from '@/components/ui/ModalShell';
+import { btnPrimary } from '@/components/ui/styles';
 
 import { useState, useEffect } from 'react';
 import { createTransfer } from '@/app/actions/budget';
 import { toast } from 'sonner';
 import { useScrollLock } from '@/hooks/useScrollLock';
-import { ArrowRightLeft, ChevronRight, X, ArrowDown, ArrowRight } from "lucide-react";
+import { ChevronRight, ArrowDown, ArrowRight } from "lucide-react";
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
+import { formatMontoConSimbolo } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 
@@ -74,34 +78,33 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
             onSuccess();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error en la transferencia");
+            toast.error(mensajeDeError(error, "Error en la transferencia"));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 max-h-[85dvh]">
-
-                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-full">
-                            <ArrowRightLeft className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-                        </div>
-                        <h2 className="text-xl font-black text-zinc-900 dark:text-white">Transferir Fondos</h2>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors">
-                        <X className="w-5 h-5 text-zinc-500" />
+        <ModalShell
+            onClose={onClose}
+            title="Transferir fondos"
+            maxWidthClass="sm:max-w-md"
+            footer={<>
+                    <button
+                        onClick={handleTransfer}
+                        disabled={loading || !sourceId || !destinationId || numAmount <= 0 || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
+                        className={`${btnPrimary} w-full min-h-12 text-base`}
+                    >
+                        {loading ? 'Procesando...' : 'Confirmar Transferencia'}
                     </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            </>}
+        >
+                <div className="space-y-6">
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">Desde (Origen)</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Desde (Origen)</label>
                         <div className="relative">
-                            <select
+                            <select aria-label="Desde (Origen)"
                                 value={sourceId ?? ''}
                                 onChange={(e) => { setSourceId(Number(e.target.value)); setDestinationId(null); }}
                                 className="w-full appearance-none bg-zinc-100 dark:bg-zinc-800 border-2 border-transparent focus:border-indigo-500 rounded-2xl p-4 pr-10 font-bold text-zinc-900 dark:text-white outline-none transition-all cursor-pointer"
@@ -109,24 +112,24 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                 <option value="" disabled>Seleccionar cuenta...</option>
                                 {accounts.map(acc => (
                                     <option key={acc.id} value={acc.id}>
-                                        {acc.name} ({acc.symbol || '$'} {Number(acc.balance).toFixed(2)})
+                                        {acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})
                                     </option>
                                 ))}
                             </select>
-                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 rotate-90" />
+                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 rotate-90" />
                         </div>
                     </div>
 
                     <div className="flex justify-center -my-2 relative z-10">
                         <div className="bg-white dark:bg-zinc-900 p-2 rounded-full border border-zinc-100 dark:border-zinc-800 shadow-sm">
-                            <ArrowDown className="w-5 h-5 text-zinc-400" />
+                            <ArrowDown className="w-5 h-5 text-zinc-600 dark:text-zinc-300" />
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">Para (Destino)</label>
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">Para (Destino)</label>
                         <div className="relative">
-                            <select
+                            <select aria-label="Para (Destino)"
                                 value={destinationId ?? ''}
                                 onChange={(e) => setDestinationId(Number(e.target.value))}
                                 disabled={!sourceId}
@@ -135,21 +138,21 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                                 <option value="" disabled>Seleccionar cuenta...</option>
                                 {accounts.filter(a => a.id !== sourceId).map(acc => (
                                     <option key={acc.id} value={acc.id}>
-                                        {acc.name} ({acc.symbol || '$'} {Number(acc.balance).toFixed(2)})
+                                        {acc.name} ({formatMontoConSimbolo(Number(acc.balance), acc.symbol)})
                                     </option>
                                 ))}
                             </select>
-                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 rotate-90" />
+                            <ChevronRight className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 rotate-90" />
                         </div>
                     </div>
 
                     <div className="pt-2">
-                        <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider ml-1">
+                        <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider ml-1">
                             Monto {sourceAccount?.symbol || 'USD'} a Transferir
                         </label>
                         <div className="relative mt-2">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-xl">{sourceAccount?.symbol || '$'}</span>
-                            <SmartMoneyInput
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-xl">{sourceAccount?.symbol || '$'}</span>
+                            <SmartMoneyInput aria-label="Monto a transferir"
                                 value={amount}
                                 onMoneyChange={setAmount}
                                 className="w-full bg-transparent border-b-2 border-zinc-200 dark:border-zinc-700 p-4 pl-10 text-3xl font-black text-zinc-900 dark:text-white outline-none focus:border-indigo-500 transition-colors placeholder:text-zinc-300 dark:placeholder:text-zinc-700"
@@ -157,8 +160,8 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                             />
                         </div>
                         {sourceAccount && amount && numAmount > Number(sourceAccount.balance) && (
-                            <p className="text-red-500 text-sm font-bold mt-2 flex items-center gap-1">
-                                Fondos insuficientes (Disp: {sourceAccount.symbol || '$'} {Number(sourceAccount.balance).toFixed(2)})
+                            <p className="text-red-700 dark:text-red-400 text-sm font-bold mt-2 flex items-center gap-1">
+                                Fondos insuficientes (disponible: {formatMontoConSimbolo(Number(sourceAccount.balance), sourceAccount.symbol)})
                             </p>
                         )}
                     </div>
@@ -171,11 +174,11 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                     1 {sourceAccount?.symbol || 'ORIGEN'} = ? {destAccount?.symbol || 'DESTINO'}
                                 </label>
                                 <div className="relative">
-                                    <SmartMoneyInput
+                                    <SmartMoneyInput aria-label="Tipo de cambio"
                                         value={exchangeRate}
                                         onMoneyChange={setExchangeRate}
                                         className="w-full bg-white dark:bg-zinc-800 border-2 border-amber-200 dark:border-amber-500/30 rounded-xl p-3 text-xl font-black text-zinc-900 dark:text-white outline-none focus:border-amber-500 transition-colors"
@@ -186,8 +189,8 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
 
                             {numAmount > 0 && numRate > 0 && (
                                 <div className="bg-white dark:bg-zinc-800 rounded-xl p-3 flex items-center justify-between">
-                                    <span className="text-xs font-bold text-zinc-500">Recibirás</span>
-                                    <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                                    <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">Recibirás</span>
+                                    <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
                                         {destAccount?.symbol || '$'} {destAmount.toFixed(6)}
                                     </span>
                                 </div>
@@ -196,18 +199,6 @@ export default function TransferModal({ accounts, onClose, onSuccess }: Transfer
                     )}
 
                 </div>
-
-                <div className="p-6 pt-2">
-                    <button
-                        onClick={handleTransfer}
-                        disabled={loading || !sourceId || !destinationId || !amount || missingRate || (sourceAccount ? numAmount > Number(sourceAccount.balance) : false)}
-                        className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-4 rounded-2xl font-black text-lg shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none active:scale-95"
-                    >
-                        {loading ? 'Procesando...' : 'Confirmar Transferencia'}
-                    </button>
-                </div>
-
-            </div>
-        </div>
+        </ModalShell>
     );
 }

@@ -148,6 +148,16 @@
       conversión de `Transfer` existen, pero no hay moneda de perfil ni conversión
       en los totales: el encabezado suma importes de monedas distintas como si
       fueran la misma.
+      **Nota (noche del 16-12-2026):** hoy la moneda real de una cuenta es su
+      `symbol` (solo las wallets lo piden: BTC, ETH, USDT…); `currency` queda
+      siempre en "USD". Una wallet con 0.5 BTC suma $0.50 a: saldo disponible,
+      activos totales y "billeteras" (`components/BudgetDashboard.tsx:223-230`),
+      totales de Cuentas (`AccountsTab.tsx:160-161`) y patrimonio
+      (`NetWorthCard.tsx:14`). Opciones, sin tocar el esquema: (a) excluir de
+      los totales las cuentas con símbolo distinto de USD/USDT y mostrarlas
+      aparte con su unidad; (b) pedir un tipo de cambio manual por cuenta
+      (necesita un campo nuevo → migración). Recomendación: (a) ya, (b) si
+      hace falta. **Pendiente de decisión del usuario.**
 - [ ] 10.2 **Sin cascadas en la base de datos.** Solo 2 reglas `onDelete` en todo
       el esquema; los borrados se hacen a mano y ya han fallado por olvido.
       → **Desbloqueado** por 5.2: ya hay migraciones con las que cambiar el esquema.
@@ -804,3 +814,330 @@ cancelar) ni explica aún por qué una suscripción aparecía "Pagado" sin un
 gasto real en el historial — esa investigación sigue abierta, probablemente
 ligada a `lastPaidAt` quedado de antes de la Fase 19 (cuando "Marcar
 pagado" todavía era cosmético).
+
+## Fase 26: Metodología Scrum + auditoría de Panorama/Gastos/Deudas + sesión nocturna sin supervisión
+
+> El usuario pidió adoptar Scrum (él como Product Owner, Claude como dev
+> senior) con un tablero visual (Artifact tipo Dashboard, compatible con
+> ArtifactData, actualizado por chat) para ir priorizando hallazgos de uso y
+> conceptos pantalla por pantalla, empezando por Panorama. Luego, con permiso
+> explícito, pidió seguir trabajando sin pausas implementando todo lo posible.
+> Tablero: `https://claude.ai/artifact/TQZriukfUb4qf8jyivWzXM`.
+
+- [x] 26.1 **Auditoría de Panorama** (Regla de Presupuesto, Categorías,
+      Análisis) — 7 hallazgos verificados en código, todos corregidos:
+      - "Ahorro"/"Disponible" y "Gasto Fijo-Variable"/"Necesidades-Deseos"
+        eran la misma cifra con nombres distintos en la misma pantalla
+        (`FinancialRules.tsx`) — unificados, más una línea de "acumulado
+        hasta hoy" para separar flujo del mes vs. lo ya ahorrado.
+      - Fondo de Emergencia: `monthlyBurn = needs>0 ? needs : needs+wants`
+        colapsaba a casi $0 con un gasto fijo mínimo — ahora siempre
+        `needs+wants` (conservador, sin discontinuidad).
+      - Score Financiero no incluía el Ahorro — ahora es un cuarto factor
+        (25/25/25/25).
+      - Análisis usaba `{currency}{valor.toLocaleString()}` (decimales
+        inconsistentes) en vez de `formatMoney()` — unificado en ~13 sitios.
+      - El desglose clickeable vivía en gastos individuales (sin nada que
+        desglosar) en vez de en las tarjetas "Top N Gasto" (que en realidad
+        son categorías, renombradas "Top N Categoría" y ahora clickeables
+        con la lista real de gastos que las componen).
+- [x] 26.2 **GAS-07: fechas sin timezone de negocio.** 16 sitios usaban
+      `new Date(x).toLocaleDateString(...)` sin `timeZone`, pudiendo mostrar
+      un día distinto al real de Panamá según dónde renderizara (SSR en
+      Vercel corre en UTC) — la causa más probable de que un gasto pareciera
+      "faltar" en Gastos mientras sí aparecía en Cuentas. Nuevo
+      `formatEnTimezonaDeNegocio` en `lib/dates.ts`, aplicado en Gastos,
+      Análisis, historial de cuentas/metas, tarjetas, salario, y en los
+      mensajes "Cuenta bloqueada hasta..." de 5 Server Actions.
+- [x] 26.3 **GAS-05: exportar CSV en móvil.** `downloadCSV` ahora usa Web
+      Share (archivos) cuando el navegador lo soporta — selector nativo de
+      apps en vez de abrir el CSV como texto plano ilegible.
+- [x] 26.4 **Incidente real: pago de deuda duplicado por falta de
+      historial.** El usuario, auditando Cuentas, encontró un gasto
+      ("Cindy", categoría "Deudas") que no aparecía en Gastos aunque sí en
+      el historial de la cuenta. Causa raíz: `payLoan`/pagar-tarjeta
+      reutilizaban por NOMBRE EXACTO cualquier categoría "Deudas"/"Pagos
+      Tarjeta" que el usuario ya tuviera para gastos personales, y
+      `gastosVisiblesEnElMes` excluía todo lo de esa categoría del mes. El
+      usuario llegó a pagar la misma deuda dos veces por esto.
+      → Nuevo campo `isDebtSettlement` en `Expense` (migración
+      `20261019000000_add_expense_is_debt_settlement`, con backfill por
+      patrón de nombre), que solo marcan payLoan/pagar-tarjeta; `esPagoDeDeuda`
+      ya no compara nombres de categoría.
+      → **GAS-08**: no existía ningún historial de pagos de préstamo/tarjeta
+      (a diferencia de Cuentas o Metas). Nuevo `loanId`/`creditCardSettledId`
+      en `Expense` (migración `20261020000000_add_expense_debt_links`),
+      `getLoanPayments`/`getCreditCardPayments`, y `DebtHistoryModal.tsx` con
+      botón "Historial" en las tarjetas de préstamo y de crédito.
+      → **GAS-09**: un pago mal registrado no se podía corregir.
+      `deleteLoanPayment`/`deleteCreditCardPayment` revierten el monto al
+      saldo de la deuda y a la cuenta de origen, dejan `AuditLog` y borran el
+      gasto, todo en una transacción; rechazan la corrección con un mensaje
+      explícito si el préstamo ya se auto-eliminó por llegar a $0. Verificado
+      con un script real contra la base de datos de prueba (pagar $200 de un
+      préstamo de $1000 y corregirlo deja todo exactamente en su saldo
+      original).
+- [x] 26.5 **Auditoría ligera de Cuentas/Ingresos/Metas** y su corrección:
+      `GEN-01` (~45 sitios en 12 archivos armaban el monto a mano como
+      `${valor.toFixed(2)}` en vez de `formatMoney()`, perdiendo el
+      separador de miles en montos ≥ $1,000 — BudgetDashboard, Metas,
+      Cuentas, Salario, Tarjetas) y `GEN-02` (el ícono de "Nuevo Ingreso"
+      era un `<div onClick>`, no accesible por teclado) corregidos. Se
+      verificó y se descartó como bug la fórmula de "Ausencias" del
+      desglose de salario (`GEN-03`, coincide algebraicamente con
+      `calculateSalary` en `lib/financial-engine.ts`).
+      → `npx tsc --noEmit`, `npm run lint` y `npm test` (198/198) limpios.
+      → Cuentas, Ingresos y Metas: pasada ligera, no una auditoría tan
+      exhaustiva como Panorama — queda como trabajo futuro si el usuario
+      quiere profundizar ahí con el mismo nivel de detalle.
+
+**Estado final del tablero Scrum al cierre de la Fase 26:** 21 de 23
+hallazgos resueltos. Quedan abiertos únicamente `GAS-03` (corregir a mano
+los datos ya duplicados en producción — necesita que el usuario mande la
+captura completa de su lista real de Suscripciones) y `GAS-04` (por qué una
+suscripción aparecía "Pagado" sin gasto real en el historial — investigación
+abierta, necesita datos reales). Ninguno de los dos se puede avanzar sin
+información que solo tiene el usuario.
+
+**Verificación de toda la Fase 26:** `npx tsc --noEmit`, `npm run lint` y
+`npm test` (198/198) limpios después de cada commit; las dos migraciones de
+Prisma se probaron de verdad contra una base Postgres local (no solo
+`prisma validate`), incluida la reversión transaccional de 26.4 con un
+script que paga y corrige un préstamo real. `npx next build` se intentó y
+falló por una limitación del sandbox sin red hacia Google Fonts
+(`next/font/google` en `app/layout.tsx`, nada que ver con ningún archivo
+tocado en esta fase) — no se pudo correr una build de producción completa
+ni Playwright esta vez.
+
+## Fase 27: PWA instalable + app móvil con widget de alta rápida
+
+> El usuario pidió tener Finanzas Maestras como app instalable con acceso
+> rápido tipo widget. Ante la disyuntiva real (un widget nativo de verdad
+> necesita código nativo, no hay forma de evitarlo), se le preguntó y eligió
+> "PWA instalable ahora, widget nativo después". Más adelante, ya con la PWA
+> lista, pidió explícitamente el widget nativo real — elige Android primero
+> (sin cuenta de Apple ni Mac necesarios, vs. iOS que exige Swift/WidgetKit y
+> firma con cuenta de Apple Developer de pago).
+
+- [x] 27.1 **PWA instalable.** `app/manifest.ts` (nombre, íconos, `display:
+      standalone`, colores del tema Marino). Íconos generados con un script
+      `sharp` (monograma "F" vectorial, no texto, para no depender de fuentes)
+      en 192/512/512-maskable + `app/apple-icon.png` (180px, autodetectado por
+      Next). `viewport` (export separado de `metadata` — breaking change de
+      Next 14+ confirmado leyendo `node_modules/next/dist/docs/` tal como
+      exige `AGENTS.md`) con `themeColor`, y `appleWebApp` en `metadata`.
+      Service worker (`public/sw.js`) deliberadamente **sin caché** —
+      `fetch` pasa directo a la red en cada request — porque cachear una
+      Server Action o una página con saldos arriesgaría mostrar un número
+      viejo en una app de plata; el único propósito del service worker es la
+      señal de instalabilidad, no acelerar nada.
+      → `tsc`, `lint`, `jest` (201/201) limpios. `next build` se intentó y
+      falló por la misma limitación de red sin Google Fonts que en la Fase
+      26 (confirmado comparando con el mismo build sobre el commit anterior,
+      falla igual) — no es un error introducido acá.
+- [x] 27.2 **API móvil con token Bearer.** El navegador autentica con cookie
+      `httpOnly`; una app nativa no tiene cookie jar. `requireAuth()` en
+      `lib/auth-utils.ts` ahora acepta `Authorization: Bearer <jwt>` como
+      respaldo cuando no hay cookie — mismo JWT, sin tocar ninguno de los
+      ~9 sitios que ya dependen de `requireOwnership`/`requireAuth`. Cuatro
+      rutas nuevas en `app/api/mobile/`: `login` (devuelve el JWT en el
+      body), `context` (cuentas + categorías del perfil, para los selectores
+      de la app), `quick-expense` y `quick-income` (reusan `createExpense`/
+      `createIncome` tal cual — misma validación de fondos, bloqueo de
+      cuenta y pertenencia anti-IDOR que ya tenían). Validación con Zod
+      (`quickExpenseSchema`, `quickIncomeSchema`, `loginSchema`).
+      → Test nuevo `__tests__/auth-utils.test.ts` (5 casos: cookie, header,
+      sin ninguno, token inválido, header sin prefijo `Bearer`) — primera
+      vez que algo en la suite importa `auth-utils.ts`, lo que expuso que
+      `jose` (ESM puro) no tenía transform en `jest.config.js`; se mockeó
+      `jose` en el test en vez de tocar la config global de Jest.
+      → `tsc`, `lint`, `jest` (206/206) limpios.
+- [x] 27.3 **App Android (Expo/React Native) con el widget real.** Carpeta
+      `mobile/` nueva, Expo SDK 58 + expo-router (rutas en `src/app/`: boot
+      `index`, `login`, `quick-add`). JWT guardado en `expo-secure-store`
+      (Keychain/Keystore), nunca en texto plano. `quick-add` lee cuenta y
+      categorías de `/api/mobile/context`, manda el alta a
+      `/api/mobile/quick-expense` o `/quick-income`, y al terminar cierra la
+      pantalla sola (`BackHandler.exitApp` en Android) — vuelve al home tal
+      cual se abrió desde el widget, no deja la app abierta sin motivo.
+      Widget real con `react-native-android-widget` (dos botones, "+ Gasto"
+      / "+ Ingreso", que abren `quick-add` por deep link `OPEN_URI` al
+      scheme `finanzasmaestras://`) — confirmado compatible con Expo 58/RN
+      0.88.1 leyendo el changelog del propio paquete en GitHub (`docs.expo.dev`
+      no es alcanzable desde este sandbox; SDK 58 es más nuevo que cualquier
+      documentación de entrenamiento, así que se leyó la API real desde
+      `node_modules` y desde un proyecto de referencia descartable generado
+      con `create-expo-app` default, no de memoria).
+      → Verificado de verdad, no solo tipado: `npx tsc --noEmit` limpio,
+      `npx expo export` bundlea sin errores (1156 módulos), y
+      `npx expo prebuild --platform android` generó el `AndroidManifest.xml`
+      con el `<receiver>` del widget y su `widgetprovider_quickadd.xml` —
+      prueba de que el config plugin aplica de verdad, no solo que
+      "debería" funcionar. `android/`/`ios/` se descartan después (generados
+      por CNG, no se versionan).
+      → **Pendiente, no se pudo hacer desde este sandbox:** compilar el
+      `.apk` real. `api.expo.dev` y `reactnative.directory` están bloqueados
+      por la política de red del contenedor, y generar un APK con EAS exige
+      además una cuenta de Expo del usuario (`eas login`) que esta sesión no
+      tiene ni puede crear. Pasos exactos para el usuario en
+      `mobile/README.md`. También pendiente: las rutas `/api/mobile/*` viven
+      en esta rama, no en producción — el login desde el celular no
+      funcionará contra `finanzas-maestras.vercel.app` hasta que se
+      mergeen y desplieguen.
+
+## Fase 28: Pagar un préstamo del todo borraba su propio historial
+
+> El usuario reportó: "necesito historial de deudas... falta un pago que sí
+> hice". El historial de pagos (Fase 26, GAS-08) sí existía — el bug estaba
+> en que desaparecía exactamente cuando más importaba.
+
+- [x] 28.1 **Causa raíz encontrada y verificada en código, no adivinada.**
+      `payLoan` (`app/actions/debts.ts`) borraba el préstamo entero
+      (`tx.loan.delete`) en cuanto `currentBalance` llegaba a $0 — en la
+      MISMA transacción donde recién se había creado el gasto del pago
+      final. Los gastos de pago (`isDebtSettlement:true, loanId`) sí
+      sobreviven esa transacción (no hay relación `@relation`/FK real entre
+      `Expense.loanId` y `Loan` en el schema, así que no hay cascada), pero
+      `getLoanPayments` empieza con
+      `prisma.loan.findUnique({where:{id:loanId}})` y **tira
+      "Préstamo no encontrado" si el préstamo ya no existe** — y la tarjeta
+      del préstamo, de donde sale el botón "Historial", tampoco se vuelve a
+      mostrar porque ya no está en la lista. Resultado: pagar un préstamo
+      del todo hacía inaccesible para siempre su historial completo,
+      incluido ese mismo pago final — exactamente lo que el usuario notó.
+      Mismo patrón, ya documentado como limitación conocida en GAS-09 (Fase
+      26.4): "si el préstamo ya no existe... se rechaza en vez de
+      adivinar" al intentar deshacer el pago que lo liquidó.
+- [x] 28.2 **Fix de raíz: marcar pagado, nunca borrar.** Nuevo campo
+      `Loan.paidOffAt` (migración `20261202000000_add_loan_paid_off_at`,
+      probada de verdad contra Postgres local, no solo `prisma validate`).
+      `payLoan` ahora hace `tx.loan.update({data:{paidOffAt: new Date()}})`
+      en vez de `tx.loan.delete()` al llegar a $0. `deleteLoanPayment`
+      (deshacer un pago) limpia `paidOffAt` si el pago deshecho era el que
+      había liquidado el préstamo — de paso resuelve la limitación conocida
+      de GAS-09: deshacer el pago final ya no se rechaza, reabre el
+      préstamo con su saldo correcto.
+      `DebtsTab.tsx` separa `loans` en `prestamosActivos` (sin `paidOffAt`,
+      los que ya veía "Mis Préstamos", y los únicos que cuentan para
+      `calcularDeudaTotal`/`calcularFechaDeLibertad`) y `prestamosPagados`
+      (nueva sección "Préstamos pagados": nombre, fecha de pago con
+      `formatEnTimezonaDeNegocio` —GAS-07—, botón "Historial" que abre el
+      mismo `DebtHistoryModal` de siempre, y "Eliminar" para quien de verdad
+      quiera borrarlo de la lista).
+      → Verificado contra la base real de Postgres local con un script
+      temporal (no committeado) que ejercita `createLoan`/`payLoan`/
+      `getLoanPayments`/`deleteLoanPayment` reales (mockeando solo
+      `requireAuth`/`revalidatePath`, que exigen un request de Next.js):
+      pagar un préstamo de $100 en dos cuotas (60 + 40) deja el préstamo
+      vivo con `paidOffAt` seteado y las DOS cuotas visibles en
+      `getLoanPayments` (antes: `null` y error), y deshacer la cuota de 40
+      devuelve el saldo a $40 y limpia `paidOffAt`.
+      → `tsc`, `lint`, `jest` (206/206) y `prisma validate` limpios.
+      → **No tocado a propósito:** `deleteCreditCard` tiene el mismo patrón
+      de "el historial se vuelve inaccesible si el registro padre no
+      existe", pero ahí es una acción explícita del usuario (cerrar una
+      tarjeta), no algo automático y silencioso como el auto-delete de
+      préstamos — no es el bug reportado, y tratarlo igual sería asumir que
+      también se quiere conservar el historial de una tarjeta cerrada a
+      propósito. Queda como pregunta abierta si el usuario también lo
+      quiere así.
+
+## Fase 29: Auditoría de Suscripciones y cobro automático
+
+> El usuario pidió revisar cómo funciona Suscripciones y los cobros
+> automáticos, sin apuntar a un síntoma concreto. Auditoría de
+> `app/actions/budget/expenses.ts` (createExpense, processRecurringExpenses,
+> markSubscriptionPaid/Unpaid), `lib/subscription-status.ts`, `lib/budgets.ts`
+> y la UI (`SubscriptionsPanel.tsx`, `SubscriptionCalendar.tsx`).
+
+- [x] 29.1 **Encontrado y corregido: el estado Pagado/Pendiente/Vencido se
+      calculaba con el reloj del dispositivo, no con la timezone de
+      negocio.** `getSubscriptionStatus`/`getMostRecentDueDate`
+      (`lib/subscription-status.ts`) y `montoPendienteEsteMes`
+      (`lib/budgets.ts`) usaban `today: Date = new Date()` como default —
+      evaluado en el navegador de quien mira la pantalla, no en Panamá.
+      `SubscriptionCalendar.tsx` tenía el mismo problema para marcar "hoy"
+      en el calendario (`new Date().getDate()`). Esto NO afecta el cobro
+      real (`processRecurringExpenses`, en el servidor, ya usaba
+      `businessToday()` correctamente) — es puramente el estado que se
+      muestra en pantalla —, pero cerca de la medianoche alguien mirando
+      desde otra timezone podía ver "Pendiente"/"Vencido" un día antes o
+      después de lo real. Mismo criterio que GAS-07 (Fase 26): se
+      reemplazaron los tres defaults por `businessToday()`.
+      → Nuevos tests en `__tests__/subscription-status.test.ts` que fijan
+      el reloj del sistema a una hora en que Panamá y UTC caen en días
+      distintos (`jest.useFakeTimers`) y comprueban que el resultado sigue
+      el día de Panamá — sin esto, un test con `today` explícito no
+      detecta una regresión en el *default*.
+      → `tsc`, `lint`, `jest` (208/208) limpios.
+- [ ] 29.2 **Encontrado, NO corregido — pendiente de decisión del usuario:
+      el cron y "Marcar pagado" pueden cobrar la misma suscripción dos
+      veces si coinciden el mismo día.** `processRecurringExpenses` (cron
+      diario) y `markSubscriptionPaid` (botón manual) comparten la misma
+      guardia — `isPaidThisCycle(lastPaidAt, today)` — pero los dos la
+      LEEN antes de que cualquiera de los dos la ESCRIBA (`lastPaidAt` se
+      actualiza al final de cada transacción, no al principio). Si ambos
+      caminos se ejecutan el mismo día de cobro sin que uno termine antes
+      de que el otro empiece (ej. alguien hace clic en "Marcar pagado"
+      justo cuando corre el cron, o el cron se dispara dos veces por un
+      reintento de la plataforma), los dos pueden pasar la guardia y
+      descontar la cuenta/tarjeta dos veces. Es un riesgo real pero de baja
+      probabilidad (requiere coincidencia casi exacta en el tiempo, no solo
+      en el día) — no confirmado en producción, a diferencia del incidente
+      de la Fase 25 (que fue por nombres duplicados, ya corregido). El
+      arreglo correcto es el mismo patrón atómico que ya usa
+      `confirmExpense` (`updateMany` con condición, que solo uno de dos
+      llamados concurrentes puede ganar) aplicado a `lastPaidAt` ANTES de
+      mover dinero, no después.
+- [ ] 29.3 **Encontrado, NO corregido — pendiente de decisión del usuario:
+      si el cron no corre exactamente el día de cobro, ese ciclo se salta
+      para siempre, sin aviso.** `processRecurringExpenses` solo cobra
+      cuando `effectiveDueDay === currentDay` exacto — no hay ninguna
+      lógica de "recuperar" un día de cobro que pasó sin que el cron
+      corriera (caída de Vercel, error de deploy, el cron pausado, etc.).
+      Si eso pasa, la suscripción se queda honestamente en "Pendiente" en
+      la pantalla (no miente diciendo "Pagado"), pero el cobro automático
+      real nunca ocurre ese ciclo y nada le avisa al usuario que el cron
+      falló — se entera solo si nota que el dinero real (en el banco) no
+      salió pero la app seguía mostrando "Pendiente". No hay evidencia de
+      que esto haya pasado ya (los logs de runtime de Vercel en este plan
+      no retienen más de 1 hora, así que no se pudo confirmar ni descartar
+      con logs reales) — es un hueco de diseño encontrado por lectura de
+      código, no un incidente confirmado.
+      → Posible arreglo: que el cron también cobre cualquier suscripción
+      `autoCharge:true` cuyo `effectiveDueDay` ya pasó este mes y sigue sin
+      `lastPaidAt` de este ciclo (catch-up), en vez de exigir el día exacto.
+      Requiere decidir primero si ese es el comportamiento que el usuario
+      quiere (cobrar tarde automáticamente) o si prefiere que, al perderse
+      el día exacto, quede pendiente de pago manual — son dos decisiones de
+      producto distintas, no solo una corrección de bug.
+- [ ] 29.4 **Nota, no es un bug:** la coincidencia por `name + amount +
+      día` que usan `processRecurringExpenses` (chequeo de "ya procesado
+      hoy") y `markSubscriptionUnpaid` (identificar qué gasto revertir) ya
+      estaba documentada como limitación conocida en el propio código
+      (Fase 25/17) — dos suscripciones con nombre y monto idénticos
+      cobradas el mismo día podrían confundirse entre sí. Sigue sin una
+      solución de raíz (necesitaría una relación directa gasto↔plantilla en
+      el esquema, como `loanId` en Deudas) — se deja registrado aquí para
+      que quede junto al resto de la auditoría, no porque haya cambiado.
+
+## Fase 30: Suscripciones por ciclo de cobro
+- [x] 30.1 El estado "Pagado" se decide por ciclo cubierto (`lastPaidCycle`), no por el mes del pago.
+- [x] 30.2 Respeta la frecuencia (trimestral, semestral, anual) y permite pagar hasta 10 días antes.
+- [x] 30.3 Un cobro automático fallido (`failedCycle`) se reintenta a diario y se muestra en la tarjeta.
+- [ ] 30.4 Verificar en una base real y aplicar la migración al publicar.
+
+## 31. Propuestas de la sesión nocturna (sin aplicar: necesitan decisión)
+
+- [ ] 31.1 **Correo único sin distinguir mayúsculas en la base.** El código ya
+      guarda los correos nuevos en minúsculas y busca sin distinguir
+      (`lib/perfil-por-correo.ts`), pero la restricción `@unique` de
+      `Profile.email` sigue distinguiendo mayúsculas. Propuesta: migración que
+      (1) liste los perfiles cuyo `lower(email)` se repite y los resuelva a
+      mano, (2) pase los correos existentes a minúsculas y (3) cree
+      `CREATE UNIQUE INDEX profile_email_lower ON "Profile" (lower(email))`.
+      No se aplicó: cambia el esquema y puede chocar con datos reales.
+- [ ] 31.2 **Tinta de los temas bosque, cuarzo y salvia en claro.** Sus grises
+      secundarios (mezclas de `--foreground`) quedan entre 2.6:1 y 3.9:1 sobre
+      sus fondos (mínimo WCAG 4.5:1). Arreglarlo exige oscurecer su
+      `--foreground` en `app/globals.css`, que no se tocó por regla.

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEscapeToClose } from '@/hooks/useEscapeToClose';
 import { useState, useEffect, useCallback } from 'react';
 import {
     getAccountTransactions,
@@ -12,7 +13,9 @@ import { toast } from 'sonner';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { SmartMoneyInput } from '@/components/shared/SmartMoneyInput';
 import { ProfileWithData } from '@/types';
-import { parseDateOnly, formatDateOnly } from '@/lib/dates';
+import { parseDateOnly, formatDateOnly, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { formatMoney } from '@/lib/utils';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Account = ProfileWithData['accounts'][number];
 
@@ -39,6 +42,7 @@ export default function AccountHistoryModal({
     onClose,
     onUpdate,
 }: AccountHistoryModalProps) {
+    useEscapeToClose(onClose);
     const [activeTab, setActiveTab] = useState<'movements' | 'settings'>(initialTab);
 
     // ── Movimientos ────────────────────────────────────────────────────────
@@ -69,7 +73,7 @@ export default function AccountHistoryModal({
             const data = await getAccountTransactions(account.id);
             setTransactions(data);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo cargar el historial');
+            toast.error(mensajeDeError(error, 'No se pudo cargar el historial'));
         } finally {
             setLoadingHistory(false);
         }
@@ -97,7 +101,7 @@ export default function AccountHistoryModal({
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo corregir el saldo');
+            toast.error(mensajeDeError(error, 'No se pudo corregir el saldo'));
         } finally {
             setSavingAdjust(false);
         }
@@ -118,16 +122,14 @@ export default function AccountHistoryModal({
             onUpdate();
             onClose();
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : 'No se pudo actualizar la cuenta');
+            toast.error(mensajeDeError(error, 'No se pudo actualizar la cuenta'));
         } finally {
             setSavingEdit(false);
         }
     }
 
     const formatDate = (date: Date | string) =>
-        new Date(date).toLocaleDateString('es-ES', {
-            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-        });
+        formatEnTimezonaDeNegocio(date, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
     const txTypeLabel: Record<string, string> = {
         INCOME: 'Ingreso', EXPENSE: 'Gasto', SALARY: 'Salario',
@@ -136,12 +138,12 @@ export default function AccountHistoryModal({
 
     const getIcon = (type: string) => {
         switch (type) {
-            case 'INCOME':       return <ArrowDownLeftIcon className="w-5 h-5 text-emerald-500" />;
-            case 'EXPENSE':      return <ArrowUpRightIcon className="w-5 h-5 text-red-500" />;
-            case 'TRANSFER_IN':  return <ArrowLeftRightIcon className="w-5 h-5 text-emerald-500" />;
-            case 'TRANSFER_OUT': return <ArrowLeftRightIcon className="w-5 h-5 text-red-500" />;
-            case 'SALARY':       return <DollarSignIcon className="w-5 h-5 text-emerald-500" />;
-            default:             return <RefreshCwIcon className="w-5 h-5 text-zinc-400" />;
+            case 'INCOME':       return <ArrowDownLeftIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
+            case 'EXPENSE':      return <ArrowUpRightIcon className="w-5 h-5 text-red-700 dark:text-red-400" />;
+            case 'TRANSFER_IN':  return <ArrowLeftRightIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
+            case 'TRANSFER_OUT': return <ArrowLeftRightIcon className="w-5 h-5 text-red-700 dark:text-red-400" />;
+            case 'SALARY':       return <DollarSignIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />;
+            default:             return <RefreshCwIcon className="w-5 h-5 text-zinc-500" />;
         }
     };
 
@@ -159,7 +161,7 @@ export default function AccountHistoryModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
+            <div role="dialog" aria-modal="true" aria-label={`Movimientos de ${account.name}`} className="bg-surface dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85dvh]">
 
                 {/* ── Cabecera con gradiente ── */}
                 <div className={`bg-gradient-to-br ${bg} p-6 text-white relative overflow-hidden shrink-0`}>
@@ -183,7 +185,8 @@ export default function AccountHistoryModal({
                         </div>
                         <button
                             onClick={onClose}
-                            className="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors"
+                            aria-label="Cerrar"
+                            className="inline-flex items-center justify-center size-11 rounded-2xl bg-white/20 hover:bg-white/30 transition-colors"
                         >
                             <XIcon className="w-5 h-5" />
                         </button>
@@ -197,7 +200,7 @@ export default function AccountHistoryModal({
                         className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-bold transition-colors ${
                             activeTab === 'movements'
                                 ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                                : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
+                                : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-700 dark:hover:text-zinc-300'
                         }`}
                     >
                         <ListOrderedIcon className="w-4 h-4" />
@@ -208,7 +211,7 @@ export default function AccountHistoryModal({
                         className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-bold transition-colors ${
                             activeTab === 'settings'
                                 ? 'border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                                : 'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
+                                : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-700 dark:hover:text-zinc-300'
                         }`}
                     >
                         <SlidersHorizontalIcon className="w-4 h-4" />
@@ -228,7 +231,7 @@ export default function AccountHistoryModal({
                                 {!isAdjusting ? (
                                     <button
                                         onClick={() => { setCorrectionBalance(account.balance.toString()); setIsAdjusting(true); }}
-                                        className="flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-amber-500 transition-colors"
+                                        className="flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:text-amber-500 transition-colors"
                                     >
                                         <TriangleAlertIcon className="w-3.5 h-3.5" />
                                         ¿El saldo no coincide con tu banco? Corrígelo aquí
@@ -243,8 +246,8 @@ export default function AccountHistoryModal({
                                         </p>
                                         <div className="flex flex-col sm:flex-row gap-2 mb-3">
                                             <div className="relative flex-1">
-                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-sm">$</span>
-                                                <SmartMoneyInput
+                                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-sm">$</span>
+                                                <SmartMoneyInput aria-label="Saldo real de la cuenta"
                                                     value={correctionBalance}
                                                     onMoneyChange={setCorrectionBalance}
                                                     className="w-full bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 pl-7 font-bold outline-none focus:ring-2 ring-amber-400"
@@ -253,10 +256,10 @@ export default function AccountHistoryModal({
                                             </div>
                                             <input
                                                 type="text"
-                                                value={adjustmentReason}
+                                                value={adjustmentReason} maxLength={500}
                                                 onChange={e => setAdjustmentReason(e.target.value)}
                                                 className="flex-1 bg-white dark:bg-zinc-800 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 ring-amber-400"
-                                                placeholder="Razón (ej: Corrección banco)"
+                                                aria-label="Razón del ajuste" placeholder="Razón (ej: Corrección banco)"
                                             />
                                         </div>
                                         <div className="flex justify-end gap-2">
@@ -285,7 +288,7 @@ export default function AccountHistoryModal({
                                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500" />
                                     </div>
                                 ) : transactions.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center py-16 text-zinc-400">
+                                    <div className="flex flex-col items-center justify-center py-16 text-zinc-600 dark:text-zinc-300">
                                         <CalendarIcon className="w-12 h-12 mb-3 opacity-20" />
                                         <p className="font-semibold">Sin movimientos aún</p>
                                         <p className="text-xs mt-1 opacity-70">Los gastos e ingresos de esta cuenta aparecerán aquí</p>
@@ -310,13 +313,13 @@ export default function AccountHistoryModal({
                                                             {tx.name || tx.description || 'Movimiento'}
                                                         </p>
                                                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                                            <span className="text-xs text-zinc-400">{formatDate(tx.date)}</span>
+                                                            <span className="text-xs text-zinc-600 dark:text-zinc-300">{formatDate(tx.date)}</span>
                                                             <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                                                            <span className="text-xs text-zinc-400">{txTypeLabel[tx.type] || tx.type}</span>
+                                                            <span className="text-xs text-zinc-600 dark:text-zinc-300">{txTypeLabel[tx.type] || tx.type}</span>
                                                             {tx.relatedAccountName && (
                                                                 <>
                                                                     <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                                                                    <span className="text-xs text-zinc-400">
+                                                                    <span className="text-xs text-zinc-600 dark:text-zinc-300">
                                                                         {tx.type === 'TRANSFER_IN' ? '← ' : '→ '}{tx.relatedAccountName}
                                                                     </span>
                                                                 </>
@@ -326,10 +329,10 @@ export default function AccountHistoryModal({
                                                 </div>
                                                 <span className={`font-bold tabular-nums text-sm shrink-0 ml-4 ${
                                                     isIncome(tx.type)
-                                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                                        : 'text-red-500 dark:text-red-400'
+                                                        ? 'text-emerald-700 dark:text-emerald-400'
+                                                        : 'text-red-700 dark:text-red-400'
                                                 }`}>
-                                                    {isIncome(tx.type) ? '+' : '-'}${tx.amount.toFixed(2)}
+                                                    {isIncome(tx.type) ? '+' : '-'}{formatMoney(tx.amount)}
                                                 </span>
                                             </div>
                                         ))}
@@ -345,19 +348,19 @@ export default function AccountHistoryModal({
 
                             {/* Nombre */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                     Nombre de la cuenta
                                 </label>
-                                <input
+                                <input aria-label="Nombre de la cuenta"
                                     type="text"
-                                    value={editName}
+                                    value={editName} maxLength={100}
                                     onChange={e => setEditName(e.target.value)}
                                     disabled={account.isDefault}
                                     className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 text-lg font-bold outline-none focus:border-indigo-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                                     placeholder="Ej: Banco General"
                                 />
                                 {account.isDefault && (
-                                    <p className="text-xs text-amber-500">
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">
                                         El nombre de la cuenta de efectivo no se puede cambiar.
                                     </p>
                                 )}
@@ -365,12 +368,12 @@ export default function AccountHistoryModal({
 
                             {/* Saldo — editable para todas las cuentas */}
                             <div className="space-y-1.5">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">
                                     Saldo actual
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 font-bold text-lg">$</span>
-                                    <SmartMoneyInput
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold text-lg">$</span>
+                                    <SmartMoneyInput aria-label="Saldo actual"
                                         value={newBalance}
                                         onMoneyChange={setNewBalance}
                                         className="w-full bg-zinc-50 dark:bg-zinc-800 border-2 border-zinc-100 dark:border-zinc-700 rounded-xl p-4 pl-8 text-lg font-bold outline-none focus:border-indigo-500 transition-colors"
@@ -383,7 +386,7 @@ export default function AccountHistoryModal({
                                     if (isNaN(current)) return null;
                                     const diff = current - original;
                                     if (Math.abs(diff) < 0.01) return (
-                                        <div className="flex items-center gap-1.5 text-xs text-zinc-400 mt-1.5">
+                                        <div className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300 mt-1.5">
                                             <MinusIcon className="w-3.5 h-3.5" />
                                             Sin cambios
                                         </div>
@@ -391,7 +394,7 @@ export default function AccountHistoryModal({
                                     const isUp = diff > 0;
                                     return (
                                         <div className={`flex items-center gap-1.5 text-xs font-bold mt-1.5 ${
-                                            isUp ? 'text-emerald-600' : 'text-red-500'
+                                            isUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
                                         }`}>
                                             {isUp ? <TrendingUpIcon className="w-3.5 h-3.5" /> : <TrendingDownIcon className="w-3.5 h-3.5" />}
                                             <span>{isUp ? '+' : ''}{diff.toFixed(2)}</span>
@@ -409,7 +412,7 @@ export default function AccountHistoryModal({
                                     <label className="text-xs font-bold text-pink-600 dark:text-pink-400 uppercase tracking-wider">
                                         🔒 Bloquear retiros hasta
                                     </label>
-                                    <input
+                                    <input aria-label="Bloquear retiros hasta"
                                         type="date"
                                         value={editLockDate}
                                         onChange={e => setEditLockDate(e.target.value)}

@@ -103,10 +103,27 @@ model Expense {
   autoCharge      Boolean   @default(true)
   paymentMethod   String?
   linkedCardId    Int?
+  /// true solo en el gasto que genera payLoan/pagar-tarjeta al registrar un
+  /// pago real de deuda; nunca lo pone el usuario. Reemplaza identificar
+  /// estos gastos por el NOMBRE de su categoria ("Deudas"/"Pagos Tarjeta"):
+  /// si el usuario ya tenia su propia categoria con ese mismo nombre para
+  /// gastos personales, la app la reutilizaba sin avisar y esos gastos
+  /// personales desaparecian de Gastos y del total del mes como si fueran
+  /// el pago automatico de una deuda. Ver esPagoDeDeuda en expense-category.ts.
+  isDebtSettlement Boolean  @default(false)
+  /// Solo en el gasto que genera payLoan: a que prestamo pertenece este pago,
+  /// para poder listar su historial sin adivinar por el nombre del gasto.
+  loanId          Int?
+  /// Solo en el gasto que genera el pago de tarjeta: a que tarjeta pertenece.
+  creditCardSettledId Int?
   profileId       Int
   accountId       Int?
   createdAt       DateTime  @default(now())
   lastPaidAt      DateTime?
+  /// Fecha de cobro que cubre el ultimo pago (ver lib/subscription-status.ts).
+  lastPaidCycle   DateTime?
+  /// Fecha de cobro cuyo cargo automatico fallo y se esta reintentando.
+  failedCycle     DateTime?
   isProjected     Boolean   @default(false)
   confirmedAt     DateTime?
   account         Account?  @relation(fields: [accountId], references: [id])
@@ -117,6 +134,8 @@ model Expense {
   @@index([accountId])
   @@index([categoryId])
   @@index([createdAt])
+  @@index([loanId])
+  @@index([creditCardSettledId])
 }
 
 model Category {
@@ -221,6 +240,7 @@ model Loan {
   paymentDay     Int?
   isAutomatic    Boolean  @default(false)
   lastInterestAppliedAt DateTime?
+  paidOffAt      DateTime?
   profileId      Int
   createdAt      DateTime @default(now())
   startDate      DateTime @default(now())

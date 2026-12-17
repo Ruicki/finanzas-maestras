@@ -1,29 +1,25 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { btnPrimary } from "@/components/ui/styles";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="max-w-md w-full text-center space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-6xl font-bold text-zinc-900 dark:text-white">
+    <main className="min-h-dvh flex items-center justify-center p-4">
+      <div className="max-w-md w-full text-center bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl shadow-sm p-6 sm:p-10 space-y-6">
+        <div className="space-y-3">
+          <p className="font-title text-5xl font-bold tracking-tight text-zinc-300 dark:text-zinc-700" aria-hidden="true">
             404
-          </h1>
-          <h2 className="text-xl font-semibold text-zinc-700 dark:text-zinc-300">
+          </p>
+          <h1 className="font-title text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
             Página no encontrada
-          </h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
             La página que buscas no existe o fue movida.
           </p>
         </div>
-        <div className="flex gap-3 justify-center">
-          <Link href="/">
-            <Button className="bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-              Ir al inicio
-            </Button>
-          </Link>
-        </div>
+        <Link href="/" className={`${btnPrimary} w-full sm:w-auto`}>
+          Ir al inicio
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

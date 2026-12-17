@@ -55,6 +55,19 @@ describe('calcularFechaDeLibertad', () => {
         expect(calcularFechaDeLibertad([], [], AHORA)).toBe(AHORA);
     });
 
+    it('sin fecha si una cuota no cubre el interés (la deuda crece)', () => {
+        // 100,000 al 12 %: 1,000 de interés al mes; una cuota de 500 no lo cubre.
+        const crece = { currentBalance: 100000, interestRate: 12, monthlyPayment: 500 };
+        const sana = { currentBalance: 1000, interestRate: 0, monthlyPayment: 100 };
+        expect(calcularFechaDeLibertad([sana, crece] as never, [], AHORA)).toBeNull();
+    });
+
+    it('un préstamo sin cuota se ignora, no deja sin fecha', () => {
+        const sinCuota = { currentBalance: 500, interestRate: 0, monthlyPayment: 0 };
+        const sana = { currentBalance: 1000, interestRate: 0, monthlyPayment: 100 };
+        expect(calcularFechaDeLibertad([sana, sinCuota] as never, [], AHORA)).toBeInstanceOf(Date);
+    });
+
     it('tiene en cuenta las tarjetas, no solo los préstamos', () => {
         // Este era el fallo: sin préstamos pero con deuda real en tarjeta, la
         // fecha salía "hoy" mientras la deuda total decía que no eras libre.
@@ -63,7 +76,7 @@ describe('calcularFechaDeLibertad', () => {
             [{ balance: 2000, interestRate: 2, minPaymentPercentage: 3 }],
             AHORA,
         );
-        expect(fecha.getTime()).toBeGreaterThan(AHORA.getTime());
+        expect(fecha!.getTime()).toBeGreaterThan(AHORA.getTime());
     });
 
     it('se queda con la deuda que más tarda', () => {
@@ -80,7 +93,7 @@ describe('calcularFechaDeLibertad', () => {
             [],
             AHORA,
         );
-        expect(conAmbas.getTime()).toBeGreaterThan(corta.getTime());
+        expect(conAmbas!.getTime()).toBeGreaterThan(corta!.getTime());
     });
 
     it('ignora las tarjetas ya pagadas', () => {
@@ -94,7 +107,7 @@ describe('calcularFechaDeLibertad', () => {
             [{ balance: 0, interestRate: 2 }],
             AHORA,
         );
-        mismaFecha(conTarjetaEnCero.getTime(), soloPrestamo.getTime());
+        mismaFecha(conTarjetaEnCero!.getTime(), soloPrestamo!.getTime());
     });
 
     it('convierte a anual la tasa mensual de la tarjeta', () => {
@@ -107,7 +120,7 @@ describe('calcularFechaDeLibertad', () => {
         const esperada = calculateLoanPayoffDate(3000, 2 * 12, cuota);
         const conMensualSinConvertir = calculateLoanPayoffDate(3000, 2, cuota);
 
-        mismaFecha(calcularFechaDeLibertad([], [tarjeta], AHORA).getTime(), esperada!.getTime());
+        mismaFecha(calcularFechaDeLibertad([], [tarjeta], AHORA)!.getTime(), esperada!.getTime());
         // Y que las dos no coinciden por casualidad: si coincidieran, la prueba
         // no estaria comprobando nada.
         expect(esperada!.getTime()).not.toBe(conMensualSinConvertir!.getTime());

@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { env } from './env';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
 
 const SESSION_COOKIE = 'auth_session';
 const IMPERSONATE_COOKIE = 'impersonate_id';
@@ -58,14 +59,27 @@ export async function getImpersonatedId(): Promise<number | null> {
     return parseInt(val);
 }
 
+/**
+ * El navegador manda el JWT en la cookie `httpOnly`. La API móvil (app
+ * Android del widget) no tiene cookie jar, así que manda el mismo JWT en
+ * `Authorization: Bearer <token>` — se acepta como respaldo cuando no hay
+ * cookie, para que `requireOwnership` y toda Server Action que ya depende de
+ * `requireAuth` funcionen también desde el móvil sin tocar cada una.
+ */
 export async function requireAuth(): Promise<{ userId: number; role?: string }> {
-    const { cookies } = await import('next/headers');
+    const { cookies, headers } = await import('next/headers');
     const cookieStore = await cookies();
-    const token = cookieStore.get(SESSION_COOKIE)?.value;
-    if (!token) throw new Error('No autenticado');
+    let token = cookieStore.get(SESSION_COOKIE)?.value;
+
+    if (!token) {
+        const authHeader = (await headers()).get('authorization');
+        token = authHeader?.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : undefined;
+    }
+
+    if (!token) throw new ErrorDeUsuario('No autenticado');
 
     const payload = await verifySession(token);
-    if (!payload || !payload.userId) throw new Error('Sesión inválida');
+    if (!payload || !payload.userId) throw new ErrorDeUsuario('Sesión inválida');
 
     return {
         userId: parseInt(payload.userId as string),
@@ -77,6 +91,6 @@ export async function requireOwnership(resourceProfileId: number): Promise<void>
     const { userId, role } = await requireAuth();
     if (role === 'ADMIN') return;
     if (userId !== resourceProfileId) {
-        throw new Error('No autorizado para acceder a este recurso');
+        throw new ErrorDeUsuario('No autorizado para acceder a este recurso');
     }
 }

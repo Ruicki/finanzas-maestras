@@ -1,15 +1,19 @@
 'use client';
 
+import { etiquetaFrecuencia } from '@/lib/frecuencia';
 import { deleteSalaryById } from "@/app/actions/salary";
 import { deleteIncome } from "@/app/actions/budget";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Pencil, ChevronDown, ChevronUp } from "lucide-react";
+import { Pencil, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { ProfileWithData } from "@/types";
 
 import { confirmDelete } from "@/components/shared/DeleteConfirmation";
 import { CategoryIcon } from "@/components/shared/CategoryIcon";
+import { formatEnTimezonaDeNegocio } from "@/lib/dates";
+import { formatMoney } from "@/lib/utils";
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type Salary = ProfileWithData['salaries'][number];
 type AdditionalIncome = ProfileWithData['incomes'][number];
@@ -54,8 +58,8 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                 toast.success("Salario eliminado");
                 if (onDataChange) onDataChange();
                 router.refresh();
-            } catch {
-                toast.error("Error al eliminar");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el salario"));
             }
         });
     }
@@ -67,8 +71,8 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                 toast.success("Ingreso eliminado");
                 if (onDataChange) onDataChange();
                 router.refresh();
-            } catch {
-                toast.error("Error al eliminar");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el salario"));
             }
         });
     }
@@ -86,57 +90,71 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                             {/* Main Row */}
                             <div
                                 onClick={() => isSalary && toggleExpand(itemKey)}
-                                className={`flex flex-col md:flex-row items-start md:items-center justify-between p-5 rounded-2xl border transition-all group gap-4 md:gap-0 shadow-sm dark:shadow-none cursor-pointer ${
+                                // Solo los salarios se despliegan (desglose de deducciones):
+                                // entonces la fila es un botón también para el teclado.
+                                role={isSalary ? 'button' : undefined}
+                                tabIndex={isSalary ? 0 : undefined}
+                                aria-expanded={isSalary ? isExpanded : undefined}
+                                onKeyDown={(e) => {
+                                    if (isSalary && (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+                                        e.preventDefault();
+                                        toggleExpand(itemKey);
+                                    }
+                                }}
+                                className={`flex flex-col md:flex-row items-start md:items-center justify-between p-4 rounded-3xl border transition-colors group gap-3 md:gap-0 shadow-sm dark:shadow-none ${isSalary ? 'cursor-pointer' : ''} ${
                                     isExpanded
                                         ? 'bg-emerald-50 dark:bg-emerald-500/5 border-emerald-200 dark:border-emerald-500/20'
-                                        : 'bg-white dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/30'
+                                        : 'bg-surface dark:bg-zinc-900/40 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-500/30'
                                 }`}
                             >
                                 <div className="flex items-center gap-4 w-full md:w-auto">
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-400' : 'bg-cyan-500/10 text-cyan-400'}`}>
+                                    <div aria-hidden="true" className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl font-bold shrink-0 ${isSalary ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'}`}>
                                         <CategoryIcon iconName={item.type === 'SALARY' ? 'Building' : item.icon || 'Wallet'} size={24} />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="font-bold text-zinc-800 dark:text-zinc-200 text-lg truncate">
+                                        <p className="font-bold text-zinc-900 dark:text-zinc-100 text-base truncate">
                                             {isSalary ? (item.company || 'Salario Base') : item.name}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500 font-medium mt-1">
-                                            <span>{new Date(isSalary ? (item.paymentDate || item.createdAt) : (item.date || item.createdAt)).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+                                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 font-medium mt-1">
+                                            <span>{formatEnTimezonaDeNegocio(isSalary ? (item.paymentDate || item.createdAt) : (item.date || item.createdAt), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
                                             <span className="hidden md:inline">•</span>
                                             <span className="bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-lg text-xs whitespace-nowrap">
-                                                {isSalary ? (item.company || 'Personal') : (item.frequency || 'Pago Único')}
+                                                {isSalary ? (item.company || 'Personal') : etiquetaFrecuencia(item.frequency)}
                                             </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-end w-full md:w-auto gap-4 pl-16 md:pl-0">
-                                    <span className={`block text-xl font-black blur-sensitive ${isSalary ? 'text-emerald-500 dark:text-emerald-400' : 'text-cyan-500 dark:text-cyan-400'}`}>
-                                        ${isSalary ? Number(item.netVal).toFixed(2) : Number(item.amount).toFixed(2)}
+                                <div className="flex items-center justify-end w-full md:w-auto gap-2 md:gap-4">
+                                    <span className={`block text-xl font-black tabular-nums blur-sensitive ${isSalary ? 'text-emerald-700 dark:text-emerald-400' : 'text-cyan-700 dark:text-cyan-400'}`}>
+                                        {isSalary ? formatMoney(Number(item.netVal)) : formatMoney(Number(item.amount))}
                                     </span>
 
                                     {isSalary && (
-                                        <span className="text-zinc-400 dark:text-zinc-500">
+                                        <span className="text-zinc-600 dark:text-zinc-500">
                                             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                                         </span>
                                     )}
 
-                                    <div className="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-all">
+                                    <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                                         {onEdit && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                                                className="p-2 text-zinc-400 hover:text-blue-500 hover:bg-blue-500/10 rounded-lg transition-all"
+                                                className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-blue-600 hover:bg-blue-500/10 rounded-xl transition-colors"
                                                 title="Editar"
+                                                aria-label={`Editar ${isSalary ? (item.company || 'salario') : item.name}`}
                                             >
                                                 <Pencil size={18} />
                                             </button>
                                         )}
                                         <button
                                             onClick={(e) => { e.stopPropagation(); if (isSalary) { handleDeleteSalary(item.id); } else { handleDeleteIncome(item.id); } }}
-                                            className="p-2 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
+                                            className="inline-flex items-center justify-center size-11 text-zinc-600 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
                                             title="Eliminar"
+                                            aria-label={`Eliminar ${isSalary ? (item.company || 'salario') : item.name}`}
                                         >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2 2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            {/* Antes un SVG a mano con el trazo mal cerrado. */}
+                                            <Trash2 size={18} />
                                         </button>
                                     </div>
                                 </div>
@@ -148,35 +166,35 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     {/* Bruto */}
                                     <div className="flex justify-between text-zinc-900 dark:text-zinc-100 font-semibold">
                                         <span>Salario Bruto</span>
-                                        <span>${Number(item.grossVal).toFixed(2)}</span>
+                                        <span>{formatMoney(Number(item.grossVal))}</span>
                                     </div>
 
                                     {/* Ausencias */}
                                     {item.absentDays > 0 && (
-                                        <div className="flex justify-between text-red-500 dark:text-red-400 pl-4">
+                                        <div className="flex justify-between text-red-700 dark:text-red-400 pl-4">
                                             <span>- Ausencias ({item.absentDays} día{item.absentDays > 1 ? 's' : ''})</span>
-                                            <span>-${(Number(item.grossVal) - (Number(item.netVal) - Number(item.bonus) + Number(item.taxes))).toFixed(2)}</span>
+                                            <span>-{formatMoney(Number(item.grossVal) - (Number(item.netVal) - Number(item.bonus) + Number(item.taxes)))}</span>
                                         </div>
                                     )}
 
                                     <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
 
                                     {/* Seguro Social */}
-                                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                                    <div className="flex justify-between text-red-700 dark:text-red-400">
                                         <span>Seguro Social (9.75%)</span>
-                                        <span>-${Number(item.socialSec).toFixed(2)}</span>
+                                        <span>-{formatMoney(Number(item.socialSec))}</span>
                                     </div>
 
                                     {/* Seguro Educativo */}
-                                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                                    <div className="flex justify-between text-red-700 dark:text-red-400">
                                         <span>Seguro Educativo (1.25%)</span>
-                                        <span>-${Number(item.eduIns).toFixed(2)}</span>
+                                        <span>-{formatMoney(Number(item.eduIns))}</span>
                                     </div>
 
                                     {/* ISR */}
                                     <div className="flex justify-between text-red-700 dark:text-red-300 font-bold">
                                         <span>ISR</span>
-                                        <span>-${Number(item.incomeTax).toFixed(2)}</span>
+                                        <span>-{formatMoney(Number(item.incomeTax))}</span>
                                     </div>
 
                                     <div className="h-px bg-zinc-200 dark:bg-white/10 my-2"></div>
@@ -184,14 +202,14 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     {/* Total Deducciones */}
                                     <div className="flex justify-between text-red-800 dark:text-red-300 font-bold">
                                         <span>TOTAL DEDUCCIONES</span>
-                                        <span>-${Number(item.taxes).toFixed(2)}</span>
+                                        <span>-{formatMoney(Number(item.taxes))}</span>
                                     </div>
 
                                     {/* Bonos */}
                                     {Number(item.bonus) > 0 && (
-                                        <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                        <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                                             <span>+ Bonos</span>
-                                            <span>+${Number(item.bonus).toFixed(2)}</span>
+                                            <span>+{formatMoney(Number(item.bonus))}</span>
                                         </div>
                                     )}
 
@@ -200,7 +218,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                                     {/* Neto */}
                                     <div className="flex justify-between text-lg font-black text-emerald-700 dark:text-emerald-400">
                                         <span>= NETO RECIBIDO</span>
-                                        <span>${Number(item.netVal).toFixed(2)}</span>
+                                        <span>{formatMoney(Number(item.netVal))}</span>
                                     </div>
                                 </div>
                             )}
@@ -215,7 +233,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                     <button
                         onClick={prevPage}
                         disabled={currentPage === 1}
-                        className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+                        className="min-h-11 px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold disabled:opacity-30 disabled:hover:bg-transparent transition-all"
                     >
                         &larr; Anterior
                     </button>
@@ -225,7 +243,7 @@ export default function IncomeHistory({ salaries, incomes, onDataChange, onEdit 
                     <button
                         onClick={nextPage}
                         disabled={currentPage === totalPages}
-                        className="p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-30 disabled:hover:bg-transparent transition-all"
+                        className="min-h-11 px-3 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-bold disabled:opacity-30 disabled:hover:bg-transparent transition-all"
                     >
                         Siguiente &rarr;
                     </button>

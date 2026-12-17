@@ -1,9 +1,13 @@
 'use server'
 
 import { prisma } from '@/lib/prisma';
+import { assertEnteroOpcionalEnRango, assertMontoPositivo } from '@/lib/montos';
 import { revalidatePath } from 'next/cache';
 import { toNum } from './serializers';
 import { requireOwnership } from '@/lib/auth-utils';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { errorDeFechaDeMovimiento } from '@/lib/dates';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
 
 // ─── INCOMES ───────────────────────────────────────────────────────────────
 
@@ -20,13 +24,17 @@ export interface CreateIncomeInput {
 }
 
 export async function createIncome(data: CreateIncomeInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     await requireOwnership(data.profileId);
-    if (data.amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
+    assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== data.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== data.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
     }
 
     return await prisma.$transaction(async (tx) => {
@@ -56,15 +64,19 @@ export async function createIncome(data: CreateIncomeInput) {
 }
 
 export async function updateIncome(id: number, data: Partial<CreateIncomeInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombreDeGasto);
     const oldIncome = await prisma.additionalIncome.findUnique({ where: { id } });
-    if (!oldIncome) throw new Error('Ingreso no encontrado');
+    if (!oldIncome) throw new ErrorDeUsuario('Ingreso no encontrado');
     await requireOwnership(oldIncome.profileId);
-    if (data.amount !== undefined && data.amount <= 0) throw new Error('El monto debe ser mayor a cero');
+    if (data.amount !== undefined) assertMontoPositivo(data.amount);
+    const errorDeFecha = errorDeFechaDeMovimiento(data.date);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha);
+    assertEnteroOpcionalEnRango(data.durationMonths, 0, 1200, 'La duración debe ser un número entero de meses, entre 0 y 1200');
 
     if (data.accountId !== undefined && data.accountId !== null) {
         const account = await prisma.account.findUnique({ where: { id: data.accountId } });
-        if (!account) throw new Error('Cuenta no encontrada');
-        if (account.profileId !== oldIncome.profileId) throw new Error('La cuenta no pertenece a este perfil');
+        if (!account) throw new ErrorDeUsuario('Cuenta no encontrada');
+        if (account.profileId !== oldIncome.profileId) throw new ErrorDeUsuario('La cuenta no pertenece a este perfil');
     }
 
     await prisma.$transaction(async (tx) => {

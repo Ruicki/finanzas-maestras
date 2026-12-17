@@ -1,12 +1,17 @@
 'use server'
 
 import { prisma } from "@/lib/prisma";
+import { assertMontoNoNegativo, assertMontoPositivo, assertOpcionalEnRango, assertEnteroOpcionalEnRango, MONTO_MAXIMO } from '@/lib/montos';
 import { Account } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { toNum, toNumOrNull } from './budget/serializers';
 import { requireOwnership } from '@/lib/auth-utils';
-import { decrementAccountBalance, decrementLoanBalance } from '@/lib/ledger';
-import { businessToday, businessMonthKey } from '@/lib/dates';
+import { decrementAccountBalance, decrementLoanBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
+import { businessToday, businessMonthKey, errorDeFechaDeMovimiento, formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { interesMensualDelPrestamo } from '@/lib/debts';
+import { ErrorDeUsuario } from '@/lib/error-usuario';
+import { assertLargoMaximo, LARGO } from '@/lib/textos';
+import { formatMoney } from '@/lib/utils';
 
 export type CreateLoanInput = {
     name: string;
@@ -23,8 +28,28 @@ export type CreateLoanInput = {
     startDate?: Date;
 }
 
+// Solo montos y tasas: el loanSchema de lib/validators no se puede usar tal
+// cual porque exige prestamista y plazo > 0, y un préstamo de un amigo sin
+// interés se guarda legítimamente con plazo 0 y sin prestamista.
+function validarMontosDePrestamo(data: Partial<CreateLoanInput>) {
+    if (data.totalAmount !== undefined) assertMontoPositivo(data.totalAmount, 'El monto del préstamo debe ser mayor a cero');
+    if (data.currentBalance !== undefined) assertMontoNoNegativo(data.currentBalance, 'El saldo del préstamo no puede ser negativo');
+    // Tope = columna Decimal(6,2). No 100: un préstamo informal al 10 % mensual
+    // se guarda como 120 % anual y es legítimo.
+    assertOpcionalEnRango(data.interestRate, 0, 9999.99, 'La tasa de interés no puede ser negativa');
+    assertOpcionalEnRango(data.monthlyPayment, 0, MONTO_MAXIMO, 'La cuota mensual no puede ser negativa');
+    assertEnteroOpcionalEnRango(data.paymentDay, 1, 31, 'El día de pago debe ser un día entre 1 y 31');
+    // 0 = sin plazo fijo (préstamo informal). 1200 meses = 100 años.
+    assertEnteroOpcionalEnRango(data.termMonths, 0, 1200, 'El plazo debe ser un número entero de meses, entre 0 y 1200');
+}
+
 export async function createLoan(data: CreateLoanInput) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.lender, 'El prestamista', LARGO.nombre);
     await requireOwnership(data.profileId);
+    validarMontosDePrestamo({ ...data, interestRate: data.interestRate || 0, monthlyPayment: data.monthlyPayment || 0 });
+    const errorDeFecha = errorDeFechaDeMovimiento(data.startDate);
+    if (errorDeFecha) throw new ErrorDeUsuario(errorDeFecha.replace('La fecha', 'La fecha de inicio'));
     const loan = await prisma.loan.create({
         data: {
             name: data.name,
@@ -53,9 +78,12 @@ export async function createLoan(data: CreateLoanInput) {
 }
 
 export async function updateLoan(id: number, data: Partial<CreateLoanInput>) {
+    assertLargoMaximo(data.name, 'El nombre', LARGO.nombre);
+    assertLargoMaximo(data.lender, 'El prestamista', LARGO.nombre);
     const existing = await prisma.loan.findUnique({ where: { id } });
-    if (!existing) throw new Error('Préstamo no encontrado');
+    if (!existing) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(existing.profileId);
+    validarMontosDePrestamo(data);
 
     await prisma.loan.update({
         where: { id },
@@ -88,11 +116,12 @@ export async function adjustLoanBalance(
     newBalance: number,
     reason: string,
 ) {
-    if (newBalance < 0) throw new Error('El saldo no puede ser negativo');
+    assertMontoNoNegativo(newBalance, 'El saldo no puede ser negativo');
+    assertLargoMaximo(reason, 'El motivo', LARGO.notas);
 
     await prisma.$transaction(async (tx) => {
         const loan = await tx.loan.findUnique({ where: { id: loanId } });
-        if (!loan) throw new Error('Préstamo no encontrado');
+        if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
         await requireOwnership(loan.profileId);
 
         const oldBalance = Number(loan.currentBalance);
@@ -119,32 +148,32 @@ export async function adjustLoanBalance(
 
 export async function deleteLoan(id: number) {
     const loan = await prisma.loan.findUnique({ where: { id } });
-    if (!loan) throw new Error('Préstamo no encontrado');
+    if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
     await requireOwnership(loan.profileId);
     await prisma.loan.delete({ where: { id } });
     revalidatePath('/');
 }
 
 export async function payLoan(loanId: number, amount: number, sourceAccountId?: number | null) {
-    if (amount <= 0) throw new Error("El monto debe ser positivo");
+    assertMontoPositivo(amount, "El monto debe ser positivo");
 
     const loan = await prisma.loan.findUnique({ where: { id: loanId } });
-    if (!loan) throw new Error("Préstamo no encontrado");
+    if (!loan) throw new ErrorDeUsuario("Préstamo no encontrado");
     await requireOwnership(loan.profileId);
 
     if (amount > Number(loan.currentBalance)) {
-        throw new Error(`El pago excede la deuda actual ($${Number(loan.currentBalance).toFixed(2)})`);
+        throw new ErrorDeUsuario(`El pago excede la deuda actual (${formatMoney(Number(loan.currentBalance))})`);
     }
 
     let account: Account | null = null;
     if (sourceAccountId) {
         account = await prisma.account.findUnique({ where: { id: sourceAccountId } });
-        if (!account) throw new Error("Cuenta no encontrada");
-        if (account.profileId !== loan.profileId) throw new Error("La cuenta no pertenece a este perfil");
+        if (!account) throw new ErrorDeUsuario("Cuenta no encontrada");
+        if (account.profileId !== loan.profileId) throw new ErrorDeUsuario("La cuenta no pertenece a este perfil");
         if (account.lockDate && new Date(account.lockDate) > new Date()) {
-            throw new Error(`Cuenta bloqueada hasta ${account.lockDate.toLocaleDateString()}`);
+            throw new ErrorDeUsuario(`Cuenta bloqueada hasta ${formatEnTimezonaDeNegocio(account.lockDate, { day: 'numeric', month: 'long', year: 'numeric' })}`);
         }
-        if (Number(account.balance) < amount) throw new Error("Fondos insuficientes en la cuenta de origen");
+        if (Number(account.balance) < amount) throw new ErrorDeUsuario(mensajeSaldoInsuficiente(account.name, Number(account.balance)));
     }
 
     await prisma.$transaction(async (tx) => {
@@ -187,15 +216,22 @@ export async function payLoan(loanId: number, amount: number, sourceAccountId?: 
                 categoryId: debtCategory.id,
                 isRecurring: false,
                 isOneTime: true,
+                isDebtSettlement: true,
+                loanId: loan.id,
                 paymentMethod: sourceAccountId ? "TRANSFER" : "CASH",
                 profileId: loan.profileId,
                 accountId: sourceAccountId || null
             }
         });
 
-        // 5. AUTO-DELETE: Si el saldo llega a 0 (o menos), eliminar el préstamo
+        // 5. Si el saldo llega a 0 (o menos), marcarlo pagado — NUNCA borrarlo.
+        // Antes se eliminaba el préstamo entero, lo que hacía su historial de
+        // pagos inaccesible para siempre (getLoanPayments exige que el préstamo
+        // exista) justo en el momento en que más importa: cuando se terminó de
+        // pagar. Ahora se conserva marcado, y la pestaña de Deudas lo muestra
+        // en una sección aparte de "pagados" en vez de en la lista activa.
         if (Number(updatedLoan.currentBalance) <= 0.01) {
-            await tx.loan.delete({ where: { id: loanId } });
+            await tx.loan.update({ where: { id: loanId }, data: { paidOffAt: new Date() } });
         }
     });
 
@@ -231,6 +267,9 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
     const today = businessToday();
     const currentDay = today.getDate();
     const daysInCurrentMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    // `lastInterestAppliedAt` se guarda como `today` (mediodía UTC del día de
+    // Panamá), así que "aplicado este mes" es "desde el día 1 a las 00:00 UTC".
+    const inicioDelMes = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
 
     const result: ProcessLoanInterestResult = { processed: 0, applied: 0, errors: [] };
 
@@ -251,31 +290,45 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
             if (isInterestAppliedThisCycle(loan.lastInterestAppliedAt, today)) continue;
 
             try {
-                const monthlyInterest = Number(loan.currentBalance) * (Number(loan.interestRate) / 100 / 12);
+                const monthlyInterest = interesMensualDelPrestamo(Number(loan.currentBalance), Number(loan.interestRate));
                 if (monthlyInterest <= 0) continue;
 
-                await prisma.$transaction(async (tx) => {
-                    const updated = await tx.loan.update({
-                        where: { id: loan.id },
+                const aplicado = await prisma.$transaction(async (tx) => {
+                    // Comprobar y marcar en la misma sentencia: con leer y luego
+                    // escribir, dos ejecuciones a la vez (un reintento del cron,
+                    // o la acción invocada directamente) veían las dos "sin
+                    // aplicar" y cobraban el interés dos veces. Postgres bloquea
+                    // la fila y la segunda ya no cumple la condición.
+                    const marcado = await tx.loan.updateMany({
+                        where: {
+                            id: loan.id,
+                            OR: [
+                                { lastInterestAppliedAt: null },
+                                { lastInterestAppliedAt: { lt: inicioDelMes } },
+                            ],
+                        },
                         data: {
                             currentBalance: { increment: monthlyInterest },
                             lastInterestAppliedAt: today,
                         },
                     });
+                    if (marcado.count === 0) return false;
+                    const updated = await tx.loan.findUniqueOrThrow({ where: { id: loan.id } });
 
                     await tx.auditLog.create({
                         data: {
                             action: 'LOAN_INTEREST_ACCRUED',
-                            details: `Interés mensual de "${loan.name}": +$${monthlyInterest.toFixed(2)}`,
+                            details: `Interés mensual de "${loan.name}": +${formatMoney(monthlyInterest)}`,
                             targetId: loan.id,
                             profileId: loan.profileId,
                             oldBalance: loan.currentBalance,
                             newBalance: updated.currentBalance,
                         },
                     });
+                    return true;
                 });
 
-                result.applied++;
+                if (aplicado) result.applied++;
             } catch (error) {
                 result.errors.push(`Error aplicando interés a "${loan.name}": ${error}`);
             }
@@ -287,4 +340,101 @@ export async function processLoanInterest(): Promise<ProcessLoanInterestResult> 
     }
 
     return result;
+}
+
+// ─── HISTORIAL DE PAGOS ─────────────────────────────────────────────────────
+
+export interface PagoDePrestamo {
+    id: number;
+    amount: number;
+    createdAt: Date;
+    accountName: string | null;
+}
+
+/**
+ * Los pagos reales de un préstamo, más recientes primero.
+ *
+ * Antes no existía ninguna vista de esto: el usuario no tenía forma de
+ * comprobar si ya había pagado una cuota antes de volver a pagarla, y llegó
+ * a pagar la misma deuda dos veces por esto mismo.
+ */
+export async function getLoanPayments(loanId: number): Promise<PagoDePrestamo[]> {
+    const loan = await prisma.loan.findUnique({ where: { id: loanId } });
+    if (!loan) throw new ErrorDeUsuario('Préstamo no encontrado');
+    await requireOwnership(loan.profileId);
+
+    const pagos = await prisma.expense.findMany({
+        where: { loanId, isDebtSettlement: true },
+        orderBy: { createdAt: 'desc' },
+        include: { account: { select: { name: true } } },
+    });
+
+    return pagos.map((p) => ({
+        id: p.id,
+        amount: toNum(p.amount),
+        createdAt: p.createdAt,
+        accountName: p.account?.name ?? null,
+    }));
+}
+
+/**
+ * Deshace un pago de préstamo ya registrado: devuelve el monto al saldo del
+ * préstamo (y lo reabre si ya estaba marcado pagado), devuelve el dinero a la
+ * cuenta de origen (si lo hubo) y borra el gasto. Para cuando el usuario se
+ * equivocó de monto o de préstamo — antes no había ninguna forma de corregir
+ * esto desde la app.
+ *
+ * El único caso en que el préstamo puede no existir ya es un dato de antes de
+ * este cambio (payLoan solía BORRAR el préstamo al llegar a $0, no solo
+ * marcarlo pagado) — para esos pagos huérfanos no hay saldo al que devolver
+ * el dinero, así que se rechaza en vez de adivinar.
+ */
+export async function deleteLoanPayment(expenseId: number): Promise<void> {
+    const expense = await prisma.expense.findUnique({ where: { id: expenseId } });
+    if (!expense) throw new ErrorDeUsuario('Pago no encontrado');
+    if (!expense.isDebtSettlement || !expense.loanId) {
+        throw new ErrorDeUsuario('Este gasto no es un pago de préstamo registrado por la app');
+    }
+    await requireOwnership(expense.profileId);
+
+    const loan = await prisma.loan.findUnique({ where: { id: expense.loanId } });
+    if (!loan) {
+        throw new ErrorDeUsuario('No se puede deshacer: este préstamo ya no existe. Si fue un error, crea el préstamo de nuevo con el saldo correcto.');
+    }
+
+    const amount = toNum(expense.amount);
+
+    await prisma.$transaction(async (tx) => {
+        const updatedLoan = await tx.loan.update({
+            where: { id: loan.id },
+            data: {
+                currentBalance: { increment: amount },
+                // Si este pago era el que lo había dejado en $0, deshacerlo lo
+                // vuelve a dejar con saldo pendiente: ya no está "pagado".
+                paidOffAt: loan.paidOffAt ? null : undefined,
+            },
+        });
+
+        if (expense.accountId) {
+            await tx.account.update({
+                where: { id: expense.accountId },
+                data: { balance: { increment: amount } },
+            });
+        }
+
+        await tx.auditLog.create({
+            data: {
+                action: 'LOAN_PAYMENT_DELETED',
+                details: `Pago de ${formatMoney(amount)} a "${loan.name}" eliminado y revertido`,
+                targetId: loan.id,
+                profileId: loan.profileId,
+                oldBalance: loan.currentBalance,
+                newBalance: updatedLoan.currentBalance,
+            },
+        });
+
+        await tx.expense.delete({ where: { id: expenseId } });
+    });
+
+    revalidatePath('/');
 }

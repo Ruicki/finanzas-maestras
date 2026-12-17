@@ -1,5 +1,6 @@
 'use client';
 
+import { sectionSubtitle, sectionTitle } from '@/components/ui/styles';
 import React, { useState } from 'react';
 import BudgetCard from '@/components/budgets/BudgetCard';
 import EmptyState from '@/components/shared/EmptyState';
@@ -68,36 +69,40 @@ export default function BudgetsTab({ categories, expenses, allExpenses = [], cre
     const estados = estadoDeCategorias(categories, expenses, allExpenses, currentMonth, currentYear);
     const resumen = resumenDePresupuesto(estados);
 
-    const subTabs: { id: SubTab; label: string; icon: React.ReactNode }[] = [
-        { id: 'resumen', label: 'Regla de Presupuesto', icon: <WalletIcon size={16} /> },
-        { id: 'categorias', label: 'Categorías', icon: <PieChart className="lucide-animated" size={16} /> },
-        { id: 'analisis', label: 'Análisis', icon: <LineChart size={16} /> },
+    // `corto` se ve en móvil: antes en 360 px solo quedaban tres iconos sin texto.
+    const subTabs: { id: SubTab; label: string; corto: string; icon: React.ReactNode }[] = [
+        { id: 'resumen', label: 'Regla de presupuesto', corto: 'Resumen', icon: <WalletIcon size={16} /> },
+        { id: 'categorias', label: 'Categorías', corto: 'Categorías', icon: <PieChart className="lucide-animated" size={16} /> },
+        { id: 'analisis', label: 'Análisis', corto: 'Análisis', icon: <LineChart size={16} /> },
     ];
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12 pt-6">
+        <div className="space-y-5 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-12 md:pt-2">
 
             {/* HEADER */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 className="font-title text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-white tracking-tight">Tu Panorama Financiero</h2>
-                    <p className="text-zinc-500">Reglas de presupuesto, categorías y análisis de tus gastos, todo en un solo lugar.</p>
+                    <h2 className={sectionTitle}>Tu panorama financiero</h2>
+                    <p className={sectionSubtitle}>Reglas de presupuesto, categorías y análisis de tus gastos, todo en un solo lugar.</p>
                 </div>
             </div>
 
             {/* SUB-TABS */}
-            <div className="flex gap-1 bg-zinc-100 dark:bg-zinc-800/50 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-700/50">
+            <div role="tablist" aria-label="Secciones del panorama" className="flex gap-1 bg-zinc-100 dark:bg-zinc-800/50 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-700/50">
                 {subTabs.map(tab => (
                     <button
                         key={tab.id}
+                        role="tab"
+                        aria-selected={subTab === tab.id}
                         onClick={() => setSubTab(tab.id)}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex-1 justify-center ${
+                        className={`flex items-center gap-2 min-h-11 px-2 sm:px-4 rounded-xl text-sm font-bold transition-colors flex-1 justify-center ${
                             subTab === tab.id
-                                ? 'bg-surface dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                                : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                                ? 'bg-surface dark:bg-zinc-700 text-zinc-900 dark:text-white shadow-sm'
+                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                         }`}
                     >
-                        {tab.icon}
+                        <span className="hidden min-[400px]:inline-flex">{tab.icon}</span>
+                        <span className="sm:hidden">{tab.corto}</span>
                         <span className="hidden sm:inline">{tab.label}</span>
                     </button>
                 ))}
@@ -115,40 +120,40 @@ export default function BudgetsTab({ categories, expenses, allExpenses = [], cre
                 />
             )}
             {subTab === 'categorias' && (
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl">
-                            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Total Gastado</p>
-                            <p className="text-2xl font-black text-zinc-900 dark:text-white">{formatMoney(resumen.gastado)}</p>
-                            <p className="text-[10px] text-zinc-400 mt-1">este mes</p>
+                <div className="space-y-4 md:space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Total Gastado</p>
+                            <p className="text-xl md:text-2xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(resumen.gastado)}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">este mes</p>
                         </div>
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl">
-                            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Presupuesto</p>
-                            <p className="text-2xl font-black text-zinc-900 dark:text-white">{formatMoney(resumen.asignado)}</p>
-                            <p className="text-[10px] text-zinc-400 mt-1">
+                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Presupuesto</p>
+                            <p className="text-xl md:text-2xl font-black tabular-nums text-zinc-900 dark:text-white blur-sensitive">{formatMoney(resumen.asignado)}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">
                                 {resumen.arrastre > 0
                                     ? `${formatMoney(resumen.arrastre)} del mes anterior`
                                     : `${categories.length} categorías`
                                 }
                             </p>
                         </div>
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl">
-                            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Restante</p>
-                            <p className={`text-2xl font-black ${resumen.asignado - resumen.gastado >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
+                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Restante</p>
+                            <p className={`text-xl md:text-2xl font-black tabular-nums blur-sensitive ${resumen.asignado - resumen.gastado >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                                 {formatMoney(resumen.asignado - resumen.gastado)}
                             </p>
-                            <p className="text-[10px] text-zinc-400 mt-1">{resumen.asignado > 0 ? `${((resumen.gastado / resumen.asignado) * 100).toFixed(0)}% usado` : 'sin límite'}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">{resumen.asignado > 0 ? `${((resumen.gastado / resumen.asignado) * 100).toFixed(0)}% usado` : 'sin límite'}</p>
                         </div>
-                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl">
-                            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alertas</p>
-                            <p className={`text-2xl font-black ${resumen.excedidas > 0 ? 'text-red-500' : 'text-emerald-500'}`}>
+                        <div className="bg-surface dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-4 rounded-3xl shadow-sm">
+                            <p className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1">Alertas</p>
+                            <p className={`text-xl md:text-2xl font-black ${resumen.excedidas > 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                 {resumen.excedidas}
                             </p>
-                            <p className="text-[10px] text-zinc-400 mt-1">{resumen.excedidas === 0 ? 'todo OK' : 'excedidas'}</p>
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">{resumen.excedidas === 0 ? 'todo en orden' : (resumen.excedidas === 1 ? 'categoría excedida' : 'categorías excedidas')}</p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
                         {categories.length === 0 && (
                             <EmptyState
                                 icon={<PieChart size={36} />}

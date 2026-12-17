@@ -34,24 +34,26 @@ export default function MonthSelector({ currentDate, onMonthChange }: MonthSelec
     };
 
     return (
-        <div className="flex items-center gap-2 bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1.5 shadow-sm">
+        <div className="flex w-full sm:w-auto items-center justify-between gap-1 bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-1 shadow-sm">
             <button
                 onClick={handlePrevMonth}
-                className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 transition-colors"
+                aria-label="Mes anterior"
+                className="inline-flex items-center justify-center size-11 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl text-zinc-500 transition-colors"
             >
                 <ChevronLeftIcon size={20} />
             </button>
 
-            <div className="flex items-center gap-2 px-2 min-w-[140px] justify-center">
-                <CalendarIcon size={16} className="text-zinc-400" />
-                <span className="font-bold text-zinc-700 dark:text-zinc-200 capitalize">
+            <div className="flex items-center gap-2 px-2 min-w-[140px] justify-center" aria-live="polite">
+                <CalendarIcon size={16} className="text-zinc-500" />
+                <span className="font-bold text-zinc-700 dark:text-zinc-200 first-letter:uppercase">
                     {safeDate ? safeDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '\u00A0'}
                 </span>
             </div>
 
             <button
                 onClick={handleNextMonth}
-                className="p-2 rounded-xl text-zinc-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                aria-label="Mes siguiente"
+                className="inline-flex items-center justify-center size-11 rounded-xl text-zinc-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
                 <ChevronRightIcon size={20} />
             </button>

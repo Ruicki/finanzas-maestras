@@ -7,6 +7,10 @@ import { Trash2Icon, UserPlusIcon, KeyRoundIcon, EyeIcon, LockIcon, UsersIcon, D
 import { TriangleAlertIcon, ShieldXIcon, LoaderIcon } from '@animateicons/react/lucide';
 import { getAuditLogs } from '@/app/actions/audit';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
+import { formatEnTimezonaDeNegocio } from '@/lib/dates';
+import { formatMoney } from '@/lib/utils';
+import { useEscapeToClose } from '@/hooks/useEscapeToClose';
+import { mensajeDeError } from '@/lib/error-usuario';
 
 type ProfileRow = Profile & { role: string; email?: string | null };
 type GlobalStats = Awaited<ReturnType<typeof getGlobalStats>>;
@@ -21,6 +25,7 @@ interface ProfileManagerProps {
 }
 
 export default function ProfileManager({ profiles: initialProfiles, currentProfileId, onClose, onImpersonate }: ProfileManagerProps) {
+    useEscapeToClose(onClose);
     // INICIO: Lógica de Obtención
     const [profiles, setProfiles] = useState<ProfileRow[]>(initialProfiles);
     const [stats, setStats] = useState<GlobalStats | null>(null);
@@ -61,8 +66,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
             await fetchProfiles(); // Actualizar lista local
             setNewProfileName('');
             toast.success("Perfil creado exitosamente");
-        } catch {
-            toast.error("Error creando perfil");
+        } catch (error) {
+            toast.error(mensajeDeError(error, "No se pudo crear el perfil"));
         }
     }
 
@@ -77,8 +82,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                 await deleteProfile(id);
                 await fetchProfiles(); // Actualizar lista local
                 toast.success("Perfil y todos sus datos eliminados");
-            } catch {
-                toast.error("Error eliminando perfil");
+            } catch (error) {
+                toast.error(mensajeDeError(error, "No se pudo eliminar el perfil"));
             }
         });
     }
@@ -108,25 +113,26 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
 
     return (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
+            <div role="dialog" aria-modal="true" aria-labelledby="panel-admin-titulo" className="bg-surface dark:bg-zinc-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 max-h-[85dvh] flex flex-col">
 
                 {/* ENCABEZADO */}
                 <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0 backdrop-blur-sm">
                     <div className="flex items-center gap-4">
                         <div>
-                            <h3 className="font-black text-2xl text-zinc-900 dark:text-white flex items-center gap-3">
-                                <span className="bg-indigo-100 dark:bg-indigo-500/20 p-2 rounded-xl text-indigo-600 dark:text-indigo-400">
+                            <h3 id="panel-admin-titulo" className="font-black text-2xl text-zinc-900 dark:text-white flex items-center gap-3">
+                                <span aria-hidden="true" className="bg-indigo-100 dark:bg-indigo-500/20 p-2 rounded-xl text-indigo-600 dark:text-indigo-400">
                                     <ShieldXIcon size={24} />
                                 </span>
                                 Panel de Administración
                             </h3>
                             <div className="flex items-center gap-2 mt-1 ml-1">
-                                <p className="text-zinc-500 text-sm">Gestiona usuarios y accesos</p>
+                                <p className="text-zinc-600 dark:text-zinc-300 text-sm">Gestiona usuarios y accesos</p>
                                 <button
                                     onClick={fetchProfiles}
                                     disabled={loading}
-                                    className="p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-indigo-500 transition-colors"
+                                    className="inline-flex items-center justify-center size-11 -my-3 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-indigo-500 transition-colors disabled:opacity-50"
                                     title="Recargar lista"
+                                    aria-label="Recargar la lista de perfiles"
                                 >
                                     <LoaderIcon size={14} className={loading ? 'animate-spin' : ''} />
                                 </button>
@@ -135,9 +141,10 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                     </div>
                     <button
                         onClick={onClose}
-                        className="bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white p-3 rounded-full transition-all hover:rotate-90"
+                        aria-label="Cerrar"
+                        className="inline-flex items-center justify-center size-11 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-full transition-all hover:rotate-90"
                     >
-                        ✕
+                        <span aria-hidden="true">✕</span>
                     </button>
                 </div>
 
@@ -153,21 +160,21 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 bg="bg-blue-50 dark:bg-blue-900/10"
                             />
                             <StatCard
-                                icon={<DollarSignIcon size={18} className="text-emerald-500" />}
+                                icon={<DollarSignIcon size={18} className="text-emerald-700 dark:text-emerald-400" />}
                                 label="Dinero Total"
-                                value={`$${stats.money.toLocaleString()}`}
+                                value={formatMoney(stats.money)}
                                 bg="bg-emerald-50 dark:bg-emerald-900/10"
                             />
                             <StatCard
                                 icon={<CreditCardIcon size={18} className="text-purple-500" />}
                                 label="Deuda Total"
-                                value={`$${stats.debt.toLocaleString()}`}
+                                value={formatMoney(stats.debt)}
                                 bg="bg-purple-50 dark:bg-purple-900/10"
                             />
                             <StatCard
                                 icon={<TrendingUpIcon size={18} className="text-orange-500" />}
                                 label="Gastos Totales"
-                                value={`$${stats.expenses.toLocaleString()}`}
+                                value={formatMoney(stats.expenses)}
                                 bg="bg-orange-50 dark:bg-orange-900/10"
                             />
                         </div>
@@ -177,11 +184,11 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                     <div className="bg-zinc-50 dark:bg-zinc-950 p-6 rounded-3xl border border-zinc-100 dark:border-zinc-800">
                         <div className="flex flex-col md:flex-row gap-4 items-end">
                             <div className="w-full">
-                                <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2 block ml-1">Crear Perfil sin Correo (Ghost)</label>
-                                <input
+                                <label className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-2 block ml-1">Crear Perfil sin Correo (Ghost)</label>
+                                <input aria-label="Nombre del nuevo perfil"
                                     placeholder="Nombre del nuevo perfil (ej. Socio, Hijo)"
                                     className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-zinc-900 dark:text-white outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
-                                    value={newProfileName}
+                                    value={newProfileName} maxLength={100}
                                     onChange={e => setNewProfileName(e.target.value)}
                                 />
                             </div>
@@ -194,7 +201,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                 <span>Crear</span>
                             </button>
                         </div>
-                        <p className="text-xs text-zinc-400 mt-3 ml-1">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-3 ml-1">
                             * Estos perfiles se crean vacíos. Luego puedes generar un código para que el usuario real los reclame.
                         </p>
                     </div>
@@ -221,7 +228,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                     <div className="flex items-center gap-4">
                                         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-black shadow-inner ${profile.role === 'ADMIN'
                                             ? 'bg-linear-to-br from-amber-400 to-orange-500 text-white'
-                                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
                                             }`}>
                                             {profile.name.charAt(0).toUpperCase()}
                                         </div>
@@ -241,8 +248,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-sm text-zinc-500 font-medium mt-1">
-                                                {profile.email || <span className="text-amber-500 italic flex items-center gap-1"><TriangleAlertIcon size={12} /> Sin correo vinculado</span>}
+                                            <p className="text-sm text-zinc-600 dark:text-zinc-300 font-medium mt-1">
+                                                {profile.email || <span className="text-amber-700 dark:text-amber-400 italic flex items-center gap-1"><TriangleAlertIcon size={12} /> Sin correo vinculado</span>}
                                             </p>
                                         </div>
                                     </div>
@@ -287,10 +294,16 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                         {Number(profile.id) !== currentIdNum && (
                                             <button
                                                 onClick={async () => {
-                                                    const res = await generateAccessCode(profile.id);
+                                                    let res: Awaited<ReturnType<typeof generateAccessCode>>;
+                                                    try {
+                                                        res = await generateAccessCode(profile.id);
+                                                    } catch {
+                                                        toast.error('No se pudo generar el código. Revisa tu conexión e inténtalo de nuevo.');
+                                                        return;
+                                                    }
                                                     if ('code' in res && res.code) {
                                                         const vence = res.expiresAt
-                                                            ? new Date(res.expiresAt).toLocaleString('es-PA', {
+                                                            ? formatEnTimezonaDeNegocio(res.expiresAt, {
                                                                   day: '2-digit', month: '2-digit',
                                                                   hour: '2-digit', minute: '2-digit',
                                                               })
@@ -307,7 +320,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                         toast.error('error' in res ? res.error : 'Error generando código');
                                                     }
                                                 }}
-                                                className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100 dark:hover:bg-amber-900/20 text-amber-600 dark:text-amber-500 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-amber-100 dark:border-amber-500/20"
+                                                className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-400 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-amber-100 dark:border-amber-500/20"
                                             >
                                                 <KeyRoundIcon size={14} />
                                                 <span>Código</span>
@@ -336,7 +349,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                         {Number(profile.id) !== currentIdNum && (
                                             <button
                                                 onClick={() => handleDelete(profile.id)}
-                                                className="flex items-center gap-2 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 text-red-600 dark:text-red-500 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-red-100 dark:border-red-500/20"
+                                                className="flex items-center gap-2 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-2 rounded-xl font-bold text-xs transition-transform hover:scale-105 active:scale-95 border border-red-100 dark:border-red-500/20"
                                             >
                                                 <Trash2Icon size={14} />
                                                 <span>Eliminar</span>
@@ -373,7 +386,7 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                     <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                                         {logs.length === 0 ? (
                                             <tr>
-                                                <td colSpan={3} className="p-4 text-center text-zinc-400">No hay registros recientes</td>
+                                                <td colSpan={3} className="p-4 text-center text-zinc-600 dark:text-zinc-300">No hay registros recientes</td>
                                             </tr>
                                         ) : (
                                             logs.map((log) => (
@@ -384,8 +397,8 @@ export default function ProfileManager({ profiles: initialProfiles, currentProfi
                                                     <td className="p-3 text-zinc-600 dark:text-zinc-400 truncate max-w-[200px]" title={log.details || undefined}>
                                                         {log.details || '-'}
                                                     </td>
-                                                    <td className="p-3 text-right text-zinc-400 font-mono">
-                                                        {new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    <td className="p-3 text-right text-zinc-600 dark:text-zinc-300 font-mono">
+                                                        {formatEnTimezonaDeNegocio(log.createdAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                                     </td>
                                                 </tr>
                                             ))
@@ -408,7 +421,7 @@ function StatCard({ icon, label, value, bg }: { icon: React.ReactNode, label: st
             <div className="bg-white dark:bg-zinc-800 p-2 rounded-full shadow-sm mb-1">
                 {icon}
             </div>
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{label}</p>
+            <p className="text-xs font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider">{label}</p>
             <p className="text-lg font-black text-zinc-900 dark:text-white">{value}</p>
         </div>
     );
