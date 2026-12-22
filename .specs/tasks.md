@@ -1070,7 +1070,7 @@ ni Playwright esta vez.
       el día de Panamá — sin esto, un test con `today` explícito no
       detecta una regresión en el *default*.
       → `tsc`, `lint`, `jest` (208/208) limpios.
-- [ ] 29.2 **Encontrado, NO corregido — pendiente de decisión del usuario:
+- [x] 29.2 **Encontrado; corregido en la Fase 32:
       el cron y "Marcar pagado" pueden cobrar la misma suscripción dos
       veces si coinciden el mismo día.** `processRecurringExpenses` (cron
       diario) y `markSubscriptionPaid` (botón manual) comparten la misma
@@ -1089,7 +1089,7 @@ ni Playwright esta vez.
       `confirmExpense` (`updateMany` con condición, que solo uno de dos
       llamados concurrentes puede ganar) aplicado a `lastPaidAt` ANTES de
       mover dinero, no después.
-- [ ] 29.3 **Encontrado, NO corregido — pendiente de decisión del usuario:
+- [x] 29.3 **Encontrado; corregido en la Fase 32:
       si el cron no corre exactamente el día de cobro, ese ciclo se salta
       para siempre, sin aviso.** `processRecurringExpenses` solo cobra
       cuando `effectiveDueDay === currentDay` exacto — no hay ninguna
@@ -1125,7 +1125,8 @@ ni Playwright esta vez.
 - [x] 30.1 El estado "Pagado" se decide por ciclo cubierto (`lastPaidCycle`), no por el mes del pago.
 - [x] 30.2 Respeta la frecuencia (trimestral, semestral, anual) y permite pagar hasta 10 días antes.
 - [x] 30.3 Un cobro automático fallido (`failedCycle`) se reintenta a diario y se muestra en la tarjeta.
-- [ ] 30.4 Verificar en una base real y aplicar la migración al publicar.
+- [x] 30.4 Migración aplicada en producción: el despliegue de `8d90962` (17-12-2026)
+      encontró las 8 migraciones y ninguna pendiente.
 
 ## 31. Propuestas de la sesión nocturna (sin aplicar: necesitan decisión)
 
@@ -1141,3 +1142,14 @@ ni Playwright esta vez.
       secundarios (mezclas de `--foreground`) quedan entre 2.6:1 y 3.9:1 sobre
       sus fondos (mínimo WCAG 4.5:1). Arreglarlo exige oscurecer su
       `--foreground` en `app/globals.css`, que no se tocó por regla.
+
+## Fase 32: Cobros dobles y cobros saltados
+
+> Decisión del usuario (22-12-2026): si el cron se salta el día, cobrar tarde
+> automáticamente.
+
+- [x] 32.1 `markSubscriptionPaid` marca el ciclo de forma atómica antes de mover
+      dinero, con la misma función que el cron (`marcarCicloPagado`). Antes, dos
+      llamadas a la vez cobraban dos veces.
+- [x] 32.2 El cron cobra tarde un ciclo vencido (`getCycleToCharge`). No cobra
+      ciclos anteriores a la creación, ni uno cuyo pago deshizo el usuario.

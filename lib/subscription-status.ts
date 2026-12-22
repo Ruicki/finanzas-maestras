@@ -6,7 +6,7 @@
  * en enero lo de diciembre no paga enero, y pagar dos dias antes del cobro si
  * paga ese cobro. `graceDays` es la prorroga antes de considerarlo vencido.
  */
-import { clampDayToMonth, businessMonthKey, businessToday } from './dates';
+import { clampDayToMonth, businessMonthKey, businessToday, formatDateOnly, parseDateOnly } from './dates';
 
 export type SubscriptionStatus = 'PAID' | 'PENDING' | 'OVERDUE';
 
@@ -130,6 +130,35 @@ export function getSubscriptionStatus(sub: SubscriptionLike, today: Date = busin
     const cycle = getCurrentCycle(sub, today);
     if (isCyclePaid(sub, cycle)) return 'PAID';
     return daysBetween(cycle, today) > (sub.graceDays || 0) ? 'OVERDUE' : 'PENDING';
+}
+
+/**
+ * True si el usuario deshizo a mano el pago de `cycle`. `markSubscriptionUnpaid`
+ * es lo unico que deja `lastPaidAt` vacio con `lastPaidCycle` en el ciclo previo.
+ */
+function isCycleUndone(sub: SubscriptionLike, cycle: Date): boolean {
+    if (sub.lastPaidAt || !sub.lastPaidCycle) return false;
+    const dayBefore = new Date(cycle.getFullYear(), cycle.getMonth(), cycle.getDate() - 1);
+    const previous = getMostRecentDueDate(sub, dayBefore);
+    return monthIndex(new Date(sub.lastPaidCycle)) === monthIndex(previous);
+}
+
+/**
+ * El ciclo que el cobro automatico debe cobrar hoy, o null si no toca.
+ *
+ * Si el cron no corrio el dia exacto, el ciclo se cobra tarde. Dos excepciones:
+ * un ciclo anterior a la creacion no se debe, y uno cuyo pago deshizo el usuario
+ * no se vuelve a cobrar solo (al dia siguiente le quitaria el dinero devuelto).
+ */
+export function getCycleToCharge(sub: SubscriptionLike, today: Date = businessToday()): Date | null {
+    const cycle = getMostRecentDueDate(sub, today);
+    // Sin ningun cobro anterior, la busqueda puede devolver una fecha futura.
+    if (cycle > atMidnight(today) || isCyclePaid(sub, cycle)) return null;
+    if (daysBetween(cycle, today) === 0 || hasFailedCharge(sub, today)) return cycle;
+
+    const createdOn = sub.createdAt ? atMidnight(parseDateOnly(formatDateOnly(sub.createdAt))) : null;
+    if (createdOn && cycle < createdOn) return null;
+    return isCycleUndone(sub, cycle) ? null : cycle;
 }
 
 /** True si el cobro automatico del ciclo actual fallo y sigue sin pagarse. */

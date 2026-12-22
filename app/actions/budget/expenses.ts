@@ -9,7 +9,7 @@ import { reportError } from '@/lib/logger';
 import { requireOwnership } from '@/lib/auth-utils';
 import { decrementAccountBalance, decrementCreditCardBalance, mensajeSaldoInsuficiente } from '@/lib/ledger';
 import { businessToday, businessMonthKey, parseDateOnly, formatEnTimezonaDeNegocio, errorDeFechaDeMovimiento } from '@/lib/dates';
-import { getCurrentCycle, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
+import { getCurrentCycle, getCycleToCharge, getMostRecentDueDate, isCyclePaid } from '@/lib/subscription-status';
 import { ErrorDeUsuario } from '@/lib/error-usuario';
 import { assertLargoMaximo, LARGO } from '@/lib/textos';
 import { formatMoney } from '@/lib/utils';
@@ -441,14 +441,41 @@ function toStoredDate(cycle: Date): Date {
 }
 
 /**
- * Processes all recurring expenses that are due today.
+ * Marca el ciclo como pagado con la condición en el WHERE (comprobar y marcar
+ * en una sola sentencia). Devuelve false si otro cobro ya lo había marcado.
+ *
+ * Debe ser lo primero de la transacción, antes de mover dinero. Con leer y
+ * luego escribir, dos cobros a la vez (cron, "Marcar pagado" en dos pestañas,
+ * un reintento de red) veían los dos "sin pagar" y descontaban dos veces.
+ * Postgres bloquea la fila y el segundo ya no cumple la condición. Los ciclos
+ * se guardan a mediodía UTC, así que "pagado este ciclo" es "desde el día 1 del
+ * mes del ciclo a las 00:00 UTC".
+ */
+async function marcarCicloPagado(tx: ClientePrisma, id: number, cycle: Date, today: Date): Promise<boolean> {
+    const inicioDelCiclo = new Date(Date.UTC(cycle.getFullYear(), cycle.getMonth(), 1));
+    const { count } = await tx.expense.updateMany({
+        where: {
+            id,
+            OR: [
+                { lastPaidCycle: null },
+                { lastPaidCycle: { lt: inicioDelCiclo } },
+            ],
+        },
+        data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
+    });
+    return count > 0;
+}
+
+/**
+ * Processes all recurring expenses that are due and unpaid.
  * This function should be called daily via a cron job or manually.
  *
  * Logic:
  * - Finds all expenses where isRecurring = true AND isOneTime = false
  *   AND autoCharge = true (el usuario eligio debito directo, no pago manual)
- * - For each expense with a dueDate, checks if today is the due date
+ * - For each expense with a dueDate, charges the current cycle on its due date
  *   (dueDate se recorta al ultimo dia del mes si el mes es mas corto, ej. 31 en febrero)
+ * - Si el cron no corrio ese dia, lo cobra tarde (reglas en getCycleToCharge).
  * - Si el usuario ya lo marco "Pagado" este mes (lastPaidAt), NO se cobra de nuevo:
  *   se asume que ya lo pago manualmente y el cron no debe duplicar el cargo.
  * - Si se procesa automaticamente, se marca lastPaidAt = hoy para que el estado
@@ -486,15 +513,11 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
             result.processed++;
 
             // Se cobra el dia del ciclo. Si ese dia fallo (sin fondos o cuenta
-            // bloqueada), se reintenta a diario hasta que llegue el ciclo siguiente.
-            const cycle = getMostRecentDueDate(expense, today);
-            const dueToday = cycle.getMonth() === today.getMonth()
-                && cycle.getFullYear() === today.getFullYear()
-                && cycle.getDate() === today.getDate();
-            const retry = expense.failedCycle !== null
-                && businessMonthKey(expense.failedCycle) === businessMonthKey(toStoredDate(cycle));
+            // bloqueada) o el cron no corrio, se intenta a diario hasta que
+            // llegue el ciclo siguiente.
+            const cycle = getCycleToCharge(expense, today);
 
-            if ((dueToday || retry) && !isCyclePaid(expense, cycle)) {
+            if (cycle) {
                 const markFailed = () => prisma.expense.update({
                     where: { id: expense.id },
                     data: { failedCycle: toStoredDate(cycle) },
@@ -530,26 +553,7 @@ export async function processRecurringExpenses(): Promise<ProcessRecurringResult
                     if (alreadyProcessed) continue;
 
                     const cobrado = await prisma.$transaction(async (tx) => {
-                        // Primero, marcar el ciclo como pagado con la condición en
-                        // el WHERE (comprobar y marcar en una sola sentencia). Con
-                        // leer y luego escribir, dos ejecuciones del cron a la vez
-                        // veían las dos "sin pagar" y cobraban dos veces de la
-                        // cuenta. Postgres bloquea la fila y la segunda ya no
-                        // cumple la condición. Los ciclos se guardan a mediodía UTC,
-                        // así que "pagado este ciclo" es "desde el día 1 del mes
-                        // del ciclo a las 00:00 UTC".
-                        const inicioDelCiclo = new Date(Date.UTC(cycle.getFullYear(), cycle.getMonth(), 1));
-                        const marcado = await tx.expense.updateMany({
-                            where: {
-                                id: expense.id,
-                                OR: [
-                                    { lastPaidCycle: null },
-                                    { lastPaidCycle: { lt: inicioDelCiclo } },
-                                ],
-                            },
-                            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
-                        });
-                        if (marcado.count === 0) return false;
+                        if (!(await marcarCicloPagado(tx, expense.id, cycle, today))) return false;
 
                         // Create new expense entry (copy of the recurring template)
                         await tx.expense.create({
@@ -652,6 +656,10 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
     }
 
     await prisma.$transaction(async (tx) => {
+        if (!(await marcarCicloPagado(tx, expenseId, cycle, today))) {
+            throw new ErrorDeUsuario('Esta suscripción ya está marcada como pagada este ciclo');
+        }
+
         if (template.accountId && account) {
             await decrementAccountBalance(tx, template.accountId, amount, account.name);
         }
@@ -676,11 +684,6 @@ export async function markSubscriptionPaid(expenseId: number): Promise<void> {
                 profileId: template.profileId,
                 createdAt: today,
             },
-        });
-
-        await tx.expense.update({
-            where: { id: expenseId },
-            data: { lastPaidAt: today, lastPaidCycle: toStoredDate(cycle), failedCycle: null },
         });
     });
 
