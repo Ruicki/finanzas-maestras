@@ -1,252 +1,119 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-    ActivityIndicator,
-    Alert,
-    BackHandler,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
-} from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { ApiError, fetchContext, quickExpense, quickIncome, type MobileContext } from '@/lib/api';
-import { clearSession, getToken } from '@/lib/auth-storage';
+import { useEffect, useState } from 'react';
+import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, ToastAndroid, View } from 'react-native';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import Opciones from '@/components/Opciones';
+import { actualizarContexto, anotar, ApiError, contextoGuardado, type AltaRapida } from '@/lib/api';
+import { useTema } from '@/lib/tema';
+import Captura from '../../modules/captura/src';
 
-const MENSAJES_SESION_VENCIDA = new Set(['No autenticado', 'Sesión inválida']);
+type Tipo = AltaRapida['tipo'];
+const MAXIMO_DIGITOS = 10;
 
-type Tipo = 'gasto' | 'ingreso';
+const formatear = (centavos: number) =>
+    `$${Math.floor(centavos / 100).toString().replace(/\B(?=(\d{3})+$)/g, ',')}.${(centavos % 100).toString().padStart(2, '0')}`;
 
 export default function QuickAddScreen() {
     const params = useLocalSearchParams<{ tipo?: string }>();
-    const [tipo, setTipo] = useState<Tipo>(params.tipo === 'ingreso' ? 'ingreso' : 'gasto');
-    const [amount, setAmount] = useState('');
-    const [accountId, setAccountId] = useState<number | undefined>(undefined);
-    const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
-    const [context, setContext] = useState<MobileContext | null>(null);
-    const [loadingContext, setLoadingContext] = useState(true);
-    const [saving, setSaving] = useState(false);
+    const tipo: Tipo = params.tipo === 'ingreso' ? 'ingreso' : 'gasto';
+    // La pantalla también se abre desde el widget, sin pasar por el inicio.
+    if (!Captura.estado().conectado) return <Redirect href="/login" />;
+    // La key la reinicia si ya estaba abierta y se toca el otro botón del widget.
+    return <Formulario key={tipo} tipoInicial={tipo} />;
+}
+
+function Formulario({ tipoInicial }: { tipoInicial: Tipo }) {
+    const tema = useTema();
+    const [tipo, setTipo] = useState<Tipo>(tipoInicial);
+    const [centavos, setCentavos] = useState(0);
+    const [nombre, setNombre] = useState('');
+    const [contexto, setContexto] = useState(contextoGuardado);
+    const [cuentaElegida, setCuentaElegida] = useState<number | undefined>();
+    const [categoryId, setCategoryId] = useState<number | undefined>();
+    const [error, setError] = useState('');
 
     useEffect(() => {
-        // Esta pantalla puede abrirse directo desde el widget con la app
-        // cerrada (deep link), así que puede no haber sesión guardada —
-        // mandar a login antes de intentar pedir nada a la API.
-        getToken().then((token) => {
-            if (!token) {
-                router.replace('/login');
-                return;
-            }
-
-            fetchContext()
-                .then((ctx) => {
-                    setContext(ctx);
-                    const porDefecto = ctx.accounts.find((a) => a.isDefault) ?? ctx.accounts[0];
-                    setAccountId(porDefecto?.id);
-                })
-                .catch((error) => {
-                    if (error instanceof ApiError && MENSAJES_SESION_VENCIDA.has(error.message)) {
-                        clearSession().then(() => router.replace('/login'));
-                        return;
-                    }
-                    // La pantalla sigue siendo usable sin selector de cuenta/categoría
-                    // (la cuenta/categoría quedan sin asignar en el gasto/ingreso).
-                    setContext({ accounts: [], categories: [] });
-                })
-                .finally(() => setLoadingContext(false));
+        actualizarContexto().then(setContexto).catch((e: unknown) => {
+            // Sin internet se sigue con lo guardado; solo una llave revocada obliga a entrar.
+            if (e instanceof ApiError && e.status === 401) router.replace('/login');
         });
     }, []);
 
-    const montoNumerico = useMemo(() => {
-        const normalizado = amount.replace(',', '.');
-        const valor = parseFloat(normalizado);
-        return Number.isFinite(valor) ? valor : NaN;
-    }, [amount]);
+    const cuentas = contexto?.accounts ?? [];
+    const accountId = cuentaElegida ?? (cuentas.find((c) => c.isDefault) ?? cuentas[0])?.id;
 
-    function cerrarPantalla() {
-        // Vuelve al home del celular tal cual se abrió desde el widget — no
-        // tiene sentido dejar la app abierta en una pantalla que ya cumplió
-        // su propósito. BackHandler.exitApp solo existe en Android.
-        if (Platform.OS === 'android') {
-            BackHandler.exitApp();
-        } else {
-            router.back();
-        }
-    }
-
-    async function guardar() {
-        if (!montoNumerico || montoNumerico <= 0) {
-            Alert.alert('Monto inválido', 'Ingresá un monto mayor a cero.');
+    function guardar() {
+        if (centavos === 0) {
+            setError('Escribe el monto.');
             return;
         }
-
-        setSaving(true);
         try {
-            if (tipo === 'gasto') {
-                await quickExpense({ amount: montoNumerico, accountId, categoryId });
-            } else {
-                await quickIncome({ amount: montoNumerico, accountId });
-            }
-            Alert.alert(
-                tipo === 'gasto' ? 'Gasto registrado' : 'Ingreso registrado',
-                `$${montoNumerico.toFixed(2)} guardado.`,
-                [{ text: 'OK', onPress: cerrarPantalla }],
-            );
-        } catch (error) {
-            const message = error instanceof ApiError ? error.message : 'No se pudo guardar. Intentá de nuevo.';
-            Alert.alert('No se pudo guardar', message);
-        } finally {
-            setSaving(false);
+            anotar({ tipo, centavos, nombre, accountId, categoryId });
+        } catch {
+            setError('No se pudo guardar en el teléfono. Revisa la conexión en la pantalla de abajo.');
+            return;
         }
+        ToastAndroid.show(`${tipo === 'gasto' ? 'Gasto' : 'Ingreso'} de ${formatear(centavos)} anotado`, ToastAndroid.SHORT);
+        setCentavos(0);
+        setNombre('');
+        // Devuelve a lo que se estaba haciendo: la app ya cumplió.
+        BackHandler.exitApp();
     }
 
-    async function cerrarSesion() {
-        await clearSession();
-        router.replace('/login');
-    }
-
-    if (loadingContext) {
-        return (
-            <View style={styles.container}>
-                <ActivityIndicator size="large" color="#2F6699" />
-            </View>
-        );
-    }
+    const campo = { backgroundColor: tema.tarjeta, borderColor: tema.borde, color: tema.texto };
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Alta rápida</Text>
-
-            <View style={styles.tipoRow}>
-                <Pressable
-                    style={[styles.tipoButton, tipo === 'gasto' && styles.tipoButtonActivo]}
-                    onPress={() => setTipo('gasto')}
-                >
-                    <Text style={[styles.tipoButtonText, tipo === 'gasto' && styles.tipoButtonTextActivo]}>Gasto</Text>
-                </Pressable>
-                <Pressable
-                    style={[styles.tipoButton, tipo === 'ingreso' && styles.tipoButtonActivo]}
-                    onPress={() => setTipo('ingreso')}
-                >
-                    <Text style={[styles.tipoButtonText, tipo === 'ingreso' && styles.tipoButtonTextActivo]}>Ingreso</Text>
-                </Pressable>
-            </View>
-
-            <TextInput
-                style={styles.amountInput}
-                placeholder="$0.00"
-                placeholderTextColor="#8AA"
-                keyboardType="decimal-pad"
-                value={amount}
-                onChangeText={setAmount}
-                autoFocus
-            />
-
-            {context && context.accounts.length > 0 && (
-                <>
-                    <Text style={styles.label}>Cuenta</Text>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-                        {context.accounts.map((a) => (
-                            <Pressable
-                                key={a.id}
-                                style={[styles.chip, accountId === a.id && styles.chipActivo]}
-                                onPress={() => setAccountId(a.id)}
-                            >
-                                <Text style={[styles.chipText, accountId === a.id && styles.chipTextActivo]}>
-                                    {a.name} · ${a.balance.toFixed(2)}
-                                </Text>
-                            </Pressable>
-                        ))}
-                    </ScrollView>
-                </>
-            )}
-
-            {tipo === 'gasto' && context && context.categories.length > 0 && (
-                <>
-                    <Text style={styles.label}>Categoría</Text>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-                        <Pressable
-                            style={[styles.chip, categoryId === undefined && styles.chipActivo]}
-                            onPress={() => setCategoryId(undefined)}
-                        >
-                            <Text style={[styles.chipText, categoryId === undefined && styles.chipTextActivo]}>
-                                Sin categoría
+        <KeyboardAvoidingView style={{ flex: 1, backgroundColor: tema.fondo }} behavior="padding">
+            <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+                <View style={[styles.selector, { backgroundColor: tema.tarjeta, borderColor: tema.borde }]}>
+                    {(['gasto', 'ingreso'] as const).map((t) => (
+                        <Pressable key={t} onPress={() => setTipo(t)} accessibilityRole="radio" accessibilityState={{ checked: tipo === t }}
+                            style={[styles.tipo, tipo === t && { backgroundColor: tema.acento }]}>
+                            <Text style={{ fontSize: 16, fontWeight: '700', color: tipo === t ? tema.sobreAcento : tema.suave }}>
+                                {t === 'gasto' ? 'Gasto' : 'Ingreso'}
                             </Text>
                         </Pressable>
-                        {context.categories.map((c) => (
-                            <Pressable
-                                key={c.id}
-                                style={[styles.chip, categoryId === c.id && styles.chipActivo]}
-                                onPress={() => setCategoryId(c.id)}
-                            >
-                                <Text style={[styles.chipText, categoryId === c.id && styles.chipTextActivo]}>{c.name}</Text>
-                            </Pressable>
-                        ))}
-                    </ScrollView>
-                </>
-            )}
+                    ))}
+                </View>
 
-            <Pressable style={styles.saveButton} onPress={guardar} disabled={saving}>
-                {saving ? (
-                    <ActivityIndicator color="#F1ECE2" />
-                ) : (
-                    <Text style={styles.saveButtonText}>Guardar {tipo === 'gasto' ? 'gasto' : 'ingreso'}</Text>
+                <TextInput
+                    style={[styles.monto, campo, tipo === 'ingreso' && { color: tema.ingreso }]}
+                    value={formatear(centavos)}
+                    onChangeText={(t) => {
+                        setCentavos(Number(t.replace(/\D/g, '').slice(0, MAXIMO_DIGITOS)));
+                        setError('');
+                    }}
+                    selection={{ start: formatear(centavos).length, end: formatear(centavos).length }}
+                    keyboardType="number-pad" autoFocus accessibilityLabel="Monto"
+                />
+                <TextInput style={[styles.nombre, campo]} value={nombre} onChangeText={setNombre} maxLength={200}
+                    placeholder={tipo === 'gasto' ? '¿En qué? (opcional)' : '¿De dónde? (opcional)'} placeholderTextColor={tema.suave} accessibilityLabel="Nombre" />
+
+                {cuentas.length > 0 && (
+                    <Opciones titulo="Cuenta" elegida={accountId} onElegir={setCuentaElegida} opciones={cuentas.map((c) => ({ id: c.id, nombre: c.name }))} />
                 )}
-            </Pressable>
+                {tipo === 'gasto' && contexto && contexto.categories.length > 0 && (
+                    <Opciones titulo="Categoría" elegida={categoryId} onElegir={setCategoryId}
+                        opciones={[{ id: undefined, nombre: 'Automática' }, ...contexto.categories.map((c) => ({ id: c.id, nombre: c.name }))]} />
+                )}
 
-            <Pressable onPress={cerrarSesion} style={styles.logout}>
-                <Text style={styles.logoutText}>Cerrar sesión</Text>
-            </Pressable>
-        </View>
+                {error !== '' && <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 14 }}>{error}</Text>}
+                <Pressable style={[styles.guardar, { backgroundColor: tema.acento }]} onPress={guardar} accessibilityRole="button">
+                    <Text style={{ color: tema.sobreAcento, fontSize: 17, fontWeight: '700' }}>Guardar {tipo}</Text>
+                </Pressable>
+                <Pressable style={styles.enlace} onPress={() => router.push('/conexion')} accessibilityRole="button">
+                    <Text style={{ color: tema.suave, fontSize: 14, fontWeight: '600' }}>Conexión y Banistmo</Text>
+                </Pressable>
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#CFE3DD', padding: 24, paddingTop: 48, gap: 10 },
-    title: { fontSize: 22, fontWeight: '700', color: '#2F6699', marginBottom: 8 },
-    tipoRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-    tipoButton: {
-        flex: 1,
-        paddingVertical: 12,
-        borderRadius: 12,
-        alignItems: 'center',
-        backgroundColor: '#F1ECE2',
-    },
-    tipoButtonActivo: { backgroundColor: '#2F6699' },
-    tipoButtonText: { fontSize: 15, fontWeight: '600', color: '#45627A' },
-    tipoButtonTextActivo: { color: '#F1ECE2' },
-    amountInput: {
-        backgroundColor: '#F1ECE2',
-        borderRadius: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 18,
-        fontSize: 32,
-        fontWeight: '700',
-        color: '#20323F',
-        textAlign: 'center',
-        marginBottom: 8,
-    },
-    label: { fontSize: 13, fontWeight: '600', color: '#45627A', marginTop: 4 },
-    chipRow: { marginBottom: 4 },
-    chip: {
-        backgroundColor: '#F1ECE2',
-        borderRadius: 20,
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        marginRight: 8,
-    },
-    chipActivo: { backgroundColor: '#63A0B5' },
-    chipText: { fontSize: 13, color: '#45627A', fontWeight: '500' },
-    chipTextActivo: { color: '#F1ECE2' },
-    saveButton: {
-        backgroundColor: '#2F6699',
-        borderRadius: 12,
-        paddingVertical: 16,
-        alignItems: 'center',
-        marginTop: 16,
-    },
-    saveButtonText: { color: '#F1ECE2', fontSize: 16, fontWeight: '700' },
-    logout: { alignItems: 'center', marginTop: 16 },
-    logoutText: { color: '#45627A', fontSize: 13, textDecorationLine: 'underline' },
+    contenido: { padding: 20, paddingTop: 56, gap: 16 },
+    selector: { flexDirection: 'row', borderWidth: 1, borderRadius: 18, padding: 4 },
+    tipo: { flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+    monto: { borderWidth: 1, borderRadius: 20, paddingVertical: 20, fontSize: 40, fontWeight: '700', textAlign: 'center' },
+    nombre: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, minHeight: 52, fontSize: 16 },
+    guardar: { borderRadius: 16, minHeight: 56, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+    enlace: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

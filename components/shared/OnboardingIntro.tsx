@@ -6,7 +6,7 @@ import { Landmark, CreditCard, Sparkles, ArrowRight, Wallet, TrendingUp } from '
 import { btnGhost, btnPrimary, btnSecondary } from '@/components/ui/styles';
 
 /** A donde quiere ir el usuario y que asistente debe abrirse al llegar. */
-export type OnboardingIntent = 'new-account' | 'new-card' | 'new-income';
+export type OnboardingIntent = 'new-account' | 'new-card' | 'new-income' | 'new-expense';
 
 interface OnboardingIntroProps {
     profileId: number;

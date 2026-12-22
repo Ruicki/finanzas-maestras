@@ -22,6 +22,7 @@ model AdditionalIncome {
   icon           String    @default("Wallet")
   account        Account?  @relation(fields: [accountId], references: [id])
   profile        Profile   @relation(fields: [profileId], references: [id])
+  imports        ImportedTransaction[]
 
   @@index([profileId])
   @@index([accountId])
@@ -76,6 +77,9 @@ model Profile {
   goals            Goal[]
   loans            Loan[]
   salaries         Salary[]
+  ingestTokens     IngestToken[]
+  bankSources      BankSource[]
+  imports          ImportedTransaction[]
 }
 
 model Expense {
@@ -129,6 +133,7 @@ model Expense {
   account         Account?  @relation(fields: [accountId], references: [id])
   categoryRel     Category? @relation(fields: [categoryId], references: [id])
   profile         Profile   @relation(fields: [profileId], references: [id])
+  imports             ImportedTransaction[]
 
   @@index([profileId])
   @@index([accountId])
@@ -223,6 +228,7 @@ model CreditCard {
   bank                 String?
   lateFee              Decimal? @default(25.0) @db.Decimal(10, 2)
   profile              Profile  @relation(fields: [profileId], references: [id])
+  bankSources          BankSource[]
 
   @@index([profileId])
 }
@@ -267,6 +273,7 @@ model Account {
   salaries      Salary[]
   transfersTo   Transfer[]         @relation("DestinationAccount")
   transfersFrom Transfer[]         @relation("SourceAccount")
+  bankSources   BankSource[]
 
   @@index([profileId])
 }
@@ -283,6 +290,7 @@ model Transfer {
   destAmount           Decimal?  @db.Decimal(12, 6)
   destinationAccount   Account   @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
   sourceAccount        Account   @relation("SourceAccount", fields: [sourceAccountId], references: [id])
+  imports              ImportedTransaction[]
 
   @@index([sourceAccountId])
   @@index([destinationAccountId])
@@ -298,4 +306,76 @@ model AuditLog {
   oldBalance Decimal? @db.Decimal(12, 2)
   newBalance Decimal? @db.Decimal(12, 2)
   createdAt DateTime @default(now())
+}
+
+/// Llave de un dispositivo o del script de Gmail para enviar movimientos. Solo
+/// sirve para eso: no abre sesion. Se guarda el hash, nunca la llave.
+model IngestToken {
+  id         Int       @id @default(autoincrement())
+  profileId  Int
+  name       String
+  kind       String // SCRIPT, DEVICE
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  profile    Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+/// A que cuenta o tarjeta de la app corresponde cada terminacion del banco.
+/// last4 vacio: avisos que no dicen la cuenta (Yappy, recargas).
+model BankSource {
+  id           Int         @id @default(autoincrement())
+  profileId    Int
+  bank         String
+  last4        String      @default("")
+  accountId    Int?
+  creditCardId Int?
+  createdAt    DateTime    @default(now())
+  profile      Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  account      Account?    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  creditCard   CreditCard? @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, bank, last4])
+  @@index([accountId])
+  @@index([creditCardId])
+}
+
+/// Cada aviso recibido y que se hizo con el. Se conserva aunque se borre el
+/// movimiento, para que un reenvio no lo vuelva a crear.
+model ImportedTransaction {
+  id                 Int               @id @default(autoincrement())
+  profileId          Int
+  bank               String // BANCO_GENERAL, YAPPY, BANISTMO, MANUAL
+  externalId         String
+  kind               String // GASTO, INGRESO
+  amount             Decimal           @db.Decimal(10, 2)
+  counterparty       String
+  merchantKey        String
+  last4              String            @default("")
+  destLast4          String?
+  reference          String?
+  occurredAt         DateTime
+  status             String // PENDING, POSTED, IGNORED, DUPLICATE
+  reason             String?
+  /// Gasto o suscripcion que parece ser este mismo movimiento.
+  suggestedExpenseId Int?
+  categoryId         Int?
+  expenseId          Int?
+  incomeId           Int?
+  transferId         Int?
+  createdAt          DateTime          @default(now())
+  profile            Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  expense            Expense?          @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  income             AdditionalIncome? @relation(fields: [incomeId], references: [id], onDelete: SetNull)
+  transfer           Transfer?         @relation(fields: [transferId], references: [id], onDelete: SetNull)
+
+  @@unique([profileId, externalId])
+  @@index([profileId, status])
+  @@index([profileId, merchantKey])
+  @@index([expenseId])
+  @@index([incomeId])
+  @@index([transferId])
 }

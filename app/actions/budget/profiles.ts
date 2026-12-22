@@ -250,6 +250,8 @@ export async function resetProfileData(id: number) {
             await tx.salary.updateMany({ where: { profileId: id }, data: { accountId: null } });
 
             // 2. Borrar registros dependientes
+            await tx.importedTransaction.deleteMany({ where: { profileId: id } });
+            await tx.bankSource.deleteMany({ where: { profileId: id } });
             await tx.expense.deleteMany({ where: { profileId: id } });
             await tx.additionalIncome.deleteMany({ where: { profileId: id } });
             await tx.salary.deleteMany({ where: { profileId: id } });

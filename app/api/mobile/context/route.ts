@@ -2,15 +2,17 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/auth-utils';
 import { reportError } from '@/lib/logger';
+import { perfilDeLaLlave } from '@/lib/ingest/token';
 
 /**
  * Lo que la pantalla de alta rápida necesita para los selectores: cuentas
  * (con su saldo, para no dejar elegir una sin fondos a simple vista) y
  * categorías de gasto. Solo del perfil autenticado — nunca de otro.
  */
-export async function GET() {
+export async function GET(request: Request) {
     try {
-        const { userId } = await requireAuth();
+        // La app Android usa su llave, que no caduca; la sesión sigue valiendo.
+        const userId = (await perfilDeLaLlave(request))?.profileId ?? (await requireAuth()).userId;
 
         const [accounts, categories] = await Promise.all([
             prisma.account.findMany({

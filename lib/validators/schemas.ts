@@ -127,6 +127,51 @@ export const quickIncomeSchema = z.object({
     accountId: z.number().int().positive().optional(),
 });
 
+// ─── Entrada de movimientos (script de Gmail y app Android) ────────────────
+
+const fechaDeMovimiento = z.iso.datetime({ offset: true, error: 'Fecha inválida' })
+    .refine((f) => errorDeFechaDeMovimiento(f) === null, 'Fecha inválida');
+
+export const ingestSchema = z.object({
+    items: z.array(z.discriminatedUnion('type', [
+        z.object({
+            type: z.literal('message'),
+            channel: z.enum(['CORREO', 'NOTIFICACION']),
+            externalId: z.string().min(1).max(200),
+            sender: z.string().min(1).max(200),
+            title: z.string().max(300),
+            text: z.string().max(10000),
+            occurredAt: fechaDeMovimiento,
+        }),
+        z.object({
+            type: z.literal('manual'),
+            clientId: z.string().min(8).max(100),
+            kind: z.enum(['GASTO', 'INGRESO']),
+            amount: z.number().min(0.01, 'Monto debe ser positivo').max(MONTO_MAXIMO, 'El monto es demasiado alto (máximo $99,999,999.99)'),
+            name: z.string().trim().max(200).optional(),
+            accountId: z.number().int().positive().optional(),
+            categoryId: z.number().int().positive().optional(),
+            occurredAt: fechaDeMovimiento,
+        }),
+    ])).min(1).max(50),
+});
+
+export const decisionSchema = z.object({
+    accion: z.enum(['REGISTRAR', 'ENLAZAR', 'SUSCRIPCION', 'IGNORAR']),
+    tipo: z.enum(['GASTO', 'INGRESO']).optional(),
+    accountId: z.number().int().positive().optional(),
+    creditCardId: z.number().int().positive().optional(),
+    categoryId: z.number().int().positive().optional(),
+    nombre: z.string().trim().max(120, 'El nombre admite como máximo 120 caracteres').optional(),
+});
+
+export const enlaceSchema = z.object({
+    bank: z.enum(['BANCO_GENERAL', 'YAPPY', 'BANISTMO']),
+    last4: z.string().regex(/^(\d{4})?$/, 'La terminación son 4 números'),
+    accountId: z.number().int().positive().optional(),
+    creditCardId: z.number().int().positive().optional(),
+}).refine((d) => d.accountId || d.creditCardId, 'Elige una cuenta o tarjeta');
+
 /**
  * Salario (crear y editar). Antes el servidor no validaba nada: un bruto,
  * bono o días faltados negativos —o NaN— llegaban al cálculo, y el neto se

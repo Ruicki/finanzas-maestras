@@ -20,6 +20,11 @@ export default function manifest(): MetadataRoute.Manifest {
         background_color: '#CFE3DD',
         theme_color: '#2F6699',
         lang: 'es',
+        // Al mantener pulsado el icono de la app instalada.
+        shortcuts: [
+            { name: 'Anotar gasto', short_name: 'Gasto', url: '/?nuevo=gasto' },
+            { name: 'Anotar ingreso', short_name: 'Ingreso', url: '/?nuevo=ingreso' },
+        ],
         icons: [
             {
                 src: '/icons/icon-192.png',

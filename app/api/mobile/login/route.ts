@@ -6,6 +6,7 @@ import { buscarPerfilPorCorreo } from '@/lib/perfil-por-correo';
 import { contrasenaValida } from '@/lib/contrasena';
 import { validate, loginSchema } from '@/lib/validators/schemas';
 import { reportError } from '@/lib/logger';
+import { crearLlave } from '@/lib/ingest/token';
 
 /**
  * Login para la app móvil del widget. Mismas credenciales que el login web,
@@ -46,8 +47,15 @@ export async function POST(request: Request) {
 
         const token = await signSession({ userId: profile.id.toString(), role: profile.role });
 
+        // La sesión dura 7 días; la llave no caduca y solo sirve para anotar
+        // movimientos, así el celular sigue registrando sin volver a entrar.
+        // Se revoca desde la web ("Conectar bancos").
+        const dispositivo = request.headers.get('x-device-name')?.trim();
+        const deviceToken = dispositivo ? await crearLlave(profile.id, 'DEVICE', dispositivo) : undefined;
+
         return NextResponse.json({
             token,
+            deviceToken,
             profile: { id: profile.id, name: profile.name, email: profile.email },
         });
     } catch (error) {

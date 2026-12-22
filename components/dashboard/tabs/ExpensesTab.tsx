@@ -2,7 +2,6 @@
 
 import EmptyState from '@/components/shared/EmptyState';
 import { btnPrimary, btnSecondary, sectionTitle } from '@/components/ui/styles';
-import { categoryChipClass } from '@/lib/category-colors';
 import { useState } from 'react';
 // import { Expense as PrismaExpense, CreditCard as PrismaCreditCard, Account as PrismaAccount, Category as PrismaCategory } from '@prisma/client'; 
 import { ProfileWithData } from '@/types';
@@ -15,15 +14,14 @@ type Category = ProfileWithData['categories'][number];
 import { deleteExpense, confirmExpense } from '@/app/actions/budget';
 import { toast } from 'sonner';
 import { nombreCategoria, esDeCategoria } from '@/lib/expense-category';
-import { formatEnTimezonaDeNegocio } from '@/lib/dates';
 import { formatMoney } from '@/lib/utils';
 import { tipoDeGasto } from '@/lib/financial-rules';
 import { confirmDelete } from '@/components/shared/DeleteConfirmation';
 import ExpenseWizard from '@/components/expenses/ExpenseWizard';
+import ListaDeGastos, { type OrdenDeGastos } from '@/components/expenses/ListaDeGastos';
 import CategoryManager from '@/components/shared/CategoryManager';
 import SubscriptionsPanel from '@/components/budgets/SubscriptionsPanel';
-import { CategoryIcon } from '@/components/shared/CategoryIcon';
-import { PencilIcon, SearchIcon, PlusIcon, Trash2Icon, CreditCardIcon as CardIcon, DollarSignIcon, WalletIcon, ArrowUpDownIcon, FilterIcon, CheckIcon, ClockIcon, RepeatIcon } from '@animateicons/react/lucide';
+import { SearchIcon, PlusIcon, DollarSignIcon, WalletIcon, ArrowUpDownIcon, FilterIcon, ClockIcon, RepeatIcon } from '@animateicons/react/lucide';
 import { mensajeDeError } from '@/lib/error-usuario';
 
 interface ExpensesTabProps {
@@ -37,17 +35,18 @@ interface ExpensesTabProps {
     profileId: number;
     profileName: string;
     onUpdate: () => void;
+    autoOpenWizard?: boolean;
 }
 
 type SubTab = 'gastos' | 'suscripciones';
 
-export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 0, creditCards, accounts, categories, profileId, onUpdate }: ExpensesTabProps) {
+export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 0, creditCards, accounts, categories, profileId, onUpdate, autoOpenWizard = false }: ExpensesTabProps) {
     const [subTab, setSubTab] = useState<SubTab>('gastos');
-    const [showWizard, setShowWizard] = useState(false);
+    const [showWizard, setShowWizard] = useState(autoOpenWizard);
     const [showCategoryManager, setShowCategoryManager] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [expenseToEdit, setExpenseToEdit] = useState<ExpenseWithCategory | null>(null);
-    const [sortBy, setSortBy] = useState<'date' | 'amount' | 'name'>('date');
+    const [sortBy, setSortBy] = useState<OrdenDeGastos>('date');
     // Guarda el id, no el nombre: filtrar por texto dejaba fuera los gastos de
     // una categoría renombrada, que es justo lo que se está corrigiendo.
     const [filterCategory, setFilterCategory] = useState<string>('ALL');
@@ -117,10 +116,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
         }
     }
 
-    const getCategoryColor = (catName: string) => {
-        const cat = categories.find(c => c.name === catName);
-        return cat?.color || 'text-zinc-500';
-    };
+    const hayFiltros = searchQuery !== '' || filterCategory !== 'ALL' || filterType !== 'ALL';
 
     return (
         <div className="space-y-5 md:space-y-8 animate-in fade-in duration-500 pb-12 md:pt-2">
@@ -272,7 +268,7 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
                     <select
                         value={sortBy}
                         aria-label="Ordenar gastos"
-                        onChange={(e) => setSortBy(e.target.value as 'date' | 'amount' | 'name')}
+                        onChange={(e) => setSortBy(e.target.value as OrdenDeGastos)}
                         className="w-full h-11 pl-3 md:pl-9 pr-2 md:pr-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800/60 border-none font-bold text-[13px] md:text-sm text-zinc-700 dark:text-zinc-200 cursor-pointer truncate"
                     >
                         <option value="date">Recientes</option>
@@ -285,125 +281,29 @@ export default function ExpensesTab({ expenses, allExpenses = [], totalIncome = 
 
             {/* --- LISTA DE GASTOS --- */}
             <div className="space-y-6 pb-20 w-full max-w-full overflow-x-hidden">
-                {(() => {
-                    // Sort expenses first
-                    const sorted = [...expensesList].sort((a, b) => {
-                        if (sortBy === 'date') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-                        if (sortBy === 'amount') return b.amount - a.amount;
-                        return a.name.localeCompare(b.name);
-                    });
-
-                    const grouped = sorted.reduce<Record<string, ExpenseWithCategory[]>>((groups, exp) => {
-                        const date = formatEnTimezonaDeNegocio(exp.createdAt, { weekday: 'long', day: 'numeric', month: 'long' });
-                        if (!groups[date]) groups[date] = [];
-                        groups[date].push(exp);
-                        return groups;
-                    }, {});
-
-                    if (Object.keys(grouped).length === 0) {
-                        return (
-                            <EmptyState
-                                icon={<WalletIcon className="w-8 h-8" />}
-                                title={searchQuery || filterCategory !== 'ALL' || filterType !== 'ALL' ? 'Ningún gasto coincide' : 'Sin gastos registrados'}
-                                description={searchQuery || filterCategory !== 'ALL' || filterType !== 'ALL'
-                                    ? 'Prueba con otra búsqueda o quita los filtros.'
-                                    : 'Aún no hay gastos este mes (¡o no los has anotado!).'}
-                                actionLabel="Registrar gasto"
-                                onAction={() => { setExpenseToEdit(null); setShowWizard(true); }}
-                            />
-                        );
-                    }
-
-                    return Object.entries(grouped)
-                        .sort(([, aItems], [, bItems]) => {
-                            const dateA = new Date(aItems[0].createdAt).getTime();
-                            const dateB = new Date(bItems[0].createdAt).getTime();
-                            if (dateA !== dateB) return dateB - dateA;
-                            return bItems[0].id - aItems[0].id;
-                        })
-                        .map(([date, items]: [string, ExpenseWithCategory[]]) => (
-                            <div key={date} className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <div className="h-px bg-zinc-200 dark:bg-zinc-800 flex-1" />
-                                    <h4 className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider px-3 py-1 rounded-full bg-surface dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 first-letter:uppercase">{date}</h4>
-                                    <div className="h-px bg-zinc-200 dark:bg-zinc-800 flex-1" />
-                                </div>
-
-                                <div className="grid gap-3">
-                                    {items.map((exp) => (
-                                        <div key={exp.id} className={`group relative bg-surface dark:bg-zinc-900 border rounded-3xl p-4 md:p-5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-1 md:gap-5 transition-shadow hover:shadow-md ${exp.isProjected ? 'border-dashed border-amber-300 dark:border-amber-500/30 hover:border-amber-400 hover:shadow-amber-500/5' : 'border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 hover:shadow-indigo-500/5'}`}>
-
-                                            {/* Caja de Icono */}
-                                            <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${categoryChipClass(getCategoryColor(nombreCategoria(exp)))} wrap-break-word`}>
-                                                <CategoryIcon iconName={exp.categoryRel?.icon || categories.find(c => c.name === nombreCategoria(exp))?.icon || 'HelpCircle'} size={20} />
-                                            </div>
-
-                                            <div className="flex-1 min-w-0 text-sm md:text-base">
-                                                <div className="flex justify-between items-start gap-2 md:gap-3">
-                                                    <div className="flex-1 min-w-0">
-                                                        <h4 className="font-bold text-zinc-900 dark:text-white wrap-break-word leading-tight">{exp.name}</h4>
-                                                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                                                            <span className="text-[11px] md:text-xs font-bold text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md truncate max-w-[100px]">{nombreCategoria(exp)}</span>
-                                                            {exp.isRecurring && <span className="text-[10px] font-black bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 px-1.5 py-0.5 rounded-md uppercase tracking-wider">Suscripción</span>}
-                                                            {exp.isProjected && <span className="flex items-center gap-1 text-[10px] font-black bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-1.5 py-0.5 rounded-md uppercase tracking-wider"><ClockIcon size={10} /> Proyectado</span>}
-                                                        </div>
-                                                    </div>
-                                                    <div className="text-right shrink-0">
-                                                        <p className={`font-black tabular-nums blur-sensitive ${exp.isProjected ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-900 dark:text-white'}`}>-{formatMoney(exp.amount)}</p>
-                                                        <div className="flex items-center justify-end gap-1 text-[11px] md:text-xs font-medium text-zinc-600 dark:text-zinc-300 mt-1">
-                                                            {exp.linkedCardId ? <CardIcon size={10} /> : <WalletIcon size={10} />}
-                                                            <span className="truncate max-w-[80px]">
-                                                                {exp.linkedCardId
-                                                                    ? (creditCards.find(c => c.id === exp.linkedCardId)?.name || 'Tarjeta')
-                                                                    : (accounts.find(a => a.id === exp.accountId)?.name || 'Efectivo/Otro')}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Acción: Botones (Confirmar/Edit/Delete)
-                                                En movil ocupan su propia linea alineados a la derecha, en vez
-                                                de apilarse en columna dentro de la fila: apilados estiraban la
-                                                tarjeta a mas del doble de alto y le robaban ancho al nombre y
-                                                al monto, que quedaban partidos en dos lineas cada uno. */}
-                                            <div className="flex flex-row items-center gap-1 w-full justify-end md:w-auto">
-                                                {exp.isProjected && (
-                                                    <button
-                                                        onClick={() => handleConfirm(exp.id)}
-                                                        disabled={processingIds.has(exp.id)}
-                                                        className="shrink-0 inline-flex items-center justify-center size-11 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-xl hover:bg-emerald-600 hover:text-white transition-colors disabled:opacity-50 disabled:pointer-events-none"
-                                                        title="Confirmar como pagado"
-                                                        aria-label={`Confirmar ${exp.name} como pagado`}
-                                                    >
-                                                        <CheckIcon size={18} />
-                                                    </button>
-                                                )}
-                                                <button
-                                                    onClick={() => { setExpenseToEdit(exp); setShowWizard(true); }}
-                                                    disabled={processingIds.has(exp.id)}
-                                                    className="shrink-0 inline-flex items-center justify-center size-11 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 rounded-xl hover:bg-indigo-600 hover:text-white transition-colors md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 disabled:opacity-50 disabled:pointer-events-none"
-                                                    title="Editar"
-                                                    aria-label={`Editar ${exp.name}`}
-                                                >
-                                                    <PencilIcon size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(exp.id)}
-                                                    disabled={processingIds.has(exp.id)}
-                                                    className="shrink-0 inline-flex items-center justify-center size-11 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-xl hover:bg-red-600 hover:text-white transition-colors md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 disabled:opacity-50 disabled:pointer-events-none"
-                                                    title="Eliminar"
-                                                    aria-label={`Eliminar ${exp.name}`}
-                                                >
-                                                    <Trash2Icon size={18} />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ));
-                })()}
+                {expensesList.length === 0 ? (
+                    <EmptyState
+                        icon={<WalletIcon className="w-8 h-8" />}
+                        title={hayFiltros ? 'Ningún gasto coincide' : 'Sin gastos registrados'}
+                        description={hayFiltros
+                            ? 'Prueba con otra búsqueda o quita los filtros.'
+                            : 'Aún no hay gastos este mes (¡o no los has anotado!).'}
+                        actionLabel="Registrar gasto"
+                        onAction={() => { setExpenseToEdit(null); setShowWizard(true); }}
+                    />
+                ) : (
+                    <ListaDeGastos
+                        gastos={expensesList}
+                        orden={sortBy}
+                        accounts={accounts}
+                        creditCards={creditCards}
+                        categories={categories}
+                        procesando={processingIds}
+                        onConfirmar={handleConfirm}
+                        onEditar={(gasto) => { setExpenseToEdit(gasto); setShowWizard(true); }}
+                        onEliminar={handleDelete}
+                    />
+                )}
             </div>
             </>
             )}

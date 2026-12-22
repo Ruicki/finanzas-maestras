@@ -1141,3 +1141,27 @@ ni Playwright esta vez.
       secundarios (mezclas de `--foreground`) quedan entre 2.6:1 y 3.9:1 sobre
       sus fondos (mínimo WCAG 4.5:1). Arreglarlo exige oscurecer su
       `--foreground` en `app/globals.css`, que no se tocó por regla.
+
+## Fase 32: Captura automática y alta rápida
+
+### 32.A Banco General y Yappy por correo
+- [x] 32.1 Parsers y pruebas: compra, rechazo, transferencia, recarga, Yappy enviado/recibido/pagado.
+- [x] 32.2 Migración: `IngestToken`, `BankSource`, `ImportedTransaction`.
+- [x] 32.3 `/api/ingest`: token, Zod, rate limit, huella, conciliación y transacción atómica.
+- [x] 32.4 Bandeja "Por revisar" y pantalla "Conectar banco" (token, terminación -> cuenta).
+- [x] 32.5 Apps Script con instrucciones de instalación.
+
+### 32.B Alta rápida
+- [x] 32.6 Alta nativa en Android: widget, ajustes rápidos, accesos del icono y cola sin conexión.
+- [x] 32.7 Accesos directos de la PWA (+ Gasto, + Ingreso).
+
+### 32.C Banistmo
+- [x] 32.8 Confirmar por qué canal avisa de las transacciones (correo o solo notificación).
+- [x] 32.9 Lector de notificaciones en la app Android (Banistmo no avisa sus movimientos por correo).
+- [ ] 32.9bis Parser de Banistmo con avisos reales, cuando lleguen los primeros.
+- [ ] 32.9ter Compilar el APK y probar el módulo nativo en un teléfono: no se ha compilado.
+
+### 32.D Apariencia y funcionalidad
+- [x] 32.10 Inicio nuevo: saldo real, movimientos recientes, bandeja y alta rápida a la vista.
+- [x] 32.11 Gastos como lista compacta por día en móvil, con búsqueda y filtros.
+- [x] 32.12 Reglas aprendidas: comercio -> categoría.

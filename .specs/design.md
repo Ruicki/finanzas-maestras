@@ -143,3 +143,43 @@ Modelo nuevo `PendingMovement`: `id`, `profileId`, `source`, `externalId`, `kind
 
 ### Fuera de alcance
 Banistmo y PagoyUso (no se encontraron correos con montos) y CMF (estado de cuenta mensual).
+
+## Fase 32: Captura automática y alta rápida
+
+```mermaid
+graph LR
+    G[Gmail: avisos del banco] --> S[Apps Script del usuario, cada 5 min]
+    N[Notificaciones Android: Banistmo] --> A[App móvil]
+    S --> I["/api/ingest"]
+    A --> I
+    W[Widget, ajustes rápidos, icono] --> A
+    I --> P[Parser por banco] --> D[Deduplicar y conciliar]
+    D -->|claro| M[Expense / AdditionalIncome / Transfer]
+    D -->|dudoso| B[Bandeja Por revisar]
+```
+
+- **Apps Script en vez de OAuth de Gmail dentro de la app.** Corre en la cuenta del usuario con
+  permiso de solo lectura y envía únicamente mensajes de remitentes bancarios permitidos,
+  excluyendo los de códigos. La app no guarda credenciales de Google. Con OAuth en modo de
+  prueba el token caduca a los 7 días. Si la app se abre a más usuarios, se revisa.
+- **Token de ingesta** por perfil: aleatorio, guardado como hash, revocable, solo sirve para
+  ingerir (no es el JWT de sesión). Rate limit y Zod en el endpoint.
+- **Parsers puros** en `lib/ingest/parser.ts` (texto -> movimiento | ignorar | desconocido), con
+  pruebas sobre avisos reales anonimizados.
+- **Modelos nuevos:** `IngestToken`, `BankSource` (banco + terminación -> cuenta o tarjeta) e
+  `ImportedTransaction` (huella única por perfil, estado, motivo y relación al movimiento creado).
+- **Huella:** referencia/confirmación si existe; si no, tipo + monto + contraparte + minuto.
+  Banco General manda dos correos por cada recarga y transferencia, con ids distintos, así que
+  el id del correo no sirve para deduplicar.
+- **Conciliación:** antes de crear, se busca un gasto del mismo monto y fecha cercana (manual o
+  de suscripción); si lo hay, se propone enlazarlo en vez de duplicarlo.
+- **Dinero:** importar y mover saldo va en una sola `prisma.$transaction` usando `lib/ledger.ts`.
+- **Punto de partida:** se ajusta el saldo real de cada cuenta al activar y se importa desde esa
+  fecha; importar historia sobre un saldo ya ajustado lo descuadraría.
+- **Android nativo** (`mobile/modules/captura`): una sola cola para altas manuales y avisos de Banistmo. La
+  envía un `JobService` cuando hay internet, aunque la app esté cerrada. El `NotificationListenerService`
+  descarta todo lo que no venga del paquete de Banistmo y nunca envía códigos. La llave vive en un archivo
+  privado de la app, fuera de las copias de seguridad: sin cifrar, porque solo permite anotar movimientos y
+  leer cuentas y categorías, y se revoca desde la web.
+- **Banistmo sin parser propio todavía:** no hay muestras de sus notificaciones. Las que traen monto llegan
+  a "Por revisar" como formato nuevo, con monto y terminación ya leídos.

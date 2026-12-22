@@ -92,3 +92,20 @@ Este documento define los requisitos funcionales, no funcionales y de seguridad 
   de perfil falla y la aplicación entera deja de responder. Debe decidirse entre
   restablecer migraciones (con un baseline) o asumir `db push` explícitamente y
   retirar el script `release` que promete lo contrario.
+
+## Fase 32: Captura automática de movimientos y alta rápida
+
+**Necesidad.** Los movimientos reales (Banco General, Banistmo, Yappy, tarjetas) deben
+aparecer en la app sin teclearlos, y debe poder anotarse un gasto o ingreso sin abrirla.
+
+Criterios de aceptación:
+1. Un aviso de compra, Yappy, transferencia o recarga aparece en la app en unos 5 minutos.
+2. El mismo movimiento nunca se cuenta dos veces: correos repetidos por el banco, reintentos,
+   cobros de suscripción que ya hizo el cron y gastos ya anotados a mano.
+3. Rechazos, códigos de compra, inicios de sesión, "pago creado" y publicidad no generan movimientos.
+4. Una transferencia entre cuentas propias es `Transfer`, no gasto ni ingreso.
+5. Lo dudoso (cuenta sin enlazar, saldo insuficiente en la app, posible duplicado, formato
+   desconocido) queda en la bandeja "Por revisar" con su motivo; nunca se descarta en silencio.
+6. La app nunca pide ni guarda claves bancarias ni acceso a Gmail.
+7. Desde Android (widget, ajustes rápidos o icono) se anota un gasto o ingreso en segundos, también sin
+   internet: queda en el teléfono y se envía solo, una única vez. Sin bots ni servicios de terceros.

@@ -7,14 +7,15 @@ import { logout, stopImpersonation } from '@/app/actions/auth';
 import { ensureProfileIntegrity } from '@/app/actions/onboarding';
 import MonthSelector from '@/components/dashboard/MonthSelector';
 import ExportMenu from '@/components/dashboard/ExportMenu';
-import KpiCard from '@/components/dashboard/KpiCard';
+import ResumenInicio from '@/components/dashboard/ResumenInicio';
+import MovimientosRecientes from '@/components/dashboard/MovimientosRecientes';
+import MovimientosAutomaticos from '@/components/ingest/MovimientosAutomaticos';
 import { skeleton } from '@/components/ui/styles';
 import { ProfileWithData } from '@/types';
-import { SettingsIcon, LogOutIcon, EyeIcon, EyeOffIcon, WalletIcon, TrendingUpIcon, DollarSignIcon, CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
+import { SettingsIcon, LogOutIcon, EyeIcon, EyeOffIcon, DollarSignIcon, CreditCardIcon as CardIcon } from '@animateicons/react/lucide';
 import { Briefcase, Landmark, Target, Receipt, PieChart } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { toast } from 'sonner';
-import { formatMoney } from '@/lib/utils';
 import { esPagoDeDeuda } from '@/lib/expense-category';
 import { gastosVisiblesEnElMes, totalGastadoDelMes } from '@/lib/dashboard-expenses';
 import { businessMonthKey } from '@/lib/dates';
@@ -73,7 +74,10 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
     const searchParams = useSearchParams();
     const pathname = usePathname();
 
-    const currentTab = toValidTab(searchParams.get('tab'));
+    // Accesos directos de la app instalada: /?nuevo=gasto y /?nuevo=ingreso
+    // abren el asistente sin pasar por el inicio.
+    const nuevo = searchParams.get('nuevo');
+    const currentTab = nuevo === 'gasto' ? 'expenses' : nuevo === 'ingreso' ? 'incomes' : toValidTab(searchParams.get('tab'));
     const [activeTab, setActiveTab] = useState<string>(currentTab);
     const [activeProfile, setActiveProfile] = useState<ProfileWithData>(initialProfile);
     const [showUserSettings, setShowUserSettings] = useState(false);
@@ -81,7 +85,12 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
     const [showOnboarding, setShowOnboarding] = useState(!initialProfile.onboardingSeenAt);
     // Lo que el usuario eligio en la bienvenida. La pestaña de destino lo consume
     // para abrir su asistente y lo limpia, para que no se reabra al volver.
-    const [onboardingIntent, setOnboardingIntent] = useState<OnboardingIntent | null>(null);
+    const [onboardingIntent, setOnboardingIntent] = useState<OnboardingIntent | null>(
+        nuevo === 'gasto' ? 'new-expense' : nuevo === 'ingreso' ? 'new-income' : null,
+    );
+    // Cambia en cada pulsación, para reabrir el asistente aunque ya se esté en
+    // la misma pestaña.
+    const [vezDelAlta, setVezDelAlta] = useState(0);
     const [isPrivateMode, setIsPrivateMode] = useState(false);
 
     // Date State (New)
@@ -111,8 +120,9 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
 
     useEffect(() => {
         const params = new URLSearchParams(searchParams.toString());
-        if (params.get('tab') !== activeTab) {
+        if (params.get('tab') !== activeTab || params.has('nuevo')) {
             params.set('tab', activeTab);
+            params.delete('nuevo'); // si no, recargar volvería a abrir el asistente
             router.push(`${pathname}?${params.toString()}`, { scroll: false });
         }
     }, [activeTab, searchParams, pathname, router]);
@@ -152,6 +162,12 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
     const updateTab = (tab: string) => {
         setActiveTab(tab);
         setOnboardingIntent(null);
+    };
+
+    const anotar = (tab: ValidTab, intent: OnboardingIntent) => {
+        updateTab(tab);
+        setOnboardingIntent(intent);
+        setVezDelAlta((v) => v + 1);
     };
 
     // --- CÁLCULOS GLOBALES (Filtrados por FECHA) ---
@@ -362,56 +378,22 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
             {/* DASHBOARD CONTENT */}
             {activeProfile ? (
                 <>
-                    {/* KPI CARDS — 2×2 en móvil (las dos de saldo a lo ancho),
-                        4 columnas en escritorio. Las cifras se calculan arriba;
-                        KpiCard solo las presenta. */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
-                        <KpiCard
-                            hero
-                            className="col-span-2 lg:col-span-1"
-                            label="Dinero disponible"
-                            value={formatMoney(balance)}
-                            valueClassName={balance >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-red-700 dark:text-red-400'}
-                            icon={<WalletIcon className="w-4 h-4" />}
-                        >
-                            {bankBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Banco <span className="blur-sensitive">{formatMoney(bankBalance)}</span></span>}
-                            {cashBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Efectivo <span className="blur-sensitive">{formatMoney(cashBalance)}</span></span>}
-                            {walletBalance > 0 && <span className="text-zinc-600 dark:text-zinc-300">Billetera <span className="blur-sensitive">{formatMoney(walletBalance)}</span></span>}
-                        </KpiCard>
+                    <ResumenInicio
+                        disponible={balance}
+                        banco={bankBalance}
+                        efectivo={cashBalance}
+                        billetera={walletBalance}
+                        ingresosDelMes={totalMonthlyIncome}
+                        gastosDelMes={totalExpenses}
+                        patrimonio={netWorth}
+                        deuda={totalCreditDebt}
+                        cargandoMes={!selectedDate}
+                        compacto={activeTab !== 'accounts'}
+                        onNuevoGasto={() => anotar('expenses', 'new-expense')}
+                        onNuevoIngreso={() => anotar('incomes', 'new-income')}
+                    />
 
-                        <KpiCard
-                            hero
-                            className="col-span-2 lg:col-span-1"
-                            label="Patrimonio neto"
-                            value={formatMoney(netWorth)}
-                            valueClassName={netWorth >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}
-                            icon={<TrendingUpIcon className="w-4 h-4" />}
-                        >
-                            <span className="text-zinc-600 dark:text-zinc-300">Cuentas y metas menos deudas</span>
-                        </KpiCard>
-
-                        <KpiCard
-                            // Hasta que el cliente conoce la fecha, el mes es enero
-                            // de 2000 (ver currentDate): sin esto, el HTML del
-                            // servidor pintaba un instante ingresos y gastos falsos.
-                            loading={!selectedDate}
-                            label="Ingresos del mes"
-                            value={`+${formatMoney(totalMonthlyIncome)}`}
-                            valueClassName="text-emerald-700 dark:text-emerald-400"
-                            icon={<DollarSignIcon className="w-4 h-4" />}
-                        >
-                            <span className="text-zinc-600 dark:text-zinc-300">Gastos <span className="text-red-700 dark:text-red-400 blur-sensitive">{formatMoney(totalExpenses)}</span></span>
-                        </KpiCard>
-
-                        <KpiCard
-                            label="Deuda total"
-                            value={`-${formatMoney(totalCreditDebt)}`}
-                            valueClassName="text-red-700 dark:text-red-400"
-                            icon={<CardIcon className="w-4 h-4" />}
-                        >
-                            <span className="text-zinc-600 dark:text-zinc-300">Tarjetas y préstamos</span>
-                        </KpiCard>
-                    </div>
+                    <MovimientosAutomaticos key={activeProfile.id} profile={activeProfile} soloPendientes={activeTab !== 'accounts'} onUpdate={refreshData} />
 
                     {/* TABS NAVIGATION — barra inferior fija en móvil (al alcance
                         del pulgar, sin tener que volver arriba), píldora fija
@@ -457,9 +439,13 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
                             />
                         )}
 
+                        {activeTab === 'accounts' && (
+                            <MovimientosRecientes profile={activeProfile} onVerGastos={() => updateTab('expenses')} />
+                        )}
+
                         {activeTab === 'incomes' && (
                             <IncomesTab
-                                key={`incomes-${onboardingIntent ?? 'none'}`}
+                                key={`incomes-${onboardingIntent ?? 'none'}-${vezDelAlta}`}
                                 incomes={activeProfile.incomes || []}
                                 salaries={allSalaries}
                                 accounts={activeProfile.accounts || []}
@@ -482,6 +468,8 @@ export default function BudgetDashboard({ initialProfile, isImpersonating = fals
 
                         {selectedDate && activeTab === 'expenses' && (
                             <ExpensesTab
+                                key={`expenses-${onboardingIntent ?? 'none'}-${vezDelAlta}`}
+                                autoOpenWizard={onboardingIntent === 'new-expense'}
                                 expenses={expensesList}
                                 allExpenses={activeProfile?.expenses?.filter((e) => !esPagoDeDeuda(e)) || []}
                                 totalIncome={totalMonthlyIncome}
