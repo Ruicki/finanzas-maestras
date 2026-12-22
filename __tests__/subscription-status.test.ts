@@ -1,5 +1,6 @@
 import {
     getCurrentCycle,
+    getCycleToCharge,
     getMostRecentDueDate,
     getNextDueDate,
     getSubscriptionStatus,
@@ -68,6 +69,47 @@ describe('estado por ciclo', () => {
         expect(hasFailedCharge(failed, d(2027, 1, 25))).toBe(true);
         expect(hasFailedCharge({ ...failed, lastPaidCycle: d(2027, 1, 22) }, d(2027, 1, 25))).toBe(false);
         expect(hasFailedCharge(failed, d(2027, 2, 23))).toBe(false);
+    });
+});
+
+describe('cobro automatico', () => {
+    const cobrada = { ...internet, lastPaidAt: d(2026, 2, 22), lastPaidCycle: d(2026, 2, 22) };
+
+    it('cobra el dia del ciclo, y tarde si el cron no corrio', () => {
+        expect(getCycleToCharge(cobrada, d(2026, 3, 21))).toBeNull();
+        expect(getCycleToCharge(cobrada, d(2026, 3, 22))).toEqual(d(2026, 3, 22));
+        expect(getCycleToCharge(cobrada, d(2026, 3, 23))).toEqual(d(2026, 3, 22));
+        expect(getCycleToCharge(cobrada, d(2026, 4, 3))).toEqual(d(2026, 3, 22));
+    });
+
+    it('no cobra un ciclo ya pagado', () => {
+        const pagada = { ...internet, lastPaidAt: d(2026, 3, 20), lastPaidCycle: d(2026, 3, 22) };
+        expect(getCycleToCharge(pagada, d(2026, 3, 22))).toBeNull();
+        expect(getCycleToCharge(pagada, d(2026, 3, 25))).toBeNull();
+    });
+
+    it('no cobra tarde un ciclo anterior a la creacion, ni del mismo mes', () => {
+        expect(getCycleToCharge({ dueDate: 22, createdAt: d(2026, 3, 25) }, d(2026, 3, 26))).toBeNull();
+        expect(getCycleToCharge({ dueDate: 22, createdAt: d(2026, 3, 20) }, d(2026, 3, 26))).toEqual(d(2026, 3, 22));
+    });
+
+    it('no vuelve a cobrar un pago que el usuario deshizo, pero si el siguiente', () => {
+        const deshecha = { ...internet, lastPaidAt: null, lastPaidCycle: d(2026, 2, 22) };
+        expect(getCycleToCharge(deshecha, d(2026, 3, 23))).toBeNull();
+        expect(getCycleToCharge({ ...deshecha, dueDate: 25 }, d(2026, 3, 26))).toBeNull();
+        expect(getCycleToCharge(deshecha, d(2026, 4, 22))).toEqual(d(2026, 4, 22));
+        expect(getCycleToCharge(deshecha, d(2026, 4, 23))).toEqual(d(2026, 4, 22));
+    });
+
+    it('reintenta un cobro fallido', () => {
+        const fallida = { ...cobrada, failedCycle: d(2026, 3, 22) };
+        expect(getCycleToCharge(fallida, d(2026, 3, 30))).toEqual(d(2026, 3, 22));
+    });
+
+    it('una anual no se cobra en los meses que no tocan', () => {
+        const anual = { dueDate: 10, recurrenceType: 'ANNUAL', createdAt: d(2026, 1, 3), lastPaidAt: d(2026, 1, 10), lastPaidCycle: d(2026, 1, 10) };
+        expect(getCycleToCharge(anual, d(2026, 3, 10))).toBeNull();
+        expect(getCycleToCharge(anual, d(2027, 1, 12))).toEqual(d(2027, 1, 10));
     });
 });
 
